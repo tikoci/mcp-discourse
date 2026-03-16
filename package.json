@@ -1,0 +1,21 @@
+{
+  "name": "mcp-discourse",
+  "version": "0.2.0",
+  "description": "MCP server — Discourse forum archive as SQLite FTS5 retrieval for LLM agents",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "bun run mcp.ts",
+    "import": "bun run import-cli.ts",
+    "init-db": "bun run db.ts",
+    "typecheck": "bun run --bun tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "csv-parse": "^5.6.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bun": "*"
+  }
+}
