@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "mcp-discourse": {
+      "command": "bun",
+      "args": ["run", "start"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "DB_PATH": "${workspaceFolder}/discourse.sqlite"
+      }
+    }
+  }
+}

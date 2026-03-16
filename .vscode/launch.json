@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Run MCP (bun)",
+      "runtimeExecutable": "bun",
+      "program": "${workspaceFolder}/src/mcp.ts",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "DB_PATH": "${workspaceFolder}/discourse.sqlite"
+      }
+    }
+  ]
+}

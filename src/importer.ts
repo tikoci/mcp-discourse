@@ -8,7 +8,7 @@
  *
  * Usage (as a library):
  *   import { runImport } from "./importer.ts";
- *   const result = await runImport({ rootPath: ".local/sqlkb/mtforum", userName: "amm0" });
+ *   const result = await runImport({ rootPath: "export", userName: "amm0" });
  *
  * Usage (as a CLI):
  *   bun run import-cli.ts [--root <path>] [--user <name>]

@@ -226,17 +226,17 @@ caller knows the results are broader than requested.
 
 The MCP tools are designed with a deliberate workflow in mind:
 
-1. **`mtforum_stats`** — Check database health first. If post_count is 0,
+1. **`discourse_stats`** — Check database health first. If post_count is 0,
    the agent knows to call import before searching.
-2. **`mtforum_search`** — Primary discovery. Returns ranked excerpts with
+2. **`discourse_search`** — Primary discovery. Returns ranked excerpts with
    `**highlighted**` terms so the agent can assess relevance without reading
    full posts. Each result includes `topic_id` for drill-down.
-3. **`mtforum_get_topic`** — Full thread context. After search identifies
+3. **`discourse_get_topic`** — Full thread context. After search identifies
    relevant topics, this returns the complete conversation in Markdown —
    useful for understanding multi-post discussions.
-4. **`mtforum_get_post`** — Targeted lookup by ID or URL when a specific
+4. **`discourse_get_post`** — Targeted lookup by ID or URL when a specific
    post reference is already known.
-5. **`mtforum_import`** — One-time data loading from Discourse CSV exports.
+5. **`discourse_import`** — One-time data loading from Discourse CSV exports.
 
 The tool descriptions are written as instructions to the calling LLM, not
 just API docs. They explain _when_ to use each tool and how they relate:
@@ -435,7 +435,7 @@ bottleneck.
 ## File Layout
 
 ```
-tool/mtforum/
+tool/discourse/
 ├── mcp.ts          # MCP server — tool definitions + stdio transport
 ├── db.ts           # Schema init, FTS5 setup, triggers, upsert helpers
 ├── query.ts        # NL → SQL query planner, BM25 ranking, snippet excerpts

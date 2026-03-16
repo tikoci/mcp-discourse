@@ -9,9 +9,9 @@
  *
  * Environment variables:
  *   DB_PATH   — absolute path to the SQLite DB file
- *               default: <workspace>/.local/sqlkb/mtforum/forum.sqlite
+ *               default: <workspace>/discourse.sqlite
  *   CSV_ROOT  — directory to scan for Discourse CSV exports during import
- *               default: <workspace>/.local/sqlkb/mtforum
+ *               default: <workspace>/exports
  *   CSV_USER  — label applied to imported posts (your username)
  *               default: "amm0"
  */
@@ -36,21 +36,21 @@ const server = new McpServer({
 });
 
 // ---------------------------------------------------------------------------
-// Tool: mtforum_search
+// Tool: discourse_search
 // ---------------------------------------------------------------------------
 
 server.tool(
-  "mtforum_search",
+  "discourse_search",
   `Search the Discourse forum archive using natural language.
 
 This is the primary tool for finding forum posts. Start here — then use
-mtforum_get_topic to retrieve full thread context for promising results.
+discourse_get_topic to retrieve full thread context for promising results.
 
 Capabilities:
 - Full-text search with BM25 ranking and Porter stemming
   ("configuring" matches "configuration", "configured", etc.)
 - Proximity matching for compound terms ("firewall filter", "bridge port")
-- Date filtering: "since 2024-01-01", "between X and Y"
+- Date filtering: "since 2024-01-01", "between 2023-01-01 and 2023-06-30"
 - Author filtering: "posts by username"
 - Sort modes: relevance (default), likes, recent, visits, flags
 - Code detection: filter for posts with RouterOS code blocks
@@ -90,19 +90,19 @@ Tips for effective queries:
 );
 
 // ---------------------------------------------------------------------------
-// Tool: mtforum_get_topic
+// Tool: discourse_get_topic
 // ---------------------------------------------------------------------------
 
 server.tool(
-  "mtforum_get_topic",
+  "discourse_get_topic",
   `Export all posts for a single Discourse topic as Markdown.
 
-Use this after mtforum_search to get the full text of a promising thread.
+Use this after discourse_search to get the full text of a promising thread.
 The complete thread gives you context that excerpts miss — particularly
 useful for multi-post troubleshooting discussions or configuration walkthroughs.
 
 Returns posts in chronological order with author, timestamp, and URL for each.
-Find topic IDs from mtforum_search results (the topic_id field).`,
+Find topic IDs from discourse_search results (the topic_id field).`,
   {
     topic_id: z.number().int().describe("Discourse topic ID"),
   },
@@ -115,11 +115,11 @@ Find topic IDs from mtforum_search results (the topic_id field).`,
 );
 
 // ---------------------------------------------------------------------------
-// Tool: mtforum_import
+// Tool: discourse_import
 // ---------------------------------------------------------------------------
 
 server.tool(
-  "mtforum_import",
+  "discourse_import",
   `Import Discourse CSV exports into the local SQLite archive.
 
 Scans CSV_ROOT for Discourse "Download My Data" export directories and upserts
@@ -127,7 +127,7 @@ their content. Already-imported files (same path + mtime + SHA1) are skipped,
 so re-running is fast and safe.
 
 You typically only need this once, or when new export data is added.
-Use mtforum_stats to check if data is already loaded before importing.
+Use discourse_stats to check if data is already loaded before importing.
 
 Note: auth_tokens and auth_token_logs are intentionally skipped for security.`,
   {
@@ -135,8 +135,8 @@ Note: auth_tokens and auth_token_logs are intentionally skipped for security.`,
     user: z.string().optional().describe("Label to assign to imported posts (default: CSV_USER env var or 'amm0')"),
   },
   async ({ force, user }) => {
-    const workspaceRoot = path.resolve(import.meta.dirname, "..", "..");
-    const csvRoot = process.env.CSV_ROOT?.trim() || path.join(workspaceRoot, ".local", "sqlkb", "mtforum");
+    const workspaceRoot = path.resolve(import.meta.dirname, "..");
+    const csvRoot = process.env.CSV_ROOT?.trim() || path.join(workspaceRoot, "exports");
     const userName = user || process.env.CSV_USER?.trim() || "amm0";
 
     const result = runImport({ rootPath: csvRoot, userName, force: force ?? false });
@@ -153,16 +153,16 @@ Note: auth_tokens and auth_token_logs are intentionally skipped for security.`,
 );
 
 // ---------------------------------------------------------------------------
-// Tool: mtforum_stats
+// Tool: discourse_stats
 // ---------------------------------------------------------------------------
 
 server.tool(
-  "mtforum_stats",
+  "discourse_stats",
   `Return database health statistics for the forum archive.
 
 Shows post count, topic count, date range, source exports, and the active DB path.
 Call this first to verify the archive is populated before searching.
-If post_count is 0, run mtforum_import to load data.`,
+If post_count is 0, run discourse_import to load data.`,
   {},
   async () => {
     const stats = getDbStats();
@@ -186,16 +186,16 @@ If post_count is 0, run mtforum_import to load data.`,
 );
 
 // ---------------------------------------------------------------------------
-// Tool: mtforum_get_post
+// Tool: discourse_get_post
 // ---------------------------------------------------------------------------
 
 server.tool(
-  "mtforum_get_post",
+  "discourse_get_post",
   `Retrieve a single forum post by its Discourse post ID or URL.
 
 Use this for targeted lookups when you already have a specific post reference.
-For broader discovery, use mtforum_search instead.
-For full thread context, use mtforum_get_topic with the topic_id.`,
+For broader discovery, use discourse_search instead.
+For full thread context, use discourse_get_topic with the topic_id.`,
   {
     post_id: z.number().int().optional().describe("Discourse post ID"),
     url: z.string().optional().describe("Canonical post URL"),

@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start MCP (bun)",
+      "type": "shell",
+      "command": "bun run start",
+      "presentation": { "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Import CSVs",
+      "type": "shell",
+      "command": "bun run import",
+      "presentation": { "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Typecheck",
+      "type": "shell",
+      "command": "bun tsc --noEmit",
+      "presentation": { "reveal": "always" },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Lint (biome)",
+      "type": "shell",
+      "command": "biome check",
+      "presentation": { "reveal": "always" },
+      "problemMatcher": []
+    }
+  ]
+}

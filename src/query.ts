@@ -1,5 +1,5 @@
 /**
- * query.ts — Natural-language → SQL query planner for mtforum posts.
+ * query.ts — Natural-language → SQL query planner for discourse posts.
  *
  * Ported and adapted from amm0-mikrotik-forum-archive/src/query.ts.
  * The key pipeline: question string → QueryPlan → SQL → ranked evidence bundle.

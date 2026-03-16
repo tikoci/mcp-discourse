@@ -1,9 +1,9 @@
 /**
- * db.ts — SQLite schema init for the mtforum MCP server.
+ * db.ts — SQLite schema init for the discourse MCP server.
  *
  * DB path resolution (highest priority wins):
  *   1. DB_PATH env var
- *   2. Default: <workspace-root>/.local/sqlkb/mtforum/forum.sqlite
+ *   2. Default: <workspace-root>/discourse.sqlite
  *
  * This module exports a singleton `db` instance, ready after `initDb()`.
  */
@@ -20,9 +20,9 @@ function resolveDbPath(): string {
   if (process.env.DB_PATH?.trim()) {
     return process.env.DB_PATH.trim();
   }
-  // Default: two levels up from tool/mtforum/ → workspace root
-  const workspaceRoot = path.resolve(import.meta.dirname, "..", "..");
-  return path.join(workspaceRoot, ".local", "sqlkb", "mtforum", "forum.sqlite");
+  // Default: one level up from src/ → workspace root
+  const workspaceRoot = path.resolve(import.meta.dirname, "..");
+  return path.join(workspaceRoot, "discourse.sqlite");
 }
 
 export const DB_PATH = resolveDbPath();

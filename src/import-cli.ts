@@ -6,7 +6,7 @@
  *   bun run import-cli.ts [--root <path>] [--user <name>] [--force]
  *
  * Defaults:
- *   --root   CSV_ROOT env var or <workspace>/.local/sqlkb/mtforum
+ *   --root   CSV_ROOT env var or <workspace>/export
  *   --user   CSV_USER env var or "amm0"
  */
 
@@ -22,9 +22,9 @@ function getArg(flag: string) {
   return i !== -1 && args[i + 1] ? args[i + 1] : undefined;
 }
 
-const workspaceRoot = path.resolve(import.meta.dirname, "..", "..");
+const workspaceRoot = path.resolve(import.meta.dirname, "..");
 const csvRoot = getArg("--root") || process.env.CSV_ROOT?.trim()
-  || path.join(workspaceRoot, ".local", "sqlkb", "mtforum");
+  || path.join(workspaceRoot, "exports");
 const userName = getArg("--user") || process.env.CSV_USER?.trim() || "amm0";
 const force = args.includes("--force");
 
