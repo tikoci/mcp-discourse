@@ -16,13 +16,13 @@
  *               default: "amm0"
  */
 
+import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { DB_PATH, db, getDbStats, initDb } from "./db.ts";
 import { runImport } from "./importer.ts";
 import { exportTopicMarkdown, runQuery } from "./query.ts";
-import path from "node:path";
 
 // ---------------------------------------------------------------------------
 // Bootstrap
@@ -39,9 +39,10 @@ const server = new McpServer({
 // Tool: discourse_search
 // ---------------------------------------------------------------------------
 
-server.tool(
+server.registerTool(
   "discourse_search",
-  `Search the Discourse forum archive using natural language.
+  {
+    description: `Search the Discourse forum archive using natural language.
 
 This is the primary tool for finding forum posts. Start here — then use
 discourse_get_topic to retrieve full thread context for promising results.
@@ -63,13 +64,14 @@ Tips for effective queries:
 - Combine filters: "most liked VLAN posts since 2024-01-01"
 - Use quoted phrases for exact matches: '"firewall filter"'
 - If AND returns nothing, the engine automatically retries with OR`,
-  {
-    query: z.string().describe("Natural language search question"),
-    limit: z.number().int().min(1).max(200).optional().default(8).describe("Max posts to return (default 8)"),
-    sort: z.enum(["relevance", "likes", "recent", "visits", "flags"]).optional().describe("Sort mode (default: relevance)"),
-    start: z.string().optional().describe("Filter posts on or after this date (YYYY-MM-DD)"),
-    end: z.string().optional().describe("Filter posts on or before this date (YYYY-MM-DD)"),
-    require_code: z.boolean().optional().describe("Only return posts containing fenced routeros code blocks"),
+    inputSchema: {
+      query: z.string().describe("Natural language search question"),
+      limit: z.number().int().min(1).max(200).optional().default(8).describe("Max posts to return (default 8)"),
+      sort: z.enum(["relevance", "likes", "recent", "visits", "flags"]).optional().describe("Sort mode (default: relevance)"),
+      start: z.string().optional().describe("Filter posts on or after this date (YYYY-MM-DD)"),
+      end: z.string().optional().describe("Filter posts on or before this date (YYYY-MM-DD)"),
+      require_code: z.boolean().optional().describe("Only return posts containing fenced routeros code blocks"),
+    },
   },
   async ({ query, limit, sort, start, end, require_code }) => {
     // Augment the natural-language question with any structured overrides
@@ -93,9 +95,10 @@ Tips for effective queries:
 // Tool: discourse_get_topic
 // ---------------------------------------------------------------------------
 
-server.tool(
+server.registerTool(
   "discourse_get_topic",
-  `Export all posts for a single Discourse topic as Markdown.
+  {
+    description: `Export all posts for a single Discourse topic as Markdown.
 
 Use this after discourse_search to get the full text of a promising thread.
 The complete thread gives you context that excerpts miss — particularly
@@ -103,8 +106,9 @@ useful for multi-post troubleshooting discussions or configuration walkthroughs.
 
 Returns posts in chronological order with author, timestamp, and URL for each.
 Find topic IDs from discourse_search results (the topic_id field).`,
-  {
-    topic_id: z.number().int().describe("Discourse topic ID"),
+    inputSchema: {
+      topic_id: z.number().int().describe("Discourse topic ID"),
+    },
   },
   async ({ topic_id }) => {
     const md = exportTopicMarkdown(topic_id);
@@ -118,9 +122,10 @@ Find topic IDs from discourse_search results (the topic_id field).`,
 // Tool: discourse_import
 // ---------------------------------------------------------------------------
 
-server.tool(
+server.registerTool(
   "discourse_import",
-  `Import Discourse CSV exports into the local SQLite archive.
+  {
+    description: `Import Discourse CSV exports into the local SQLite archive.
 
 Scans CSV_ROOT for Discourse "Download My Data" export directories and upserts
 their content. Already-imported files (same path + mtime + SHA1) are skipped,
@@ -130,9 +135,10 @@ You typically only need this once, or when new export data is added.
 Use discourse_stats to check if data is already loaded before importing.
 
 Note: auth_tokens and auth_token_logs are intentionally skipped for security.`,
-  {
-    force: z.boolean().optional().default(false).describe("Re-import all files even if unchanged"),
-    user: z.string().optional().describe("Label to assign to imported posts (default: CSV_USER env var or 'amm0')"),
+    inputSchema: {
+      force: z.boolean().optional().default(false).describe("Re-import all files even if unchanged"),
+      user: z.string().optional().describe("Label to assign to imported posts (default: CSV_USER env var or 'amm0')"),
+    },
   },
   async ({ force, user }) => {
     const workspaceRoot = path.resolve(import.meta.dirname, "..");
@@ -156,14 +162,15 @@ Note: auth_tokens and auth_token_logs are intentionally skipped for security.`,
 // Tool: discourse_stats
 // ---------------------------------------------------------------------------
 
-server.tool(
+server.registerTool(
   "discourse_stats",
-  `Return database health statistics for the forum archive.
+  {
+    description: `Return database health statistics for the forum archive.
 
 Shows post count, topic count, date range, source exports, and the active DB path.
 Call this first to verify the archive is populated before searching.
 If post_count is 0, run discourse_import to load data.`,
-  {},
+  },
   async () => {
     const stats = getDbStats();
 
@@ -189,16 +196,18 @@ If post_count is 0, run discourse_import to load data.`,
 // Tool: discourse_get_post
 // ---------------------------------------------------------------------------
 
-server.tool(
+server.registerTool(
   "discourse_get_post",
-  `Retrieve a single forum post by its Discourse post ID or URL.
+  {
+    description: `Retrieve a single forum post by its Discourse post ID or URL.
 
 Use this for targeted lookups when you already have a specific post reference.
 For broader discovery, use discourse_search instead.
 For full thread context, use discourse_get_topic with the topic_id.`,
-  {
-    post_id: z.number().int().optional().describe("Discourse post ID"),
-    url: z.string().optional().describe("Canonical post URL"),
+    inputSchema: {
+      post_id: z.number().int().optional().describe("Discourse post ID"),
+      url: z.string().optional().describe("Canonical post URL"),
+    },
   },
   async ({ post_id, url }) => {
     if (!post_id && !url) {

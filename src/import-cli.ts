@@ -10,9 +10,9 @@
  *   --user   CSV_USER env var or "amm0"
  */
 
+import path from "node:path";
 import { initDb } from "./db.ts";
 import { runImport } from "./importer.ts";
-import path from "node:path";
 
 initDb();
 

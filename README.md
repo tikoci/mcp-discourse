@@ -26,7 +26,6 @@ and snippet excerpts — significantly better than pasting raw text or grepping 
 ### 1. Install dependencies
 
 ```bash
-cd tool/discourse   # or wherever you cloned this
 bun install
 ```
 
@@ -73,7 +72,7 @@ Add to your `.vscode/mcp.json`:
     "mcp-discourse": {
       "command": "bun",
       "args": ["run", "start"],
-      "cwd": "${workspaceFolder}/tool/discourse",
+      "cwd": "${workspaceFolder}",
       "env": {
         "DB_PATH": "${workspaceFolder}/discourse.sqlite"
       }
@@ -93,7 +92,7 @@ or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
     "mcp-discourse": {
       "command": "bun",
       "args": ["run", "start"],
-      "cwd": "/absolute/path/to/tool/discourse",
+      "cwd": "/absolute/path/to/mcp-discourse",
       "env": {
         "DB_PATH": "/absolute/path/to/discourse.sqlite"
       }

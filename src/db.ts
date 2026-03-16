@@ -363,19 +363,33 @@ export type PostRow = {
 
 /** Upsert a post row; returns the `id` actually stored (may differ from input id). */
 export function upsertPost(p: PostRow): number {
+  // When an explicit id is provided but no url (e.g. queued_posts.csv), conflict
+  // on the primary key. Otherwise conflict on the url unique constraint.
+  const conflictClause =
+    p.id != null && !p.url
+      ? `ON CONFLICT(id) DO UPDATE SET
+          raw             = excluded.raw,
+          cooked          = excluded.cooked,
+          topic_title     = excluded.topic_title,
+          categories      = excluded.categories,
+          updated_at      = excluded.updated_at,
+          post_like_count = excluded.post_like_count,
+          reply_count     = excluded.reply_count`
+      : `ON CONFLICT(url) DO UPDATE SET
+          raw             = excluded.raw,
+          cooked          = excluded.cooked,
+          topic_title     = excluded.topic_title,
+          categories      = excluded.categories,
+          updated_at      = excluded.updated_at,
+          post_like_count = excluded.post_like_count,
+          reply_count     = excluded.reply_count`;
+
   const row = db.prepare(`
     INSERT INTO posts
       (id, user_id, topic_id, post_number, topic_title, categories, url,
        raw, cooked, created_at, updated_at, is_pm, post_like_count, reply_count, queued, other_json)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(url) DO UPDATE SET
-      raw             = excluded.raw,
-      cooked          = excluded.cooked,
-      topic_title     = excluded.topic_title,
-      categories      = excluded.categories,
-      updated_at      = excluded.updated_at,
-      post_like_count = excluded.post_like_count,
-      reply_count     = excluded.reply_count
+    ${conflictClause}
     RETURNING id
   `).get(
     p.id ?? null, p.user_id ?? null, p.topic_id ?? null, p.post_number ?? null,

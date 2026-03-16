@@ -14,11 +14,11 @@
  *   bun run import-cli.ts [--root <path>] [--user <name>]
  */
 
-import { db, upsertPost } from "./db.ts";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
 import { parse } from "csv-parse/sync";
+import { db, upsertPost } from "./db.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers
