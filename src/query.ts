@@ -79,7 +79,7 @@ const MAX_TERMS = 8;
 const MIN_TERM_LENGTH = 2;
 
 const STOP_WORDS = new Set([
-  "a","an","and","are","by","code","did","do","does","find","for","from",
+  "a","about","an","and","are","author","by","code","did","do","does","find","for","from",
   "how","i","in","into","is","it","me","mention","mentions","most","my",
   "of","on","or","popular","post","posts","recently","show","since","tell",
   "that","the","their","them","these","this","those","thread","threads",
@@ -192,6 +192,7 @@ function extractTerms(question: string) {
   const { residue: r1 } = extractDateRange(r0);
   const { residue: r2 } = extractAuthor(r1);
   const stripped = r2
+    .replace(/\bauthor:[A-Za-z0-9_.-]*/gi, " ")  // strip "author:xxx" signal tokens
     .replace(/\b(?:top|show)\s+\d{1,2}\b/gi, " ")
     .replace(/\b(most liked|top liked|popular|likes?|most visited|top visited|visits?|views?|flagged|controversial|flags?|recent|latest|newest)\b/gi, " ")
     .replace(/\b(scripts?|code blocks?|rsc)\b/gi, " ");

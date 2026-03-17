@@ -168,13 +168,14 @@ server.registerTool(
     description: `Return database health statistics for the forum archive.
 
 Shows post count, topic count, date range, source exports, and the active DB path.
+Also includes engagement summary (likes received, bookmarks, likes given), top-liked
+posts, and a category breakdown.
 Call this first to verify the archive is populated before searching.
 If post_count is 0, run discourse_import to load data.`,
   },
   async () => {
     const stats = getDbStats();
 
-    // Also grab date range
     const dateRange = db.prepare(
       "SELECT MIN(created_at) AS earliest, MAX(created_at) AS latest FROM posts",
     ).get() as { earliest: string | null; latest: string | null };
@@ -183,10 +184,298 @@ If post_count is 0, run discourse_import to load data.`,
       "SELECT source_name, COUNT(DISTINCT post_id) AS post_count FROM post_sources ps JOIN source_exports se ON se.id = ps.source_export_id GROUP BY source_name ORDER BY post_count DESC",
     ).all() as Array<{ source_name: string; post_count: number }>;
 
+    const engagement = db.prepare(`
+      SELECT
+        SUM(COALESCE(post_like_count, 0)) AS total_likes_received,
+        COUNT(CASE WHEN post_like_count >= 1 THEN 1 END) AS posts_with_likes,
+        COUNT(CASE WHEN post_like_count >= 5 THEN 1 END) AS posts_with_5plus_likes,
+        SUM(COALESCE(reply_count, 0)) AS total_replies
+      FROM posts
+    `).get() as { total_likes_received: number; posts_with_likes: number; posts_with_5plus_likes: number; total_replies: number };
+
+    const topLikedPosts = db.prepare(`
+      SELECT id, topic_id, post_number, topic_title, url, post_like_count AS like_count, created_at
+      FROM posts WHERE post_like_count > 0 ORDER BY post_like_count DESC LIMIT 5
+    `).all() as Array<{ id: number; topic_id: number | null; post_number: number | null; topic_title: string | null; url: string | null; like_count: number; created_at: string | null }>;
+
+    const topCategories = db.prepare(`
+      SELECT category, COUNT(*) AS post_count
+      FROM vw_category_posts GROUP BY category ORDER BY post_count DESC LIMIT 10
+    `).all() as Array<{ category: string; post_count: number }>;
+
+    const likesGiven = (db.prepare("SELECT COUNT(*) AS c FROM likes WHERE (deleted_at IS NULL OR deleted_at = '')").get() as { c: number }).c;
+    const bookmarks = (db.prepare("SELECT COUNT(*) AS c FROM bookmarks").get() as { c: number }).c;
+    const badges = (db.prepare("SELECT COUNT(*) AS c FROM badges").get() as { c: number }).c;
+
     return {
       content: [{
         type: "text",
-        text: JSON.stringify({ ...stats, date_range: dateRange, sources }, null, 2),
+        text: JSON.stringify({
+          ...stats,
+          date_range: dateRange,
+          sources,
+          engagement: { ...engagement, likes_given: likesGiven, bookmarks, badges },
+          top_liked_posts: topLikedPosts,
+          top_categories: topCategories,
+        }, null, 2),
+      }],
+    };
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Tool: discourse_top_posts
+// ---------------------------------------------------------------------------
+
+server.registerTool(
+  "discourse_top_posts",
+  {
+    description: `Find posts directly ranked by engagement metrics — no keyword search required.
+
+Use this when you want the most-liked, most-replied, or most-flagged posts
+without applying any content filter. Unlike discourse_search, this never
+falls back to FTS and always returns the true top-N posts globally or for
+a specific author, topic, or category.
+
+The "likes" metric uses the like_count from the user archive (received likes).
+
+Typical use cases:
+- "What are amm0's most liked posts?" → author="amm0", sort_by="likes"
+- "Top replied posts" → sort_by="replies"
+- "Posts with 5+ likes" → min_count=5, sort_by="likes"
+- "My liked posts in category Containers" → author="amm0", category="Containers"`,
+    inputSchema: {
+      sort_by: z.enum(["likes", "replies", "flags"]).optional().default("likes").describe("Metric to rank by (default: likes)"),
+      author: z.string().optional().describe("Filter by author/source username"),
+      topic_id: z.number().int().optional().describe("Filter to a single topic"),
+      category: z.string().optional().describe("Filter by category substring (e.g. 'Containers', 'Scripting')"),
+      min_count: z.number().int().min(0).optional().default(1).describe("Minimum value of the sort metric"),
+      limit: z.number().int().min(1).max(200).optional().default(10).describe("Maximum posts to return"),
+    },
+  },
+  async ({ sort_by, author, topic_id, category, min_count, limit }) => {
+    const conditions: string[] = [];
+    const params: (string | number)[] = [];
+
+    // Map sort_by to the correct column
+    const sortField =
+      sort_by === "replies" ? "COALESCE(p.reply_count, 0)"
+      : sort_by === "flags" ? "COALESCE(e.flag_count, 0)"
+      : "COALESCE(e.like_count, 0)";
+
+    if (author) {
+      conditions.push(`EXISTS (
+        SELECT 1 FROM post_sources ps
+        JOIN source_exports se ON se.id = ps.source_export_id
+        WHERE ps.post_id = p.id AND lower(se.source_name) = lower(?)
+      )`);
+      params.push(author);
+    }
+    if (topic_id != null) { conditions.push("p.topic_id = ?"); params.push(topic_id); }
+    if (category) { conditions.push("p.categories LIKE ?"); params.push(`%${category}%`); }
+    const threshold = min_count ?? 1;
+    if (threshold > 0) { conditions.push(`${sortField} >= ?`); params.push(threshold); }
+
+    const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+    params.push(limit ?? 10);
+
+    const rows = db.prepare(`
+      SELECT
+        p.id, p.topic_id, p.post_number, p.topic_title, p.url,
+        p.created_at, p.categories, COALESCE(p.reply_count, 0) AS reply_count,
+        (SELECT se.source_name FROM post_sources ps
+         JOIN source_exports se ON se.id = ps.source_export_id
+         WHERE ps.post_id = p.id ORDER BY ps.last_seen_at DESC LIMIT 1) AS author,
+        COALESCE(e.like_count, 0) AS like_count,
+        COALESCE(e.flag_count, 0) AS flag_count,
+        COALESCE(e.visit_count, 0) AS visit_count,
+        substr(COALESCE(p.raw, ''), 1, 400) AS excerpt
+      FROM posts p
+      LEFT JOIN vw_engagement e ON e.post_id = p.id
+      ${where}
+      ORDER BY ${sortField} DESC, p.created_at DESC
+      LIMIT ?
+    `).all(...params) as Array<{
+      id: number; topic_id: number | null; post_number: number | null;
+      topic_title: string | null; url: string | null; created_at: string | null;
+      categories: string | null; reply_count: number; author: string | null;
+      like_count: number; flag_count: number; visit_count: number; excerpt: string | null;
+    }>;
+
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({ sort_by, author: author ?? null, total: rows.length, posts: rows }, null, 2),
+      }],
+    };
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Tool: discourse_topic_stats
+// ---------------------------------------------------------------------------
+
+server.registerTool(
+  "discourse_topic_stats",
+  {
+    description: `Get per-topic aggregated statistics: post counts, total likes received,
+total replies, and date range for each topic.
+
+Useful for understanding which topics had the most engagement and when the
+user was most active in them.
+
+Sort modes:
+- posts: topics where the user posted most
+- likes: topics where the user's posts received the most total likes
+- replies: topics with the most total replies to the user's posts
+- recent: topics with the most recent activity`,
+    inputSchema: {
+      sort_by: z.enum(["posts", "likes", "replies", "recent"]).optional().default("likes").describe("Sort metric"),
+      limit: z.number().int().min(1).max(100).optional().default(20).describe("Max topics to return"),
+      category: z.string().optional().describe("Filter by category substring"),
+      min_posts: z.number().int().min(1).optional().default(1).describe("Minimum number of posts in topic to include"),
+    },
+  },
+  async ({ sort_by, limit, category, min_posts }) => {
+    const conditions: string[] = [];
+    const params: (string | number)[] = [];
+
+    if (category) { conditions.push("p.categories LIKE ?"); params.push(`%${category}%`); }
+
+    const having = (min_posts ?? 1) > 1 ? `HAVING COUNT(DISTINCT p.id) >= ${min_posts}` : "";
+
+    const orderBy =
+      sort_by === "posts" ? "my_posts DESC"
+      : sort_by === "replies" ? "total_replies DESC"
+      : sort_by === "recent" ? "last_post DESC"
+      : "total_likes DESC";
+
+    const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+    params.push(limit ?? 20);
+
+    const rows = db.prepare(`
+      SELECT
+        p.topic_id,
+        MAX(p.topic_title) AS topic_title,
+        COUNT(DISTINCT p.id) AS my_posts,
+        SUM(COALESCE(e.like_count, 0)) AS total_likes,
+        SUM(COALESCE(p.reply_count, 0)) AS total_replies,
+        MIN(p.created_at) AS first_post,
+        MAX(p.created_at) AS last_post,
+        MAX(p.categories) AS categories
+      FROM posts p
+      LEFT JOIN vw_engagement e ON e.post_id = p.id
+      ${where}
+      GROUP BY p.topic_id
+      ${having}
+      ORDER BY ${orderBy}
+      LIMIT ?
+    `).all(...params) as Array<{
+      topic_id: number | null; topic_title: string | null;
+      my_posts: number; total_likes: number; total_replies: number;
+      first_post: string | null; last_post: string | null; categories: string | null;
+    }>;
+
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({ sort_by, total: rows.length, topics: rows }, null, 2),
+      }],
+    };
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Tool: discourse_likes
+// ---------------------------------------------------------------------------
+
+server.registerTool(
+  "discourse_likes",
+  {
+    description: `Browse posts that the archive owner liked (outgoing likes from likes.csv).
+
+Shows which posts the user gave likes to, with topic grouping. These are
+OUTGOING likes — posts the user reacted to — not likes received on own posts.
+
+For RECEIVED likes (likes on your own posts), use discourse_top_posts with
+sort_by="likes" instead.
+
+Also returns a per-topic summary of how many posts were liked in each thread.`,
+    inputSchema: {
+      topic_id: z.number().int().optional().describe("Filter to likes within a specific topic"),
+      limit: z.number().int().min(1).max(200).optional().default(20).describe("Max recent likes to return"),
+      group_by_topic: z.boolean().optional().default(false).describe("Return topic-level summary instead of individual likes"),
+    },
+  },
+  async ({ topic_id, limit, group_by_topic }) => {
+    const deletedFilter = "(l.deleted_at IS NULL OR l.deleted_at = '')";
+    const topicWhere = topic_id != null
+      ? `WHERE l.topic_id = ? AND ${deletedFilter}`
+      : `WHERE ${deletedFilter}`;
+    const topicParams: (string | number)[] = topic_id != null ? [topic_id] : [];
+
+    if (group_by_topic) {
+      const rows = db.prepare(`
+        SELECT
+          l.topic_id,
+          p.topic_title,
+          COUNT(*) AS likes_given,
+          MIN(l.created_at) AS first_like,
+          MAX(l.created_at) AS last_like
+        FROM likes l
+        LEFT JOIN posts p ON p.topic_id = l.topic_id AND p.post_number = 1
+        ${topicWhere}
+        GROUP BY l.topic_id
+        ORDER BY likes_given DESC
+        LIMIT ?
+      `).all(...topicParams, limit ?? 20) as Array<{
+        topic_id: number | null; topic_title: string | null;
+        likes_given: number; first_like: string | null; last_like: string | null;
+      }>;
+
+      const total = (db.prepare(
+        `SELECT COUNT(*) AS c FROM likes ${topicWhere}`,
+      ).get(...topicParams) as { c: number }).c;
+
+      return {
+        content: [{
+          type: "text",
+          text: JSON.stringify({ total_likes_given: total, topics: rows }, null, 2),
+        }],
+      };
+    }
+
+    const rows = db.prepare(`
+      SELECT
+        l.id AS like_id,
+        l.post_id,
+        l.topic_id,
+        l.post_number,
+        l.created_at AS liked_at,
+        p.topic_title,
+        p.url,
+        p.categories,
+        substr(COALESCE(p.raw, ''), 1, 200) AS post_excerpt
+      FROM likes l
+      LEFT JOIN posts p ON p.topic_id = l.topic_id AND p.post_number = l.post_number
+      ${topicWhere}
+      ORDER BY l.created_at DESC
+      LIMIT ?
+    `).all(...topicParams, limit ?? 20) as Array<{
+      like_id: number; post_id: number | null; topic_id: number | null;
+      post_number: number | null; liked_at: string | null;
+      topic_title: string | null; url: string | null; categories: string | null;
+      post_excerpt: string | null;
+    }>;
+
+    const total = (db.prepare(
+      `SELECT COUNT(*) AS c FROM likes ${topicWhere}`,
+    ).get(...topicParams) as { c: number }).c;
+
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({ total_likes_given: total, recent_likes: rows }, null, 2),
       }],
     };
   },
