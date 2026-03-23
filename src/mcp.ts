@@ -207,17 +207,24 @@ If post_count is 0, run discourse_import to load data.`,
     const bookmarks = (db.prepare("SELECT COUNT(*) AS c FROM bookmarks").get() as { c: number }).c;
     const badges = (db.prepare("SELECT COUNT(*) AS c FROM badges").get() as { c: number }).c;
 
+    const out: Record<string, unknown> = {
+      ...stats,
+      date_range: dateRange,
+      sources,
+      engagement: { ...engagement, likes_given: likesGiven, bookmarks, badges },
+      top_liked_posts: topLikedPosts,
+      top_categories: topCategories,
+    };
+
+    if (stats.post_count === 0) {
+      out.warning =
+        "No posts found in the database. Run the discourse_import tool and ensure CSV_ROOT points at your extracted Discourse export (see README).";
+    }
+
     return {
       content: [{
         type: "text",
-        text: JSON.stringify({
-          ...stats,
-          date_range: dateRange,
-          sources,
-          engagement: { ...engagement, likes_given: likesGiven, bookmarks, badges },
-          top_liked_posts: topLikedPosts,
-          top_categories: topCategories,
-        }, null, 2),
+        text: JSON.stringify(out, null, 2),
       }],
     };
   },

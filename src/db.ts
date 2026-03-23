@@ -10,6 +10,7 @@
 
 import sqlite from "bun:sqlite";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 // ---------------------------------------------------------------------------
@@ -20,9 +21,32 @@ function resolveDbPath(): string {
   if (process.env.DB_PATH?.trim()) {
     return process.env.DB_PATH.trim();
   }
+
   // Default: one level up from src/ → workspace root
   const workspaceRoot = path.resolve(import.meta.dirname, "..");
-  return path.join(workspaceRoot, "discourse.sqlite");
+  const workspaceDefault = path.join(workspaceRoot, "discourse.sqlite");
+
+  // If the workspace is not writable (e.g., an MCP registry checkout),
+  // fallback to a per-user data folder under the home directory.
+  const home = os.homedir();
+  const perUserBase = process.platform === "win32"
+    ? process.env.LOCALAPPDATA || path.join(home, "AppData", "Local")
+    : path.join(home, ".local", "share");
+  const perUserDefault = path.join(perUserBase, "mcp-discourse", "discourse.sqlite");
+
+  try {
+    fs.mkdirSync(path.dirname(workspaceDefault), { recursive: true });
+    fs.accessSync(path.dirname(workspaceDefault), fs.constants.W_OK);
+    return workspaceDefault;
+  } catch {
+    try {
+      fs.mkdirSync(path.dirname(perUserDefault), { recursive: true });
+      return perUserDefault;
+    } catch (err) {
+      // Fall back to workspace location if we cannot create the home directory
+      return workspaceDefault;
+    }
+  }
 }
 
 export const DB_PATH = resolveDbPath();

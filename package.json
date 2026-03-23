@@ -3,7 +3,11 @@
   "version": "0.2.0",
   "description": "MCP server — Discourse forum archive as SQLite FTS5 retrieval for LLM agents",
   "type": "module",
-  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tikoci/mcp-discourse.git"
+  },
   "scripts": {
     "start": "bun run src/mcp.ts",
     "import": "bun run src/import-cli.ts",

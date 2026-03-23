@@ -16,10 +16,53 @@ coding assistant can search your forum history.
 This gives the agent BM25-ranked search with Porter stemming, proximity matching,
 and snippet excerpts — significantly better than pasting raw text or grepping files.
 
+## Getting the code
+
+You can install this repo via the GitHub MCP registry or by cloning/downloading it directly.
+
+```bash
+# Clone (recommended)
+git clone https://github.com/tikoci/mcp-discourse.git
+cd mcp-discourse
+
+# OR, if you downloaded a ZIP
+# unzip mcp-discourse.zip
+# cd mcp-discourse
+```
+
 ## Requirements
 
 - [Bun](https://bun.sh) runtime (v1.0+)
 - A Discourse "Download My Data" CSV export
+
+## Installing from GitHub MCP Registry (Copilot, Claude, etc.)
+
+When users "install" from the GitHub MCP registry, the repo is cloned to a local cache and the MCP server is launched from that checkout. That means:
+
+- **The working directory may be read-only** (so the default `./discourse.sqlite` is not a safe place to store data).
+- You should store your SQLite DB and extracted export files in a writable location (e.g. under your home directory).
+
+### Recommended setup (per-user data folder)
+
+```bash
+export DB_PATH="$HOME/.local/share/mcp-discourse/discourse.sqlite"
+export CSV_ROOT="$HOME/.local/share/mcp-discourse/exports"
+```
+
+After installing from the registry, open a terminal in the checked-out repo and run:
+
+```bash
+bun install
+bun run import -- --root "$CSV_ROOT" --user your-username
+```
+
+Then start the MCP server:
+
+```bash
+bun run start
+```
+
+✅ If `discourse_stats` reports `post_count: 0`, re-run the import (see "No data yet?" below) or verify that `CSV_ROOT` points to the directory containing your extracted CSVs.
 
 ## Quick Start
 
@@ -29,10 +72,18 @@ and snippet excerpts — significantly better than pasting raw text or grepping 
 bun install
 ```
 
-### 2. Place your Discourse export
+### 2. Extract your Discourse export (from the ZIP)
 
 Download your data from your Discourse forum (Preferences → Account → Download All).
-Extract the archive into a directory:
+The export comes as a ZIP file (e.g. `download.zip`). Unzip it to a directory you can point the importer at.
+
+For example:
+
+```bash
+unzip download.zip -d export
+```
+
+The extracted folder should contain these files (usually under the root of the archive):
 
 ```
 export/
@@ -45,22 +96,47 @@ export/
   preferences.json
 ```
 
+If the ZIP creates a nested folder (e.g. `download/`), point the importer at the folder that contains the CSVs.
+
 ### 3. Import the data
 
 ```bash
 bun run import -- --root export --user your-username
 ```
 
-Or use environment variables:
+Or use environment variables (recommended for MCP registry installs):
 
 ```bash
-DB_PATH=./discourse.sqlite CSV_ROOT=./exports CSV_USER=myname bun run import
+export DB_PATH="$HOME/.local/share/mcp-discourse/discourse.sqlite"
+export CSV_ROOT="$HOME/.local/share/mcp-discourse/exports"
+export CSV_USER="your-username"
+
+bun run import
 ```
 
-The import is idempotent — re-running skips files that haven't changed
-(based on path + mtime + SHA1).
+The import is idempotent — re-running skips files that haven't changed (based on path + mtime + SHA1).
+
+### 🚨 No data yet?
+
+If `discourse_stats` shows `post_count: 0`, the MCP server is running but has not loaded any exports yet. This usually means:
+
+- The export files are not in the directory pointed to by `CSV_ROOT`, or
+- The server is using a different `DB_PATH` than you expect (e.g., when installed from the MCP registry).
+
+**Fix it**:
+1. Confirm your export is extracted into the directory pointed to by `CSV_ROOT`.
+2. Re-run the importer:
+
+```bash
+bun run import
+```
+
+3. Re-run `discourse_stats` from your LLM/assistant (or in a terminal if you’re using a CLI host) to confirm `post_count` is now > 0.
 
 ### 4. Register the MCP server
+
+Once the server is running, you can verify it from your LLM by calling `discourse_stats` (e.g., ask "run discourse_stats").
+
 
 #### VS Code / GitHub Copilot
 
@@ -81,6 +157,8 @@ Add to your `.vscode/mcp.json`:
 }
 ```
 
+> Tip: When you install via the GitHub MCP registry, the checkout directory may not be writable. If you are following the per-user setup above, override `DB_PATH` (and optionally `CSV_ROOT`) to point at a location you control.
+
 #### Claude Desktop
 
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
@@ -100,6 +178,26 @@ or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
   }
 }
 ```
+
+> Tip: Use an absolute writable path for `DB_PATH` when running from the MCP registry (e.g. `~/.local/share/mcp-discourse/discourse.sqlite`).
+
+## Publishing (GitHub MCP registry)
+
+> ### Publishing this repo (GitHub + MCP registry)
+>
+> To make this project discoverable as an MCP tool, publish it as a public GitHub repository and keep the repo metadata up to date.
+>
+> 1. **Create the GitHub repo** (e.g. `github.com/tikoci/mcp-discourse`).
+> 2. **Update `package.json`**:
+>    - Remove `private: true` (already done).
+>    - Set `repository.url` to your repo URL.
+>    - Set `license` (e.g. `MIT`) and add a `LICENSE` file.
+> 3. **Push the repo** (including `README.md` + `src/` + `.github/` + `package.json`).
+> 4. **Add to the MCP registry** (GitHub’s MCP registry uses the repo’s README + `mcp.json` / `.vscode/mcp.json` manifest):
+>    - Ensure `mcp.json` (root) or `.vscode/mcp.json` is committed with the correct `command`, `args`, and `cwd`.
+>    - If you use `mcp.json`, it will be easier for non-VS-code hosts to discover the server config.
+>
+> Once published, users can register the MCP server by pointing their assistant to your repo and running `bun install` + `bun run start` (or by following the host-specific instructions in the MCP client).
 
 ## MCP Tools
 
@@ -181,9 +279,18 @@ Import or re-scan Discourse CSV exports. Usually only needed once.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `DB_PATH` | `./discourse.sqlite` | Path to SQLite database |
+| `DB_PATH` | `./discourse.sqlite` (or `~/.local/share/mcp-discourse/discourse.sqlite` when the repo is not writable) | Path to SQLite database |
 | `CSV_ROOT` | `exports` | Directory containing Discourse exports folders |
 | `CSV_USER` | `amm0` | Default username label for imported posts |
+
+> Tip: For a clean “per-user” install, store the DB under your home directory (e.g. `~/.local/share/mcp-discourse/discourse.sqlite` on Linux/macOS). This keeps the data separate from the repo/zip folder.
+>
+> ```bash
+> export DB_PATH="$HOME/.local/share/mcp-discourse/discourse.sqlite"
+> export CSV_ROOT="$HOME/.local/share/mcp-discourse/export"
+> ```
+>
+> On Windows, use a similar path under `%LOCALAPPDATA%`.
 
 ## How Search Works
 
