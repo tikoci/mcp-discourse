@@ -88,40 +88,57 @@ const STOP_WORDS = new Set([
 
 // Multi-word technical terms that should use NEAR proximity matching
 const COMPOUND_TERMS: [string, string][] = [
+  // Firewall subsystem
   ["firewall", "filter"],
   ["firewall", "mangle"],
   ["firewall", "nat"],
   ["firewall", "raw"],
+  ["address", "list"],
+  // IP subsystem
   ["ip", "address"],
   ["ip", "route"],
   ["ip", "pool"],
   ["ip", "firewall"],
   ["ip", "dns"],
   ["ip", "dhcp"],
+  ["ip", "service"],
+  // DHCP
+  ["dhcp", "server"],
+  ["dhcp", "client"],
+  // Bridge
   ["bridge", "port"],
   ["bridge", "vlan"],
   ["bridge", "filter"],
+  // System
   ["system", "scheduler"],
   ["system", "script"],
   ["system", "package"],
+  // Interfaces
   ["interface", "bridge"],
   ["interface", "vlan"],
   ["interface", "wireless"],
   ["interface", "ethernet"],
+  ["interface", "list"],
+  // Routing
   ["routing", "filter"],
   ["routing", "table"],
+  ["routing", "bgp"],
+  ["routing", "ospf"],
+  // Container
   ["container", "envs"],
   ["container", "mounts"],
+  // Misc
   ["certificate", "import"],
   ["caps", "man"],
   ["wifi", "channel"],
   ["wifi", "security"],
   ["wifi", "configuration"],
+  ["ppp", "profile"],
+  ["user", "group"],
   // RouterOS scripting operators and constructs
   ["tool", "fetch"],
   ["tool", "sniff"],
   ["log", "print"],
-  ["ip", "firewall"],
   ["foreach", "do"],
   ["while", "do"],
 ];
