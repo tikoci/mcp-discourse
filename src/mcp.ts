@@ -22,7 +22,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod/v3";
 import { DB_PATH, db, getDbStats, initDb } from "./db.ts";
 import { runImport } from "./importer.ts";
-import { exportTopicMarkdown, runQuery } from "./query.ts";
+import { exportTopicMarkdown, getCodeExamples, runQuery } from "./query.ts";
 
 // ---------------------------------------------------------------------------
 // Bootstrap
@@ -490,6 +490,48 @@ Also returns a per-topic summary of how many posts were liked in each thread.`,
         type: "text",
         text: JSON.stringify({ total_likes_given: total, recent_likes: rows }, null, 2),
       }],
+    };
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Tool: discourse_get_code_examples
+// ---------------------------------------------------------------------------
+
+server.registerTool(
+  "discourse_get_code_examples",
+  {
+    description: `Extract fenced code blocks from forum posts, collated with source context.
+
+Use this when you want actual scripts or configurations — not excerpts.
+Unlike discourse_search (which returns text snippets), this tool returns
+the verbatim code blocks from matching posts, each labelled with its
+source post, topic, URL, date, and received likes.
+
+All posts in this archive belong to @Amm0 on forum.mikrotik.com.
+
+Typical use cases:
+- "RouterOS scripting examples" → all scripts in code blocks, highest-liked first
+- "container YAML configs" → YAML blocks from container-related posts
+- topic_id from a search result → every code block in that thread
+- language="routeros" → only fenced routeros blocks
+- language="yaml" → only YAML configs
+
+Tips:
+- Most RouterOS scripts use plain or text-labelled fences, not routeros-labelled
+- Combine query + language to narrow results
+- Use discourse_search first if you don't have a topic_id yet`,
+    inputSchema: {
+      query: z.string().optional().describe("Search query to find relevant posts (use instead of topic_id for discovery)"),
+      topic_id: z.number().int().optional().describe("Extract all code blocks from a specific topic (overrides query)"),
+      language: z.string().optional().describe("Filter by code fence language tag (e.g. 'routeros', 'yaml', 'text', 'sh'). Omit for all languages."),
+      limit: z.number().int().min(1).max(50).optional().default(10).describe("Max code blocks to return (default 10)"),
+    },
+  },
+  async ({ query, topic_id, language, limit }) => {
+    const result = getCodeExamples({ query, topicId: topic_id, language, limit });
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
     };
   },
 );

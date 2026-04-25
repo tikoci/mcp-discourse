@@ -117,7 +117,45 @@ const COMPOUND_TERMS: [string, string][] = [
   ["wifi", "channel"],
   ["wifi", "security"],
   ["wifi", "configuration"],
+  // RouterOS scripting operators and constructs
+  ["tool", "fetch"],
+  ["tool", "sniff"],
+  ["log", "print"],
+  ["ip", "firewall"],
+  ["foreach", "do"],
+  ["while", "do"],
 ];
+
+// ---------------------------------------------------------------------------
+// Code block extraction
+// ---------------------------------------------------------------------------
+
+export type CodeBlock = {
+  code: string;
+  language: string;
+  post_id: number;
+  topic_id: number | null;
+  topic_title: string | null;
+  url: string | null;
+  created_at: string | null;
+  like_count: number;
+  post_number: number | null;
+};
+
+/** Extract all fenced code blocks from a raw Markdown post body. */
+export function extractCodeBlocks(raw: string): Array<{ language: string; code: string }> {
+  const blocks: Array<{ language: string; code: string }> = [];
+  // Match ```lang\n...``` or ~~~lang\n...~~~
+  const re = /^```([a-zA-Z0-9_.-]*)\r?\n([\s\S]*?)^```\s*$/gm;
+  let match: RegExpExecArray | null;
+  // biome-ignore lint/suspicious/noAssignInExpressions: standard regex loop
+  while ((match = re.exec(raw)) !== null) {
+    const language = match[1].trim() || "text";
+    const code = match[2].trimEnd();
+    if (code.trim()) blocks.push({ language, code });
+  }
+  return blocks;
+}
 
 // ---------------------------------------------------------------------------
 // NL signal extraction helpers
@@ -309,8 +347,10 @@ function fetchRows(plan: QueryPlan, ftsQuery?: string) {
   if (plan.startDate) { conditions.push("p.created_at >= ?"); params.push(plan.startDate); }
   if (plan.endDate) { conditions.push("p.created_at <= ?"); params.push(plan.endDate); }
   if (plan.requireRouterOsScript) {
-    conditions.push("(COALESCE(p.raw,'') LIKE ? OR COALESCE(p.cooked,'') LIKE ?)");
-    params.push("%```routeros%", "%```routeros%");
+    // Match any fenced code block (routeros, text, or unlabeled — all common in ROS posts)
+    // Using ``` as the pattern catches 1000+ posts vs 34 with ```routeros only
+    conditions.push("COALESCE(p.raw,'') LIKE ?");
+    params.push("%```%");
   }
   if (plan.author) {
     conditions.push(`EXISTS (
@@ -461,8 +501,99 @@ export function runQuery(question: string, explicitLimit?: number): QueryResult 
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// CLI entry point — `bun run query "your question here"`
+// Code examples extraction helper
 // ---------------------------------------------------------------------------
+
+export type CodeExampleResult = {
+  query: string | null;
+  topic_id: number | null;
+  total_posts_searched: number;
+  total_blocks_found: number;
+  language_filter: string | null;
+  examples: CodeBlock[];
+  warnings: string[];
+};
+
+/**
+ * Extract fenced code blocks from posts matching a search query or topic.
+ * Returns each block with its source post context so agents can cite them.
+ */
+export function getCodeExamples(options: {
+  query?: string;
+  topicId?: number;
+  language?: string;
+  limit?: number;
+}): CodeExampleResult {
+  const { query, topicId, language, limit = 10 } = options;
+  const warnings: string[] = [];
+
+  // Gather candidate posts
+  let rows: Array<{
+    id: number; topic_id: number | null; topic_title: string | null;
+    url: string | null; created_at: string | null; like_count: number;
+    post_number: number | null; raw: string | null;
+  }>;
+
+  if (topicId != null) {
+    rows = db.prepare(`
+      SELECT p.id, p.topic_id, p.topic_title, p.url, p.created_at, p.post_number,
+        COALESCE(e.like_count, 0) AS like_count, p.raw
+      FROM posts p
+      LEFT JOIN vw_engagement e ON e.post_id = p.id
+      WHERE p.topic_id = ? AND p.raw LIKE '%\`\`\`%'
+      ORDER BY p.post_number ASC
+    `).all(topicId) as typeof rows;
+  } else if (query) {
+    // Use the search pipeline to find relevant posts, then filter to those with code
+    const plan = planQuestion(query, limit * 3); // fetch extra — we'll filter down
+    const candidateRows = fetchRows({ ...plan, requireRouterOsScript: true }, plan.ftsQuery);
+    rows = candidateRows.map((r) => ({
+      id: r.id, topic_id: r.topic_id, topic_title: r.topic_title,
+      url: r.url, created_at: r.created_at, post_number: r.post_number,
+      like_count: r.like_count, raw: r.raw,
+    }));
+  } else {
+    warnings.push("Provide query or topic_id");
+    return { query: query ?? null, topic_id: topicId ?? null, total_posts_searched: 0, total_blocks_found: 0, language_filter: language ?? null, examples: [], warnings };
+  }
+
+  const langFilter = language?.toLowerCase().trim();
+  const examples: CodeBlock[] = [];
+
+  for (const r of rows) {
+    if (!r.raw) continue;
+    const blocks = extractCodeBlocks(r.raw);
+    for (const b of blocks) {
+      if (langFilter && b.language.toLowerCase() !== langFilter) continue;
+      examples.push({
+        code: b.code,
+        language: b.language,
+        post_id: r.id,
+        topic_id: r.topic_id,
+        topic_title: r.topic_title,
+        url: r.url,
+        created_at: r.created_at,
+        like_count: r.like_count,
+        post_number: r.post_number,
+      });
+    }
+  }
+
+  // Sort by post like_count descending so most-valued examples come first
+  examples.sort((a, b) => b.like_count - a.like_count || (a.created_at ?? "").localeCompare(b.created_at ?? ""));
+
+  return {
+    query: query ?? null,
+    topic_id: topicId ?? null,
+    total_posts_searched: rows.length,
+    total_blocks_found: examples.length,
+    language_filter: langFilter ?? null,
+    examples: examples.slice(0, limit),
+    warnings,
+  };
+}
+
+
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
