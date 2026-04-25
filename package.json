@@ -11,6 +11,7 @@
   "scripts": {
     "start": "bun run src/mcp.ts",
     "import": "bun run src/import-cli.ts",
+    "query": "bun run src/query.ts",
     "init-db": "bun run src/db.ts",
     "typecheck": "bun tsc --noEmit",
     "lint": "biome check",

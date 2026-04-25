@@ -150,7 +150,8 @@ Add to your `.vscode/mcp.json`:
       "args": ["run", "start"],
       "cwd": "${workspaceFolder}",
       "env": {
-        "DB_PATH": "${workspaceFolder}/discourse.sqlite"
+        "DB_PATH": "${workspaceFolder}/discourse.sqlite",
+        "CSV_USER": "Amm0"
       }
     }
   }
@@ -273,7 +274,6 @@ Import or re-scan Discourse CSV exports. Usually only needed once.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `force` | boolean | false | Re-import all files even if unchanged |
-| `user` | string | (env) | Label to assign to imported posts |
 
 ## Environment Variables
 
@@ -281,7 +281,7 @@ Import or re-scan Discourse CSV exports. Usually only needed once.
 |----------|---------|-------------|
 | `DB_PATH` | `./discourse.sqlite` (or `~/.local/share/mcp-discourse/discourse.sqlite` when the repo is not writable) | Path to SQLite database |
 | `CSV_ROOT` | `exports` | Directory containing Discourse exports folders |
-| `CSV_USER` | `amm0` | Default username label for imported posts |
+| `CSV_USER` | `Amm0` | Discourse username label for imported posts |
 
 > Tip: For a clean “per-user” install, store the DB under your home directory (e.g. `~/.local/share/mcp-discourse/discourse.sqlite` on Linux/macOS). This keeps the data separate from the repo/zip folder.
 >

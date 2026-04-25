@@ -447,6 +447,18 @@ tool/discourse/
 └── README.md       # User-facing setup and usage guide
 ```
 
+## Archive Identity
+
+This MCP server archives posts by **@Amm0** on [forum.mikrotik.com](https://forum.mikrotik.com).
+The Discourse username is `Amm0` (case-sensitive on the forum, but stored lowercase-folded in
+source_exports). All tool descriptions reference `Amm0` explicitly so agents do not need to
+guess or infer the archive owner's identity.
+
+The `CSV_USER` environment variable controls the username label applied during import.
+It is set to `Amm0` in both `.vscode/mcp.json` (workspace) and the global VS Code MCP config.
+The `discourse_import` tool no longer exposes a `user` parameter — the username is resolved
+from `CSV_USER` only, eliminating ambiguity for agent callers.
+
 ## Known Limitations and Future Work
 
 - **Column filters in NL.** The query planner doesn't yet emit column-scoped
@@ -461,3 +473,20 @@ tool/discourse/
   `snippet()` to `highlight()` for display-oriented responses would be useful.
 - **Multi-user provenance.** The current author model uses source export labels.
   Richer user identity (trust level, badge context) could improve result quality.
+- **Live thread fetch (future).** Add a `discourse_fetch_topic` tool that retrieves
+  a full topic thread live from `forum.mikrotik.com` via the Discourse JSON API
+  (`/t/{topic_id}.json`) and upserts any posts not already in the local archive.
+  This would fill in replies from other users (not in the personal export) and
+  keep high-traffic threads up-to-date without waiting for a new CSV export.
+  Design notes:
+  - Endpoint: `GET https://forum.mikrotik.com/t/{topic_id}.json?include_raw=1`
+  - Paginate using `?page=N` (100 posts per page by default)
+  - Upsert via existing `upsertPost()` — attribute non-Amm0 posts with their
+    actual Discourse username from the API response
+  - Add a `live_fetch` boolean column to `posts` to distinguish fetched-from-API
+    posts from the canonical CSV export
+  - Rate-limit: the Mikrotik forum allows guest access; add a 500 ms delay
+    between pages to be polite
+  - Cache: re-fetching a topic already present is safe (upsert is idempotent),
+    but only fetch if `last_post` in `vw_topic_summary` is older than 24 h
+    or if the caller explicitly requests a refresh

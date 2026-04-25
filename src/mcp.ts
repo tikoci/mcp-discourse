@@ -12,8 +12,8 @@
  *               default: <workspace>/discourse.sqlite
  *   CSV_ROOT  — directory to scan for Discourse CSV exports during import
  *               default: <workspace>/exports
- *   CSV_USER  — label applied to imported posts (your username)
- *               default: "amm0"
+ *   CSV_USER  — label applied to imported posts (your Discourse username)
+ *               default: "Amm0"  (the @Amm0 account on forum.mikrotik.com)
  */
 
 import path from "node:path";
@@ -44,6 +44,9 @@ server.registerTool(
   {
     description: `Search the Discourse forum archive using natural language.
 
+This archive contains posts by @Amm0 (username: Amm0) on forum.mikrotik.com.
+All posts in this database were authored by Amm0 unless otherwise noted.
+
 This is the primary tool for finding forum posts. Start here — then use
 discourse_get_topic to retrieve full thread context for promising results.
 
@@ -52,7 +55,7 @@ Capabilities:
   ("configuring" matches "configuration", "configured", etc.)
 - Proximity matching for compound terms ("firewall filter", "bridge port")
 - Date filtering: "since 2024-01-01", "between 2023-01-01 and 2023-06-30"
-- Author filtering: "posts by username"
+- Author filtering: "posts by Amm0" (the archive owner)
 - Sort modes: relevance (default), likes, recent, visits, flags
 - Code detection: filter for posts with RouterOS code blocks
 
@@ -134,16 +137,17 @@ so re-running is fast and safe.
 You typically only need this once, or when new export data is added.
 Use discourse_stats to check if data is already loaded before importing.
 
+All imported posts are attributed to @Amm0 (forum.mikrotik.com).
+
 Note: auth_tokens and auth_token_logs are intentionally skipped for security.`,
     inputSchema: {
       force: z.boolean().optional().default(false).describe("Re-import all files even if unchanged"),
-      user: z.string().optional().describe("Label to assign to imported posts (default: CSV_USER env var or 'amm0')"),
     },
   },
-  async ({ force, user }) => {
+  async ({ force }) => {
     const workspaceRoot = path.resolve(import.meta.dirname, "..");
     const csvRoot = process.env.CSV_ROOT?.trim() || path.join(workspaceRoot, "exports");
-    const userName = user || process.env.CSV_USER?.trim() || "amm0";
+    const userName = process.env.CSV_USER?.trim() || "Amm0";
 
     const result = runImport({ rootPath: csvRoot, userName, force: force ?? false });
     const summary = {
@@ -167,6 +171,7 @@ server.registerTool(
   {
     description: `Return database health statistics for the forum archive.
 
+This is an archive of posts by @Amm0 (Amm0) on forum.mikrotik.com.
 Shows post count, topic count, date range, source exports, and the active DB path.
 Also includes engagement summary (likes received, bookmarks, likes given), top-liked
 posts, and a category breakdown.
@@ -245,12 +250,13 @@ falls back to FTS and always returns the true top-N posts globally or for
 a specific author, topic, or category.
 
 The "likes" metric uses the like_count from the user archive (received likes).
+All posts in this archive belong to @Amm0 on forum.mikrotik.com.
 
 Typical use cases:
-- "What are amm0's most liked posts?" → author="amm0", sort_by="likes"
+- "What are Amm0's most liked posts?" → author="Amm0", sort_by="likes"
 - "Top replied posts" → sort_by="replies"
 - "Posts with 5+ likes" → min_count=5, sort_by="likes"
-- "My liked posts in category Containers" → author="amm0", category="Containers"`,
+- "My liked posts in category Containers" → author="Amm0", category="Containers"`,
     inputSchema: {
       sort_by: z.enum(["likes", "replies", "flags"]).optional().default("likes").describe("Metric to rank by (default: likes)"),
       author: z.string().optional().describe("Filter by author/source username"),

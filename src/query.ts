@@ -460,6 +460,69 @@ export function runQuery(question: string, explicitLimit?: number): QueryResult 
 // Topic export helper (useful for feeding full context to an LLM)
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// CLI entry point — `bun run query "your question here"`
+// ---------------------------------------------------------------------------
+
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  if (!args.length) {
+    console.error("Usage: bun run query <question> [--limit N] [--topic ID] [--json]");
+    process.exit(1);
+  }
+
+  const jsonFlag = args.includes("--json");
+  const limitIdx = args.indexOf("--limit");
+  const topicIdx = args.indexOf("--topic");
+
+  let limit: number | undefined;
+  if (limitIdx !== -1 && args[limitIdx + 1]) {
+    limit = Number.parseInt(args[limitIdx + 1], 10);
+  }
+
+  let topicId: number | undefined;
+  if (topicIdx !== -1 && args[topicIdx + 1]) {
+    topicId = Number.parseInt(args[topicIdx + 1], 10);
+  }
+
+  // Filter out flags to get the question text
+  const skip = new Set<number>();
+  if (limitIdx !== -1) { skip.add(limitIdx); skip.add(limitIdx + 1); }
+  if (topicIdx !== -1) { skip.add(topicIdx); skip.add(topicIdx + 1); }
+  const question = args
+    .filter((arg, i) => !skip.has(i) && arg !== "--json")
+    .join(" ");
+
+  if (topicId) {
+    console.log(exportTopicMarkdown(topicId));
+    process.exit(0);
+  }
+
+  if (!question.trim()) {
+    console.error("No query provided.");
+    process.exit(1);
+  }
+
+  const result = runQuery(question, limit);
+
+  if (jsonFlag) {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    console.log(`Query: ${result.plan.question}`);
+    console.log(`FTS:   ${result.plan.ftsQuery ?? "(none)"}`);
+    console.log(`Sort:  ${result.overview.sort}  |  ${result.overview.matchedPosts} posts, ${result.overview.matchedTopics} topics`);
+    if (result.warnings.length) console.log(`Warnings: ${result.warnings.join("; ")}`);
+    console.log("");
+    for (const p of result.posts) {
+      const meta = [p.author, p.created_at?.slice(0, 10), `${p.like_count}♥`].filter(Boolean).join("  ");
+      console.log(`[${p.id}] ${p.topic_title ?? "(no title)"}`);
+      console.log(`  ${meta}`);
+      console.log(`  ${p.excerpt.slice(0, 200)}`);
+      console.log("");
+    }
+  }
+}
+
 export function exportTopicMarkdown(topicId: number): string {
   const rows = db.prepare(`
     SELECT topic_title, post_number, created_at, url, raw, cooked,
