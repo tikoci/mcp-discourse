@@ -233,7 +233,7 @@ function extractTerms(question: string) {
     .replace(/\bauthor:[A-Za-z0-9_.-]*/gi, " ")  // strip "author:xxx" signal tokens
     .replace(/\b(?:top|show)\s+\d{1,2}\b/gi, " ")
     .replace(/\b(most liked|top liked|popular|likes?|most visited|top visited|visits?|views?|flagged|controversial|flags?|recent|latest|newest)\b/gi, " ")
-    .replace(/\b(scripts?|code blocks?|rsc)\b/gi, " ");
+    .replace(/\b(scripts?|examples?|code blocks?|rsc)\b/gi, " ");
 
   const tokens = stripped.match(/[A-Za-z0-9][A-Za-z0-9._/-]*/g) || [];
   const filtered = [...new Set(
@@ -294,7 +294,7 @@ export function planQuestion(question: string, explicitLimit?: number): QueryPla
   const listMode = /\b(?:all|every|each|list)\b/i.test(normalized);
   if (listMode) recognized.push("mode:list");
 
-  const requireRouterOsScript = /\b(routeros\s+scripts?|scripts?|code blocks?|rsc)\b/i.test(normalized);
+  const requireRouterOsScript = /\b(routeros\s+scripts?|scripts?|examples?|code blocks?|rsc)\b/i.test(normalized);
   if (requireRouterOsScript) recognized.push("filter:routeros-script");
 
   let limit: number;

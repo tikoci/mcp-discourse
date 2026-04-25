@@ -212,7 +212,7 @@ the translation. Key signals it extracts:
 - **Date ranges:** "since 2024-01-01", "between X and Y", "in 2023"
 - **Author filters:** "posts by amm0", "from username"
 - **Sort mode:** "most liked", "recent", "most visited", "controversial"
-- **Code filter:** "routeros scripts", "code blocks"
+- **Code filter:** "routeros scripts", "code blocks", "examples"
 - **Result limit:** "top 5", "show 20"
 
 ### The OR Fallback
@@ -234,9 +234,16 @@ The MCP tools are designed with a deliberate workflow in mind:
 3. **`discourse_get_topic`** — Full thread context. After search identifies
    relevant topics, this returns the complete conversation in Markdown —
    useful for understanding multi-post discussions.
-4. **`discourse_get_post`** — Targeted lookup by ID or URL when a specific
+4. **`discourse_get_code_examples`** — Code extraction. Accepts the same query
+   as discourse_search but returns verbatim fenced code blocks (with source
+   context) instead of text excerpts. Use when you want actual scripts to
+   reuse, not a summary. Accepts a `topic_id` to extract every code block
+   from a specific thread, or a `language` filter for YAML/routeros/sh blocks.
+5. **`discourse_get_post`** — Targeted lookup by ID or URL when a specific
    post reference is already known.
-5. **`discourse_import`** — One-time data loading from Discourse CSV exports.
+6. **`discourse_top_posts`** — Ranked by like/visit/flag count. Useful for
+   "what are the most-referenced RouterOS tricks" style queries.
+7. **`discourse_import`** — One-time data loading from Discourse CSV exports.
 
 The tool descriptions are written as instructions to the calling LLM, not
 just API docs. They explain _when_ to use each tool and how they relate:
@@ -435,16 +442,17 @@ bottleneck.
 ## File Layout
 
 ```
-tool/discourse/
-├── mcp.ts          # MCP server — tool definitions + stdio transport
-├── db.ts           # Schema init, FTS5 setup, triggers, upsert helpers
-├── query.ts        # NL → SQL query planner, BM25 ranking, snippet excerpts
-├── importer.ts     # Discourse CSV → SQLite ingestion pipeline
-├── import-cli.ts   # CLI wrapper for the importer
-├── package.json    # Dependencies: @modelcontextprotocol/sdk, csv-parse, zod
-├── tsconfig.json   # TypeScript config
-├── DESIGN.md       # This file — architecture for AI agents
-└── README.md       # User-facing setup and usage guide
+mcp-discourse/
+├── src/
+│   ├── mcp.ts          # MCP server — tool definitions + stdio transport
+│   ├── db.ts           # Schema init, FTS5 setup, triggers, upsert helpers
+│   ├── query.ts        # NL → SQL query planner, BM25 ranking, snippet excerpts, code extraction
+│   ├── importer.ts     # Discourse CSV → SQLite ingestion pipeline
+│   └── import-cli.ts   # CLI wrapper for the importer
+├── package.json        # Dependencies: @modelcontextprotocol/sdk, csv-parse, zod
+├── tsconfig.json       # TypeScript config
+├── DESIGN.md           # This file — architecture for AI agents
+└── README.md           # User-facing setup and usage guide
 ```
 
 ## Archive Identity
