@@ -6,3 +6,4 @@ discourse.sqlite
 exports
 .save-exports+sql
 .local
+.DS_Store
