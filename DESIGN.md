@@ -232,18 +232,25 @@ The MCP tools are designed with a deliberate workflow in mind:
    `**highlighted**` terms so the agent can assess relevance without reading
    full posts. Each result includes `topic_id` for drill-down.
 3. **`discourse_get_topic`** — Full thread context. After search identifies
-   relevant topics, this returns the complete conversation in Markdown —
-   useful for understanding multi-post discussions.
-4. **`discourse_get_code_examples`** — Code extraction. Accepts the same query
-   as discourse_search but returns verbatim fenced code blocks (with source
-   context) instead of text excerpts. Use when you want actual scripts to
-   reuse, not a summary. Accepts a `topic_id` to extract every code block
-   from a specific thread, or a `language` filter for YAML/routeros/sh blocks.
-5. **`discourse_get_post`** — Targeted lookup by ID or URL when a specific
-   post reference is already known.
-6. **`discourse_top_posts`** — Ranked by like/visit/flag count. Useful for
-   "what are the most-referenced RouterOS tricks" style queries.
-7. **`discourse_import`** — One-time data loading from Discourse CSV exports.
+    relevant topics, this returns the complete conversation in Markdown —
+    useful for understanding locally cached/imported multi-post discussions.
+4. **`discourse_get_thread`** — Structured full-thread JSON. Accepts a topic ID,
+   post ID, or forum URL, live-fetches public `forum.mikrotik.com` JSON when
+   needed, caches the response in SQLite, and returns posts with raw/cooked
+   content, bookmark matches, cache status, and code block metadata.
+5. **`discourse_bookmarks`** — Bookmark discovery. Searches `bookmarks.csv`
+   rows, resolves bookmarked posts/topics, and can hydrate missing threads on
+   demand so bookmarked context is available without bulk ETL.
+6. **`discourse_get_code_examples`** — Code extraction. Accepts the same query
+    as discourse_search but returns verbatim fenced code blocks (with source
+    context) instead of text excerpts. Use when you want actual scripts to
+    reuse, not a summary. Accepts a `topic_id` to extract every code block
+    from a specific thread, or a `language` filter for YAML/routeros/sh blocks.
+7. **`discourse_get_post`** — Targeted lookup by ID or URL when a specific
+    post reference is already known.
+8. **`discourse_top_posts`** — Ranked by like/visit/flag count. Useful for
+    "what are the most-referenced RouterOS tricks" style queries.
+9. **`discourse_import`** — One-time data loading from Discourse CSV exports.
 
 The tool descriptions are written as instructions to the calling LLM, not
 just API docs. They explain _when_ to use each tool and how they relate:
@@ -256,6 +263,36 @@ and structured parameters (`sort`, `start`, `end`, `require_code`). The
 structured params override NL parsing for cases where the calling agent
 already has structured context. This dual interface lets the agent choose
 efficient or quick natural-language usage.
+
+### Live thread cache and bookmark hydration
+
+The personal Discourse export is incomplete by design: it contains the archive
+owner's posts, bookmarks, likes, and visits, but not every reply by other users.
+`discourse_get_thread` fills that gap by calling the public Discourse JSON API:
+
+```text
+GET https://forum.mikrotik.com/t/{topic_id}.json?include_raw=1
+GET https://forum.mikrotik.com/t/{topic_id}/posts.json?post_ids[]=...
+GET https://forum.mikrotik.com/posts/{post_id}.json?include_raw=1
+```
+
+Fetched topics are cached in `topic_fetches` with the complete JSON payload,
+fetch timestamp, title/slug, post counts, and source URL. Fetched posts are
+upserted into `posts` with `live_fetch=1`, `author_username`, and
+`discourse_post_id`. The separate `discourse_post_id` is important because
+CSV export row IDs can differ from live forum post IDs, while `bookmarks.csv`
+uses the live Discourse IDs.
+
+The default cache TTL is 24 hours. Callers can pass `refresh=true` to re-fetch.
+`discourse_bookmarks` uses the same fetch/cache layer to hydrate bookmarked
+threads lazily, capped to the requested result set rather than prepopulating all
+bookmarks during import.
+
+Structured thread JSON is intentionally tikbook-friendly without depending on
+tikbook: each post includes stable IDs, a markdown comment cell marker,
+raw/cooked content, a text excerpt, and fenced code block metadata. Code blocks
+preserve the original fence language and include a detected language so
+RouterOS-shaped plain/text blocks can be treated as `routeros` downstream.
 
 ## Data Sizing — Where SQL-as-RAG Works
 
@@ -481,20 +518,9 @@ from `CSV_USER` only, eliminating ambiguity for agent callers.
   `snippet()` to `highlight()` for display-oriented responses would be useful.
 - **Multi-user provenance.** The current author model uses source export labels.
   Richer user identity (trust level, badge context) could improve result quality.
-- **Live thread fetch (future).** Add a `discourse_fetch_topic` tool that retrieves
-  a full topic thread live from `forum.mikrotik.com` via the Discourse JSON API
-  (`/t/{topic_id}.json`) and upserts any posts not already in the local archive.
-  This would fill in replies from other users (not in the personal export) and
-  keep high-traffic threads up-to-date without waiting for a new CSV export.
-  Design notes:
-  - Endpoint: `GET https://forum.mikrotik.com/t/{topic_id}.json?include_raw=1`
-  - Paginate using `?page=N` (100 posts per page by default)
-  - Upsert via existing `upsertPost()` — attribute non-Amm0 posts with their
-    actual Discourse username from the API response
-  - Add a `live_fetch` boolean column to `posts` to distinguish fetched-from-API
-    posts from the canonical CSV export
-  - Rate-limit: the Mikrotik forum allows guest access; add a 500 ms delay
-    between pages to be polite
-  - Cache: re-fetching a topic already present is safe (upsert is idempotent),
-    but only fetch if `last_post` in `vw_topic_summary` is older than 24 h
-    or if the caller explicitly requests a refresh
+- **Private or authenticated topics.** Live fetch currently targets public
+  `forum.mikrotik.com` topics as a guest. Private messages or auth-only forum
+  areas remain limited to whatever exists in the personal CSV export.
+- **Tikbook rendering.** Structured thread JSON is shaped for tikbook/test-corpus
+  generation, but this repository does not yet include a first-class tikbook
+  Markdown exporter or CLI script.

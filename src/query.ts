@@ -6,6 +6,7 @@
  */
 
 import { DB_PATH, db, getDbStats } from "./db.ts";
+import { type BookmarkRow, fetchTopic, getCachedTopic, type LiveTopicFetchResult, parseDiscourseUrl, resolveTarget } from "./discourse.ts";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -20,6 +21,7 @@ export type QueryPlan = {
   ftsQuery?: string;
   limit: number;
   mode: "list" | "search";
+  bookmarked: boolean;
   question: string;
   recognizedSignals: string[];
   requireRouterOsScript: boolean;
@@ -56,6 +58,10 @@ export type QueryResult = {
   warnings: string[];
 };
 
+export type QueryOptions = {
+  bookmarked?: boolean;
+};
+
 export type TopicSummary = {
   authors: string[];
   flag_count: number;
@@ -79,7 +85,7 @@ const MAX_TERMS = 8;
 const MIN_TERM_LENGTH = 2;
 
 const STOP_WORDS = new Set([
-  "a","about","an","and","are","author","by","code","did","do","does","find","for","from",
+  "a","about","an","and","are","author","bookmark","bookmarked","bookmarks","by","code","did","do","does","find","for","from",
   "how","i","in","into","is","it","me","mention","mentions","most","my",
   "of","on","or","popular","post","posts","recently","show","since","tell",
   "that","the","their","them","these","this","those","thread","threads",
@@ -149,6 +155,7 @@ const COMPOUND_TERMS: [string, string][] = [
 
 export type CodeBlock = {
   code: string;
+  detected_language: string;
   language: string;
   post_id: number;
   topic_id: number | null;
@@ -172,6 +179,21 @@ export function extractCodeBlocks(raw: string): Array<{ language: string; code: 
     if (code.trim()) blocks.push({ language, code });
   }
   return blocks;
+}
+
+export function detectCodeBlockLanguage(language: string, code: string): string {
+  const normalized = language.toLowerCase().trim();
+  if (["routeros", "rsc"].includes(normalized)) return "routeros";
+  if (normalized && !["text", "plain", "plaintext"].includes(normalized)) return normalized;
+
+  const lines = code.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const routerOsSignals = lines.filter((line) =>
+    /^[:/][A-Za-z0-9_.-]/.test(line)
+    || /^\[[/A-Za-z]/.test(line)
+    || /\b(?:do=|where|find|foreach|global|local|put|set|add|remove|print)\b/.test(line)
+    || /\/(?:ip|interface|system|routing|tool|user|container|certificate|queue)\//.test(line),
+  ).length;
+  return routerOsSignals >= Math.min(2, Math.max(1, lines.length)) ? "routeros" : normalized || "text";
 }
 
 // ---------------------------------------------------------------------------
@@ -250,6 +272,7 @@ function extractTerms(question: string) {
     .replace(/\bauthor:[A-Za-z0-9_.-]*/gi, " ")  // strip "author:xxx" signal tokens
     .replace(/\b(?:top|show)\s+\d{1,2}\b/gi, " ")
     .replace(/\b(most liked|top liked|popular|likes?|most visited|top visited|visits?|views?|flagged|controversial|flags?|recent|latest|newest)\b/gi, " ")
+    .replace(/\b(my\s+)?bookmarks?|bookmarked\b/gi, " ")
     .replace(/\b(scripts?|examples?|code blocks?|rsc)\b/gi, " ");
 
   const tokens = stripped.match(/[A-Za-z0-9][A-Za-z0-9._/-]*/g) || [];
@@ -295,7 +318,7 @@ function buildFtsQuery(terms: string[], op: "AND" | "OR"): string | undefined {
   return allParts.join(` ${op} `);
 }
 
-export function planQuestion(question: string, explicitLimit?: number): QueryPlan {
+export function planQuestion(question: string, explicitLimit?: number, options: QueryOptions = {}): QueryPlan {
   const normalized = normalizeWS(question);
   const recognized: string[] = [];
 
@@ -313,6 +336,9 @@ export function planQuestion(question: string, explicitLimit?: number): QueryPla
 
   const requireRouterOsScript = /\b(routeros\s+scripts?|scripts?|examples?|code blocks?|rsc)\b/i.test(normalized);
   if (requireRouterOsScript) recognized.push("filter:routeros-script");
+
+  const bookmarked = Boolean(options.bookmarked) || /\b(my\s+)?bookmarks?|bookmarked\b/i.test(normalized);
+  if (bookmarked) recognized.push("filter:bookmarked");
 
   let limit: number;
   if (listMode) {
@@ -334,6 +360,7 @@ export function planQuestion(question: string, explicitLimit?: number): QueryPla
     ftsQuery,
     limit,
     mode: listMode ? "list" : "search",
+    bookmarked,
     question: normalized,
     recognizedSignals: recognized,
     requireRouterOsScript,
@@ -356,6 +383,39 @@ function buildOrderBy(sort: SortMode, hasFts: boolean): string {
   }
 }
 
+function bookmarkScope() {
+  const rows = db.prepare("SELECT bookmarkable_id, bookmarkable_type, link FROM bookmarks").all() as Array<{
+    bookmarkable_id: number; bookmarkable_type: string; link: string | null;
+  }>;
+  const topicIds = new Set<number>();
+  const postIds = new Set<number>();
+  for (const row of rows) {
+    const type = row.bookmarkable_type.toLowerCase();
+    if (type === "topic") topicIds.add(row.bookmarkable_id);
+    if (type === "post") postIds.add(row.bookmarkable_id);
+    const parsed = parseDiscourseUrl(row.link);
+    if (parsed.topicId != null) topicIds.add(parsed.topicId);
+  }
+  return { topicIds: [...topicIds], postIds: [...postIds], totalBookmarks: rows.length };
+}
+
+function addBookmarkedCondition(conditions: string[], params: Array<string | number>) {
+  const scope = bookmarkScope();
+  const parts: string[] = [];
+  if (scope.topicIds.length) {
+    parts.push(`p.topic_id IN (${scope.topicIds.map(() => "?").join(",")})`);
+    params.push(...scope.topicIds);
+  }
+  if (scope.postIds.length) {
+    parts.push(`p.id IN (${scope.postIds.map(() => "?").join(",")})`);
+    params.push(...scope.postIds);
+    parts.push(`p.discourse_post_id IN (${scope.postIds.map(() => "?").join(",")})`);
+    params.push(...scope.postIds);
+  }
+  conditions.push(parts.length ? `(${parts.join(" OR ")})` : "0 = 1");
+  return scope;
+}
+
 function fetchRows(plan: QueryPlan, ftsQuery?: string) {
   const conditions: string[] = [];
   const params: Array<string | number> = [];
@@ -369,12 +429,16 @@ function fetchRows(plan: QueryPlan, ftsQuery?: string) {
     conditions.push("COALESCE(p.raw,'') LIKE ?");
     params.push("%```%");
   }
+  if (plan.bookmarked) {
+    addBookmarkedCondition(conditions, params);
+  }
   if (plan.author) {
-    conditions.push(`EXISTS (
+    conditions.push(`(EXISTS (
       SELECT 1 FROM post_sources ps
       JOIN source_exports se ON se.id = ps.source_export_id
       WHERE ps.post_id = p.id AND lower(se.source_name) = lower(?)
-    )`);
+    ) OR lower(COALESCE(p.author_username, '')) = lower(?))`);
+    params.push(plan.author);
     params.push(plan.author);
   }
 
@@ -389,9 +453,11 @@ function fetchRows(plan: QueryPlan, ftsQuery?: string) {
     SELECT
       p.id, p.topic_id, p.post_number, p.topic_title, p.url,
       p.created_at, p.updated_at, p.raw, p.cooked, p.categories, p.reply_count,
-      (SELECT se.source_name FROM post_sources ps
-       JOIN source_exports se ON se.id = ps.source_export_id
-       WHERE ps.post_id = p.id ORDER BY ps.last_seen_at DESC LIMIT 1) AS author,
+      COALESCE(p.author_username,
+        (SELECT se.source_name FROM post_sources ps
+         JOIN source_exports se ON se.id = ps.source_export_id
+         WHERE ps.post_id = p.id ORDER BY ps.last_seen_at DESC LIMIT 1)
+      ) AS author,
       COALESCE(e.like_count, 0) AS like_count,
       COALESCE(e.flag_count, 0) AS flag_count,
       COALESCE(e.visit_count, 0) AS visit_count,
@@ -449,8 +515,8 @@ function summarizeTopics(posts: QueryPost[]): TopicSummary[] {
 // Main query entry point
 // ---------------------------------------------------------------------------
 
-export function runQuery(question: string, explicitLimit?: number): QueryResult {
-  const plan = planQuestion(question, explicitLimit);
+export function runQuery(question: string, explicitLimit?: number, options: QueryOptions = {}): QueryResult {
+  const plan = planQuestion(question, explicitLimit, options);
   const stats = getDbStats();
   const warnings: string[] = [];
 
@@ -461,8 +527,12 @@ export function runQuery(question: string, explicitLimit?: number): QueryResult 
   const hasVisits = (db.prepare("SELECT COUNT(*) AS c FROM visits WHERE topic_id IS NOT NULL AND count IS NOT NULL").get() as { c: number }).c > 0;
   if (!hasVisits) warnings.push("post-level visit counts unavailable — visits.csv may not have imported");
 
-  const hasAuthors = stats.source_exports > 0;
+  const hasAuthors = stats.source_exports > 0
+    || (db.prepare("SELECT COUNT(*) AS c FROM posts WHERE author_username IS NOT NULL AND trim(author_username) != ''").get() as { c: number }).c > 0;
   if (plan.author && !hasAuthors) warnings.push("Author filtering unavailable: no source provenance imported");
+  if (plan.bookmarked && (db.prepare("SELECT COUNT(*) AS c FROM bookmarks").get() as { c: number }).c === 0) {
+    warnings.push("No bookmarks imported — run discourse_import with bookmarks.csv available");
+  }
 
   let fallbackMode: "or" | null = null;
   let appliedFts = plan.ftsQuery;
@@ -475,6 +545,9 @@ export function runQuery(question: string, explicitLimit?: number): QueryResult 
       rows = fetchRows(plan, orQuery);
       if (rows.length > 0) { appliedFts = orQuery; fallbackMode = "or"; }
     }
+  }
+  if (plan.bookmarked && rows.length === 0) {
+    warnings.push("No cached bookmarked posts matched. Use discourse_bookmarks with fetch_missing=true to resolve bookmarked threads live.");
   }
 
   const posts: QueryPost[] = rows.map((r) => ({
@@ -516,6 +589,351 @@ export function runQuery(question: string, explicitLimit?: number): QueryResult 
 // ---------------------------------------------------------------------------
 // Topic export helper (useful for feeding full context to an LLM)
 // ---------------------------------------------------------------------------
+
+export type ThreadCodeBlock = {
+  index: number;
+  language: string;
+  detected_language: string;
+  code: string;
+};
+
+export type ThreadPost = {
+  id: number;
+  discourse_post_id: number | null;
+  post_number: number | null;
+  username: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  url: string | null;
+  raw: string | null;
+  cooked: string | null;
+  cooked_text: string;
+  excerpt: string;
+  reply_count: number;
+  like_count: number;
+  visit_count: number;
+  live_fetch: boolean;
+  code_blocks: ThreadCodeBlock[];
+  tikbook_cell_marker: string;
+};
+
+export type TopicThreadResult = {
+  topic: {
+    topic_id: number | null;
+    topic_title: string | null;
+    topic_slug: string | null;
+    url: string | null;
+    local_post_count: number;
+    fetched_post_count: number | null;
+    highest_post_number: number | null;
+    fetched_at: string | null;
+    cache_hit: boolean;
+    source_url: string | null;
+  };
+  fetch: LiveTopicFetchResult | null;
+  posts: ThreadPost[];
+  bookmarks: BookmarkRow[];
+  warnings: string[];
+};
+
+export type BookmarkDiscoveryResult = {
+  query: string | null;
+  type: "all" | "post" | "topic";
+  total_bookmarks: number;
+  returned: number;
+  fetch_missing: boolean;
+  refresh: boolean;
+  bookmarks: Array<{
+    bookmark: BookmarkRow;
+    resolved: ReturnType<typeof resolveTarget>;
+    local_post: {
+      id: number;
+      discourse_post_id: number | null;
+      topic_id: number | null;
+      post_number: number | null;
+      topic_title: string | null;
+      url: string | null;
+      excerpt: string;
+    } | null;
+    fetch: LiveTopicFetchResult | null;
+    thread?: TopicThreadResult;
+    warnings: string[];
+  }>;
+  warnings: string[];
+};
+
+function htmlToText(html: string | null): string {
+  if (!html) return "";
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
+function threadCodeBlocks(raw: string | null): ThreadCodeBlock[] {
+  if (!raw) return [];
+  return extractCodeBlocks(raw).map((block, index) => ({
+    index,
+    language: block.language,
+    detected_language: detectCodeBlockLanguage(block.language, block.code),
+    code: block.code,
+  }));
+}
+
+function fetchTopicBookmarks(topicId: number, postIds: number[], discoursePostIds: number[]): BookmarkRow[] {
+  const bookmarkPostIds = [...new Set([...postIds, ...discoursePostIds].filter((id) => Number.isInteger(id)))];
+  const rows = db.prepare(`
+    SELECT *
+    FROM bookmarks
+    WHERE (lower(bookmarkable_type) = 'topic' AND bookmarkable_id = ?)
+       OR (lower(bookmarkable_type) = 'post' AND bookmarkable_id IN (${bookmarkPostIds.length ? bookmarkPostIds.map(() => "?").join(",") : "NULL"}))
+       OR (link LIKE ?)
+    ORDER BY updated_at DESC
+  `).all(topicId, ...bookmarkPostIds, `%/${topicId}%`) as BookmarkRow[];
+  return rows;
+}
+
+export async function getTopicThread(options: {
+  topicId?: number;
+  postId?: number;
+  url?: string;
+  fetchLive?: boolean;
+  refresh?: boolean;
+}): Promise<TopicThreadResult> {
+  const warnings: string[] = [];
+  const target = resolveTarget({ topicId: options.topicId, postId: options.postId, url: options.url });
+  warnings.push(...target.warnings);
+
+  let topicId = target.topicId;
+  let fetchResult: LiveTopicFetchResult | null = null;
+  if (options.fetchLive ?? true) {
+    fetchResult = await fetchTopic({
+      topicId: target.topicId,
+      postId: target.postId,
+      url: target.url,
+      refresh: options.refresh,
+    });
+    warnings.push(...fetchResult.warnings);
+    if (fetchResult.topic_id) topicId = fetchResult.topic_id;
+  }
+
+  if (topicId == null) {
+    return {
+      topic: {
+        topic_id: null,
+        topic_title: null,
+        topic_slug: null,
+        url: null,
+        local_post_count: 0,
+        fetched_post_count: null,
+        highest_post_number: null,
+        fetched_at: null,
+        cache_hit: false,
+        source_url: null,
+      },
+      fetch: fetchResult,
+      posts: [],
+      bookmarks: [],
+      warnings: warnings.length ? warnings : ["No topic_id resolved for thread export"],
+    };
+  }
+
+  const rows = db.prepare(`
+    SELECT
+      p.id, p.topic_id, p.topic_title, p.post_number, p.created_at, p.updated_at,
+      p.url, p.raw, p.cooked, p.reply_count, p.discourse_post_id, COALESCE(p.live_fetch, 0) AS live_fetch,
+      COALESCE(p.author_username,
+        (SELECT se.source_name FROM post_sources ps
+         JOIN source_exports se ON se.id = ps.source_export_id
+         WHERE ps.post_id = p.id ORDER BY ps.last_seen_at DESC LIMIT 1)
+      ) AS username,
+      COALESCE(e.like_count, 0) AS like_count,
+      COALESCE(e.visit_count, 0) AS visit_count
+    FROM posts p
+    LEFT JOIN vw_engagement e ON e.post_id = p.id
+    WHERE p.topic_id = ?
+    ORDER BY p.post_number ASC
+  `).all(topicId) as Array<{
+    id: number; topic_id: number | null; topic_title: string | null;
+    post_number: number | null; created_at: string | null; updated_at: string | null;
+    url: string | null; raw: string | null; cooked: string | null; reply_count: number | null;
+    discourse_post_id: number | null; live_fetch: number | null; username: string | null; like_count: number; visit_count: number;
+  }>;
+
+  if (!rows.length) warnings.push(`No posts found for topic_id ${topicId}`);
+  const cache = getCachedTopic(topicId);
+  const postIds = rows.map((row) => row.id);
+  const discoursePostIds = rows.map((row) => row.discourse_post_id).filter((id): id is number => id != null);
+  const bookmarks = fetchTopicBookmarks(topicId, postIds, discoursePostIds);
+  const posts = rows.map((row) => {
+    const cookedText = htmlToText(row.cooked);
+    const excerpt = buildExcerpt(row.raw, row.cooked, null);
+    const author = row.username ?? "unknown";
+    return {
+      id: row.id,
+      discourse_post_id: row.discourse_post_id,
+      post_number: row.post_number,
+      username: row.username,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      url: row.url,
+      raw: row.raw,
+      cooked: row.cooked,
+      cooked_text: cookedText,
+      excerpt,
+      reply_count: row.reply_count ?? 0,
+      like_count: row.like_count,
+      visit_count: row.visit_count,
+      live_fetch: Boolean(row.live_fetch),
+      code_blocks: threadCodeBlocks(row.raw),
+      tikbook_cell_marker: `<!-- discourse-post id=${row.discourse_post_id ?? row.id} post_number=${row.post_number ?? ""} author=${author} -->`,
+    };
+  });
+
+  return {
+    topic: {
+      topic_id: topicId,
+      topic_title: rows[0]?.topic_title ?? cache?.topic_title ?? null,
+      topic_slug: cache?.topic_slug ?? target.slug,
+      url: cache?.url ?? rows[0]?.url?.replace(/\/\d+\/?$/, "") ?? target.url,
+      local_post_count: rows.length,
+      fetched_post_count: cache?.posts_count ?? null,
+      highest_post_number: cache?.highest_post_number ?? rows.at(-1)?.post_number ?? null,
+      fetched_at: cache?.fetched_at ?? null,
+      cache_hit: Boolean(fetchResult?.cache_hit),
+      source_url: cache?.source_url ?? fetchResult?.source_url ?? null,
+    },
+    fetch: fetchResult,
+    posts,
+    bookmarks,
+    warnings,
+  };
+}
+
+function bookmarkMatchesQuery(row: {
+  bookmark: BookmarkRow;
+  resolved: ReturnType<typeof resolveTarget>;
+  local_post: { topic_title: string | null; url: string | null; excerpt: string } | null;
+}, query: string | null): boolean {
+  if (!query) return true;
+  const needle = query.toLowerCase();
+  const haystack = [
+    row.bookmark.name,
+    row.bookmark.link,
+    row.bookmark.bookmarkable_type,
+    row.resolved.topicId == null ? null : String(row.resolved.topicId),
+    row.resolved.postId == null ? null : String(row.resolved.postId),
+    row.local_post?.topic_title,
+    row.local_post?.url,
+    row.local_post?.excerpt,
+  ].filter(Boolean).join("\n").toLowerCase();
+  return haystack.includes(needle);
+}
+
+function findBookmarkLocalPost(bookmark: BookmarkRow, target: ReturnType<typeof resolveTarget>) {
+  const type = bookmark.bookmarkable_type.toLowerCase();
+  const params: Array<string | number> = [];
+  const conditions: string[] = [];
+  if (type === "post") {
+    conditions.push("(p.id = ? OR p.discourse_post_id = ?)");
+    params.push(bookmark.bookmarkable_id, bookmark.bookmarkable_id);
+  }
+  if (target.topicId != null) {
+    conditions.push(type === "topic" ? "(p.topic_id = ? AND p.post_number = 1)" : "p.topic_id = ?");
+    params.push(target.topicId);
+  }
+  if (!conditions.length) return null;
+  return db.prepare(`
+    SELECT p.id, p.discourse_post_id, p.topic_id, p.post_number, p.topic_title, p.url,
+      ${"substr(COALESCE(p.raw, ''), 1, 400)"} AS excerpt
+    FROM posts p
+    WHERE ${conditions.join(" OR ")}
+    ORDER BY p.post_number ASC
+    LIMIT 1
+  `).get(...params) as {
+    id: number; discourse_post_id: number | null; topic_id: number | null;
+    post_number: number | null; topic_title: string | null; url: string | null; excerpt: string;
+  } | null;
+}
+
+export async function getBookmarks(options: {
+  query?: string;
+  limit?: number;
+  fetchMissing?: boolean;
+  refresh?: boolean;
+  includeThread?: boolean;
+  type?: "all" | "post" | "topic";
+}): Promise<BookmarkDiscoveryResult> {
+  const limit = Math.min(Math.max(options.limit ?? 20, 1), 200);
+  const type = options.type ?? "all";
+  const fetchMissing = options.fetchMissing ?? true;
+  const refresh = options.refresh ?? false;
+  const warnings: string[] = [];
+  const where = type === "all" ? "" : "WHERE lower(bookmarkable_type) = ?";
+  const params = type === "all" ? [] : [type];
+  const rows = db.prepare(`
+    SELECT * FROM bookmarks
+    ${where}
+    ORDER BY updated_at DESC, created_at DESC
+    LIMIT 200
+  `).all(...params) as BookmarkRow[];
+
+  const results: BookmarkDiscoveryResult["bookmarks"] = [];
+  for (const bookmark of rows) {
+    const resolved = resolveTarget({ bookmark });
+    const itemWarnings = [...resolved.warnings];
+    let fetchResult: LiveTopicFetchResult | null = null;
+    if (fetchMissing && results.length < limit && (resolved.topicId != null || resolved.postId != null)) {
+      fetchResult = await fetchTopic({
+        topicId: resolved.topicId,
+        postId: resolved.postId,
+        url: resolved.url,
+        refresh,
+      });
+      itemWarnings.push(...fetchResult.warnings);
+    }
+    const afterFetchTarget = fetchResult?.topic_id ? { ...resolved, topicId: fetchResult.topic_id } : resolved;
+    const localPost = findBookmarkLocalPost(bookmark, afterFetchTarget);
+    const candidate = { bookmark, resolved: afterFetchTarget, local_post: localPost, fetch: fetchResult, warnings: itemWarnings };
+    if (!bookmarkMatchesQuery(candidate, options.query ?? null)) continue;
+    const withThread = options.includeThread && afterFetchTarget.topicId != null
+      ? {
+        ...candidate,
+        thread: await getTopicThread({
+          topicId: afterFetchTarget.topicId,
+          postId: afterFetchTarget.postId ?? undefined,
+          url: afterFetchTarget.url ?? undefined,
+          fetchLive: fetchMissing,
+          refresh,
+        }),
+      }
+      : candidate;
+    results.push(withThread);
+    if (results.length >= limit) break;
+  }
+
+  if (!rows.length) warnings.push("No bookmarks imported — run discourse_import with bookmarks.csv available");
+  if (options.query && !results.length) warnings.push("No bookmarks matched the query");
+
+  return {
+    query: options.query ?? null,
+    type,
+    total_bookmarks: rows.length,
+    returned: results.length,
+    fetch_missing: fetchMissing,
+    refresh,
+    bookmarks: results,
+    warnings,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Code examples extraction helper
@@ -584,6 +1002,7 @@ export function getCodeExamples(options: {
       if (langFilter && b.language.toLowerCase() !== langFilter) continue;
       examples.push({
         code: b.code,
+        detected_language: detectCodeBlockLanguage(b.language, b.code),
         language: b.language,
         post_id: r.id,
         topic_id: r.topic_id,

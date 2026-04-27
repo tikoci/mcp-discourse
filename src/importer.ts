@@ -171,6 +171,7 @@ function ingestCsv(filePath: string, sourceExportId: number, context: ImportCont
           post_like_count: parseInteger(r.like_count),
           reply_count: parseInteger(r.reply_count),
           queued,
+          author_username: context.userName,
           other_json: queued ? JSON.stringify({ verdict: r.verdict ?? null, source: base }) : null,
         });
         recordPostSource(postId, sourceExportId, context.batchId);

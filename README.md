@@ -202,7 +202,8 @@ or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
 
 ## MCP Tools
 
-The server exposes five tools designed for a search → drill-down workflow:
+The server exposes tools designed for a search → drill-down → source export
+workflow:
 
 ### `discourse_stats`
 
@@ -227,6 +228,7 @@ filters.
 | `start` | string | — | Filter posts on/after this date (YYYY-MM-DD) |
 | `end` | string | — | Filter posts on/before this date (YYYY-MM-DD) |
 | `require_code` | boolean | false | Only return posts with RouterOS code blocks |
+| `bookmarked` | boolean | false | Only search posts in bookmarked topics/posts |
 
 **Query language features** (embedded in natural language):
 
@@ -235,6 +237,7 @@ filters.
 - Sort modes: *"most liked"*, *"recent"*, *"most visited"*
 - Quoted phrases: *'"firewall filter"'*
 - Code filter: *"routeros scripts about VLANs"*
+- Bookmark filter: *"my bookmarked tikbook posts"*
 
 **Returns** ranked posts with:
 
@@ -246,13 +249,53 @@ filters.
 ### `discourse_get_topic`
 
 Get the full text of a forum thread as Markdown. Use after search to read the
-complete conversation.
+locally cached/imported conversation. For structured JSON and live fetching, use
+`discourse_get_thread`.
 
 **Parameters:**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `topic_id` | number | Discourse topic ID (from search results) |
+
+### `discourse_get_thread`
+
+Retrieve a complete thread as structured JSON. This tool can live-fetch public
+`forum.mikrotik.com` topics with Discourse's JSON API, cache them in SQLite for
+24 hours, and return full context even when the personal CSV export only had one
+post from the thread.
+
+**Parameters:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `topic_id` | number | — | Discourse topic ID |
+| `post_id` | number | — | Discourse post ID; resolved to its containing topic |
+| `url` | string | — | Forum topic/post URL |
+| `fetch_live` | boolean | true | Fetch/cache from `forum.mikrotik.com` when needed |
+| `refresh` | boolean | false | Bypass the 24h cache and re-fetch |
+
+Returns topic metadata, cache/fetch status, matching bookmarks, chronological
+posts, raw/cooked content, text excerpts, and code block metadata. Code blocks
+include both the original fence language and a detected language; RouterOS-shaped
+blocks are marked `routeros` to support downstream tikbook/test-corpus generation.
+
+### `discourse_bookmarks`
+
+Browse and search bookmarks from `bookmarks.csv`. This is the best entry point
+for prompts such as "fetch my bookmarked tikbook thread" because it resolves
+bookmarked topics/posts and can hydrate missing threads on demand.
+
+**Parameters:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `query` | string | — | Filter bookmarks by metadata or cached/fetched content |
+| `limit` | number | 20 | Maximum bookmarks to return |
+| `fetch_missing` | boolean | true | Live-fetch unresolved bookmarked topics/posts |
+| `refresh` | boolean | false | Bypass the 24h cache when fetching |
+| `include_thread` | boolean | false | Include full structured thread JSON |
+| `type` | string | all | `all`, `topic`, or `post` |
 
 ### `discourse_get_post`
 
@@ -300,8 +343,9 @@ The search pipeline:
 2. **Tokenize** remaining terms — strip stop words, detect quoted phrases
 3. **Detect compound terms** — e.g., "firewall" + "filter" → `NEAR("firewall" "filter", 5)`
 4. **Build FTS5 query** — combine with AND; auto-retry with OR if no results
-5. **Execute** — JOIN FTS results with engagement data, rank by BM25
-6. **Extract snippets** — `snippet()` returns match-context excerpts
+5. **Apply structured filters** — dates, author, code, and bookmark scope
+6. **Execute** — JOIN FTS results with engagement data, rank by BM25
+7. **Extract snippets** — `snippet()` returns match-context excerpts
 
 The FTS5 index uses Porter stemming, so "configuring" matches "configuration",
 "configured", etc. Prefix wildcards are added automatically.

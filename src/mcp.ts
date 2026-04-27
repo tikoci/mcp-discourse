@@ -22,7 +22,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod/v3";
 import { DB_PATH, db, getDbStats, initDb } from "./db.ts";
 import { runImport } from "./importer.ts";
-import { exportTopicMarkdown, getCodeExamples, runQuery } from "./query.ts";
+import { exportTopicMarkdown, getBookmarks, getCodeExamples, getTopicThread, runQuery } from "./query.ts";
 
 // ---------------------------------------------------------------------------
 // Bootstrap
@@ -39,6 +39,7 @@ const server = new McpServer({
 // Tool: discourse_search
 // ---------------------------------------------------------------------------
 
+// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_search",
   {
@@ -56,6 +57,7 @@ Capabilities:
 - Proximity matching for compound terms ("firewall filter", "bridge port")
 - Date filtering: "since 2024-01-01", "between 2023-01-01 and 2023-06-30"
 - Author filtering: "posts by Amm0" (the archive owner)
+- Bookmark filtering: "my bookmarked VLAN posts" or bookmarked=true
 - Sort modes: relevance (default), likes, recent, visits, flags
 - Code detection: filter for posts with RouterOS code blocks
 
@@ -74,9 +76,10 @@ Tips for effective queries:
       start: z.string().optional().describe("Filter posts on or after this date (YYYY-MM-DD)"),
       end: z.string().optional().describe("Filter posts on or before this date (YYYY-MM-DD)"),
       require_code: z.boolean().optional().describe("Only return posts containing fenced routeros code blocks"),
+      bookmarked: z.boolean().optional().describe("Only search posts in bookmarked topics/posts"),
     },
   },
-  async ({ query, limit, sort, start, end, require_code }) => {
+  async ({ query, limit, sort, start, end, require_code, bookmarked }) => {
     // Augment the natural-language question with any structured overrides
     let q = query;
     if (sort === "likes") q = `most liked ${q}`;
@@ -86,8 +89,56 @@ Tips for effective queries:
     if (start) q = `${q} since ${start}`;
     if (end) q = `${q} before ${end}`;
     if (require_code) q = `routeros scripts ${q}`;
+    if (bookmarked) q = `bookmarked ${q}`;
 
-    const result = runQuery(q, limit);
+    const result = runQuery(q, limit, { bookmarked });
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+    };
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Tool: discourse_bookmarks
+// ---------------------------------------------------------------------------
+
+// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
+server.registerTool(
+  "discourse_bookmarks",
+  {
+    description: `Browse and search the archive owner's Discourse bookmarks.
+
+Use this when the user asks for bookmarked posts/topics or when a downstream
+workflow needs full context around a bookmarked forum thread. The tool resolves
+bookmark rows from bookmarks.csv, can live-fetch missing public
+forum.mikrotik.com threads, and returns structured metadata suitable for agents.
+
+Typical use cases:
+- "Find my bookmarked tikbook thread"
+- Fetch bookmarked topics that are not present in the local CSV post archive
+- Return include_thread=true to get full structured thread JSON for conversion
+  into a tikbook/test-corpus Markdown document
+
+By default fetch_missing=true, capped to the requested result set, so unresolved
+bookmarks are hydrated into SQLite on demand instead of through bulk ETL.`,
+    inputSchema: {
+      query: z.string().optional().describe("Filter bookmarks by bookmark metadata or cached/fetched post/topic text"),
+      limit: z.number().int().min(1).max(200).optional().default(20).describe("Maximum bookmarks to return"),
+      fetch_missing: z.boolean().optional().default(true).describe("Live-fetch unresolved bookmarked topics/posts"),
+      refresh: z.boolean().optional().default(false).describe("Bypass the 24h topic cache when fetching"),
+      include_thread: z.boolean().optional().default(false).describe("Include full structured thread JSON for each returned bookmark"),
+      type: z.enum(["all", "topic", "post"]).optional().default("all").describe("Bookmark type filter"),
+    },
+  },
+  async ({ query, limit, fetch_missing, refresh, include_thread, type }) => {
+    const result = await getBookmarks({
+      query,
+      limit,
+      fetchMissing: fetch_missing,
+      refresh,
+      includeThread: include_thread,
+      type,
+    });
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
     };
@@ -98,6 +149,7 @@ Tips for effective queries:
 // Tool: discourse_get_topic
 // ---------------------------------------------------------------------------
 
+// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_get_topic",
   {
@@ -117,6 +169,54 @@ Find topic IDs from discourse_search results (the topic_id field).`,
     const md = exportTopicMarkdown(topic_id);
     return {
       content: [{ type: "text", text: md }],
+    };
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Tool: discourse_get_thread
+// ---------------------------------------------------------------------------
+
+// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
+server.registerTool(
+  "discourse_get_thread",
+  {
+    description: `Retrieve a complete Discourse thread as structured JSON.
+
+Use this when Markdown is not enough: agents get topic metadata, chronological
+posts, raw/cooked content, bookmark matches, cache status, and code block
+metadata. This can live-fetch public forum.mikrotik.com topics so replies from
+other users are available even when the local CSV export only contained your
+post.
+
+Typical use cases:
+- Convert a bookmarked forum thread into a tikbook/test-corpus source document
+- Get full thread context around a post found in discourse_search
+- Fetch a topic by URL or post_id, cache it, then query it locally later
+
+By default the tool uses a 24h SQLite cache and fetches missing/stale topics
+from forum.mikrotik.com. Set refresh=true to force a re-fetch.`,
+    inputSchema: {
+      topic_id: z.number().int().optional().describe("Discourse topic ID"),
+      post_id: z.number().int().optional().describe("Discourse post ID; live lookup resolves its containing topic"),
+      url: z.string().optional().describe("Forum topic/post URL"),
+      fetch_live: z.boolean().optional().default(true).describe("Fetch/cache from forum.mikrotik.com when needed"),
+      refresh: z.boolean().optional().default(false).describe("Bypass the 24h cache and re-fetch the topic"),
+    },
+  },
+  async ({ topic_id, post_id, url, fetch_live, refresh }) => {
+    if (topic_id == null && post_id == null && !url) {
+      return { content: [{ type: "text", text: JSON.stringify({ error: "Provide topic_id, post_id, or url" }) }] };
+    }
+    const result = await getTopicThread({
+      topicId: topic_id,
+      postId: post_id,
+      url,
+      fetchLive: fetch_live,
+      refresh,
+    });
+    return {
+      content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
     };
   },
 );
@@ -221,7 +321,7 @@ If post_count is 0, run discourse_import to load data.`,
       top_categories: topCategories,
     };
 
-    if (stats.post_count === 0) {
+    if (stats.posts === 0) {
       out.warning =
         "No posts found in the database. Run the discourse_import tool and ensure CSV_ROOT points at your extracted Discourse export (see README).";
     }
@@ -239,6 +339,7 @@ If post_count is 0, run discourse_import to load data.`,
 // Tool: discourse_top_posts
 // ---------------------------------------------------------------------------
 
+// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_top_posts",
   {
@@ -328,6 +429,7 @@ Typical use cases:
 // Tool: discourse_topic_stats
 // ---------------------------------------------------------------------------
 
+// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_topic_stats",
   {
@@ -558,7 +660,7 @@ For full thread context, use discourse_get_topic with the topic_id.`,
       return { content: [{ type: "text", text: '{"error": "Provide post_id or url"}' }] };
     }
     const row = post_id
-      ? db.prepare("SELECT * FROM posts WHERE id = ?").get(post_id)
+      ? db.prepare("SELECT * FROM posts WHERE id = ? OR discourse_post_id = ?").get(post_id, post_id)
       : db.prepare("SELECT * FROM posts WHERE url = ?").get(url ?? "");
     if (!row) {
       return { content: [{ type: "text", text: JSON.stringify({ error: "Post not found" }) }] };

@@ -42,7 +42,7 @@ function resolveDbPath(): string {
     try {
       fs.mkdirSync(path.dirname(perUserDefault), { recursive: true });
       return perUserDefault;
-    } catch (err) {
+    } catch {
       // Fall back to workspace location if we cannot create the home directory
       return workspaceDefault;
     }
@@ -85,6 +85,9 @@ export function initDb() {
     post_like_count INTEGER,
     reply_count INTEGER,
     queued BOOLEAN DEFAULT 0,
+    discourse_post_id INTEGER,
+    author_username TEXT,
+    live_fetch BOOLEAN DEFAULT 0,
     other_json TEXT
   );`);
 
@@ -249,6 +252,22 @@ export function initDb() {
     PRIMARY KEY (post_id, source_export_id)
   );`);
 
+  ensureColumn("posts", "author_username", "TEXT");
+  ensureColumn("posts", "live_fetch", "BOOLEAN DEFAULT 0");
+  ensureColumn("posts", "discourse_post_id", "INTEGER");
+
+  db.run(`CREATE TABLE IF NOT EXISTS topic_fetches (
+    topic_id INTEGER PRIMARY KEY,
+    topic_slug TEXT,
+    topic_title TEXT,
+    url TEXT,
+    posts_count INTEGER,
+    highest_post_number INTEGER,
+    fetched_at TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    raw_json TEXT NOT NULL
+  );`);
+
   // FTS5 virtual table (external content, stays in sync via triggers)
   db.run(`CREATE VIRTUAL TABLE IF NOT EXISTS post_fts USING fts5(
     raw, cooked, topic_title,
@@ -318,6 +337,17 @@ export function initDb() {
     "CREATE INDEX IF NOT EXISTS idx_post_sources_export ON post_sources(source_export_id);",
   ]);
 
+  applyMigration("2026-04-26-live-fetch-cache-indexes", [
+    "CREATE INDEX IF NOT EXISTS idx_posts_author_username ON posts(author_username);",
+    "CREATE INDEX IF NOT EXISTS idx_bookmarks_type_id ON bookmarks(bookmarkable_type, bookmarkable_id);",
+    "CREATE INDEX IF NOT EXISTS idx_bookmarks_updated_at ON bookmarks(updated_at);",
+    "CREATE INDEX IF NOT EXISTS idx_topic_fetches_fetched_at ON topic_fetches(fetched_at);",
+  ]);
+
+  applyMigration("2026-04-26-discourse-post-id-index", [
+    "CREATE INDEX IF NOT EXISTS idx_posts_discourse_post_id ON posts(discourse_post_id);",
+  ]);
+
   // Migrate FTS5 to porter stemming tokenizer
   applyMigration("2026-03-15-fts-porter", [
     "DROP TRIGGER IF EXISTS posts_ai;",
@@ -362,6 +392,12 @@ function applyMigration(version: string, statements: string[]) {
   })();
 }
 
+function ensureColumn(table: string, column: string, definition: string) {
+  const rows = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (rows.some((row) => row.name === column)) return;
+  db.run(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
 // ---------------------------------------------------------------------------
 // Post upsert (shared between importer and MCP)
 // ---------------------------------------------------------------------------
@@ -382,6 +418,9 @@ export type PostRow = {
   post_like_count?: number | null;
   reply_count?: number | null;
   queued?: boolean | null;
+  discourse_post_id?: number | null;
+  author_username?: string | null;
+  live_fetch?: boolean | null;
   other_json?: string | null;
 };
 
@@ -398,7 +437,11 @@ export function upsertPost(p: PostRow): number {
           categories      = excluded.categories,
           updated_at      = excluded.updated_at,
           post_like_count = excluded.post_like_count,
-          reply_count     = excluded.reply_count`
+          reply_count     = excluded.reply_count,
+          discourse_post_id = COALESCE(excluded.discourse_post_id, posts.discourse_post_id),
+          author_username = COALESCE(excluded.author_username, posts.author_username),
+          live_fetch      = COALESCE(excluded.live_fetch, posts.live_fetch),
+          other_json      = COALESCE(excluded.other_json, posts.other_json)`
       : `ON CONFLICT(url) DO UPDATE SET
           raw             = excluded.raw,
           cooked          = excluded.cooked,
@@ -406,13 +449,18 @@ export function upsertPost(p: PostRow): number {
           categories      = excluded.categories,
           updated_at      = excluded.updated_at,
           post_like_count = excluded.post_like_count,
-          reply_count     = excluded.reply_count`;
+          reply_count     = excluded.reply_count,
+          discourse_post_id = COALESCE(excluded.discourse_post_id, posts.discourse_post_id),
+          author_username = COALESCE(excluded.author_username, posts.author_username),
+          live_fetch      = COALESCE(excluded.live_fetch, posts.live_fetch),
+          other_json      = COALESCE(excluded.other_json, posts.other_json)`;
 
   const row = db.prepare(`
     INSERT INTO posts
       (id, user_id, topic_id, post_number, topic_title, categories, url,
-       raw, cooked, created_at, updated_at, is_pm, post_like_count, reply_count, queued, other_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       raw, cooked, created_at, updated_at, is_pm, post_like_count, reply_count, queued,
+       discourse_post_id, author_username, live_fetch, other_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ${conflictClause}
     RETURNING id
   `).get(
@@ -420,7 +468,8 @@ export function upsertPost(p: PostRow): number {
     p.topic_title ?? null, p.categories ?? null, p.url ?? null,
     p.raw ?? null, p.cooked ?? null, p.created_at ?? null, p.updated_at ?? null,
     p.is_pm ? 1 : 0, p.post_like_count ?? null, p.reply_count ?? null,
-    p.queued ? 1 : 0, p.other_json ?? null,
+    p.queued ? 1 : 0, p.discourse_post_id ?? null, p.author_username ?? null,
+    p.live_fetch == null ? null : p.live_fetch ? 1 : 0, p.other_json ?? null,
   ) as { id: number } | null;
   return row?.id ?? 0;
 }
