@@ -362,6 +362,19 @@ export function initDb() {
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_badges_user_grant ON badges(source_user COLLATE NOCASE, badge_id, granted_at);",
   ]);
 
+  // Posts were keyed by url, which embeds the topic slug, so a topic rename
+  // re-inserted every post under the new url (and split CSV rows from their
+  // live copies). Merge duplicates — by (topic_id, post_number), then by
+  // discourse_post_id for posts moved between topics — keeping the live,
+  // newest row; then make (topic_id, post_number) the unique key.
+  applyMigration("2026-12-08-posts-dedupe-topic-post", [
+    ...mergeDuplicatePosts("topic_id IS NOT NULL AND post_number IS NOT NULL", "topic_id, post_number"),
+    ...mergeDuplicatePosts("discourse_post_id IS NOT NULL", "discourse_post_id"),
+    "DROP INDEX IF EXISTS idx_posts_topic_post;",
+    `CREATE UNIQUE INDEX idx_posts_topic_post ON posts(topic_id, post_number)
+       WHERE topic_id IS NOT NULL AND post_number IS NOT NULL;`,
+  ]);
+
   // Migrate FTS5 to porter stemming tokenizer
   applyMigration("2026-03-15-fts-porter", [
     "DROP TRIGGER IF EXISTS posts_ai;",
@@ -392,6 +405,28 @@ export function initDb() {
     // Repopulate FTS index from existing posts
     "INSERT INTO post_fts(rowid, raw, cooked, topic_title) SELECT id, raw, cooked, topic_title FROM posts;",
   ]);
+}
+
+/** Statements that fold duplicate posts (same `partitionBy`) into one keeper row. */
+function mergeDuplicatePosts(where: string, partitionBy: string): string[] {
+  return [
+    "DROP TABLE IF EXISTS temp.post_dupes;",
+    `CREATE TEMP TABLE post_dupes AS
+       SELECT id AS loser, keeper FROM (
+         SELECT id, first_value(id) OVER (
+           PARTITION BY ${partitionBy} ORDER BY COALESCE(live_fetch, 0) DESC, id DESC) AS keeper
+         FROM posts WHERE ${where})
+       WHERE id <> keeper;`,
+    `UPDATE posts SET user_id = (
+       SELECT MAX(p.user_id) FROM post_dupes d JOIN posts p ON p.id = d.loser WHERE d.keeper = posts.id)
+     WHERE user_id IS NULL AND id IN (SELECT keeper FROM post_dupes);`,
+    `UPDATE OR IGNORE post_sources
+       SET post_id = (SELECT keeper FROM post_dupes WHERE loser = post_sources.post_id)
+     WHERE post_id IN (SELECT loser FROM post_dupes);`,
+    "DELETE FROM post_sources WHERE post_id IN (SELECT loser FROM post_dupes);",
+    "DELETE FROM posts WHERE id IN (SELECT loser FROM post_dupes);",
+    "DROP TABLE temp.post_dupes;",
+  ];
 }
 
 function applyMigration(version: string, statements: string[]) {
@@ -439,35 +474,37 @@ export type PostRow = {
 };
 
 /** Upsert a post row; returns the `id` actually stored (may differ from input id). */
+// Live fetches carry the current topic slug/title; CSV rows are a snapshot that
+// may predate a rename. A non-live write never replaces a live row's url/title.
+const PREFER_LIVE = "excluded.live_fetch = 1 OR COALESCE(posts.live_fetch, 0) = 0";
+
+const POST_UPDATE_SET = `
+  raw             = excluded.raw,
+  cooked          = excluded.cooked,
+  topic_title     = CASE WHEN ${PREFER_LIVE}
+                      THEN COALESCE(excluded.topic_title, posts.topic_title)
+                      ELSE COALESCE(posts.topic_title, excluded.topic_title) END,
+  url             = CASE WHEN ${PREFER_LIVE} THEN COALESCE(excluded.url, posts.url) ELSE posts.url END,
+  categories      = excluded.categories,
+  updated_at      = excluded.updated_at,
+  post_like_count = excluded.post_like_count,
+  reply_count     = excluded.reply_count,
+  discourse_post_id = COALESCE(excluded.discourse_post_id, posts.discourse_post_id),
+  author_username = COALESCE(excluded.author_username, posts.author_username),
+  live_fetch      = COALESCE(excluded.live_fetch, posts.live_fetch),
+  other_json      = COALESCE(excluded.other_json, posts.other_json)`;
+
 export function upsertPost(p: PostRow): number {
-  // When an explicit id is provided but no url (e.g. queued_posts.csv), conflict
-  // on the primary key. Otherwise conflict on the url unique constraint.
+  // A post's identity is (topic_id, post_number): stable across topic renames,
+  // unlike the url, whose slug changes. The url conflict is a fallback for rows
+  // without a topic/post number. With an explicit id but no url (e.g.
+  // queued_posts.csv), conflict on the primary key.
   const conflictClause =
     p.id != null && !p.url
-      ? `ON CONFLICT(id) DO UPDATE SET
-          raw             = excluded.raw,
-          cooked          = excluded.cooked,
-          topic_title     = excluded.topic_title,
-          categories      = excluded.categories,
-          updated_at      = excluded.updated_at,
-          post_like_count = excluded.post_like_count,
-          reply_count     = excluded.reply_count,
-          discourse_post_id = COALESCE(excluded.discourse_post_id, posts.discourse_post_id),
-          author_username = COALESCE(excluded.author_username, posts.author_username),
-          live_fetch      = COALESCE(excluded.live_fetch, posts.live_fetch),
-          other_json      = COALESCE(excluded.other_json, posts.other_json)`
-      : `ON CONFLICT(url) DO UPDATE SET
-          raw             = excluded.raw,
-          cooked          = excluded.cooked,
-          topic_title     = excluded.topic_title,
-          categories      = excluded.categories,
-          updated_at      = excluded.updated_at,
-          post_like_count = excluded.post_like_count,
-          reply_count     = excluded.reply_count,
-          discourse_post_id = COALESCE(excluded.discourse_post_id, posts.discourse_post_id),
-          author_username = COALESCE(excluded.author_username, posts.author_username),
-          live_fetch      = COALESCE(excluded.live_fetch, posts.live_fetch),
-          other_json      = COALESCE(excluded.other_json, posts.other_json)`;
+      ? `ON CONFLICT(id) DO UPDATE SET ${POST_UPDATE_SET}`
+      : `ON CONFLICT(topic_id, post_number) WHERE topic_id IS NOT NULL AND post_number IS NOT NULL
+           DO UPDATE SET ${POST_UPDATE_SET}
+         ON CONFLICT(url) DO UPDATE SET ${POST_UPDATE_SET}`;
 
   const row = db.prepare(`
     INSERT INTO posts
@@ -503,4 +540,10 @@ export function getDbStats() {
     source_exports: count("SELECT COUNT(*) AS c FROM source_exports"),
     import_batches: count("SELECT COUNT(*) AS c FROM import_batches"),
   };
+}
+
+// `bun run init-db` — apply schema + pending migrations to DB_PATH.
+if (import.meta.main) {
+  initDb();
+  console.log(`Initialized ${DB_PATH}`);
 }

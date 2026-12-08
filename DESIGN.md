@@ -354,13 +354,23 @@ that, so every table also needs a natural key or re-imports duplicate rows:
 | `bookmarks` | `(bookmarkable_id, bookmarkable_type)` | `INSERT OR REPLACE` |
 | `visits` | `(source_user COLLATE NOCASE, visited_at)` | upsert — the export-day row is partial and grows |
 | `badges` | `(source_user COLLATE NOCASE, badge_id, granted_at)` | upsert |
-| `posts` | `url` (unique), or `id` when no url (`queued_posts.csv`) | `upsertPost` `ON CONFLICT DO UPDATE` |
+| `posts` | `(topic_id, post_number)`, then `url`, or `id` when no url (`queued_posts.csv`) | `upsertPost` upsert; live rows win url/title |
 
 `visits` and `badges` are per-account data with no account in the CSV, so the
 import's `--user` label is stored as `source_user` (@Amm0 and @Amm0Bot visit on
 the same days). The migration that added the key dropped the unattributable
 legacy rows and cleared those files' `imports` fingerprints so the next import
 rebuilt them.
+
+Posts were originally keyed by `url`, but the url embeds the topic slug, so a
+topic rename re-inserted every post under the new url (and a CSV row exported
+before a rename never matched its live copy) — search then returned the same
+post twice under old and new titles. `(topic_id, post_number)` is now a partial
+unique index (queued posts have no post number) and the primary conflict
+target. A non-live write never replaces a live row's url or title, so
+re-importing an older CSV can't revert a rename. A post *moved* to another
+topic still gets a new row (only `discourse_post_id` links them, and CSV rows
+lack it); the dedupe migration folded the one existing case.
 
 `parseCsv` uses csv-parse's `bom: true`. Discourse exports began prepending a
 UTF-8 BOM in Dec 2026; without stripping it the first header becomes
@@ -594,7 +604,8 @@ mcp-discourse/
 │   ├── import-cli.ts   # CLI wrapper for the importer
 │   ├── backfill.test.ts # Anchor tests: backfill planning + accounting
 │   ├── thread.test.ts   # Anchor tests: thread shaping + author resolution
-│   └── import.test.ts   # Anchor tests: CSV ingest idempotency, BOM, per-user keys
+│   ├── import.test.ts   # Anchor tests: CSV ingest idempotency, BOM, per-user keys
+│   └── posts.test.ts    # Anchor tests: post identity across renames, CSV/live merge
 ├── package.json        # Dependencies: @modelcontextprotocol/sdk, csv-parse, zod
 ├── tsconfig.json       # TypeScript config
 ├── DESIGN.md           # This file — architecture for AI agents
