@@ -16,6 +16,20 @@ coding assistant can search your forum history.
 This gives the agent BM25-ranked search with Porter stemming, proximity matching,
 and snippet excerpts — significantly better than pasting raw text or grepping files.
 
+## Scope
+
+This is a **working reference implementation**, not a general-purpose product. It
+archives [forum.mikrotik.com](https://forum.mikrotik.com) for two accounts:
+
+- **@Amm0** — a personal account.
+- **@Amm0Bot** — an account agents use to post to the forum. Skills for posting
+  as @Amm0Bot are planned; this archive is the "read" half of that loop.
+
+The forum URL, default watched categories, and RouterOS-flavored query
+expansion are MikroTik-specific. Other Discourse users can adapt it, but the
+main value is as a concrete, end-to-end example of the SQLite-as-RAG pattern
+described in [DESIGN.md](DESIGN.md).
+
 ## Getting the code
 
 You can install this repo via the GitHub MCP registry or by cloning/downloading it directly.
@@ -114,7 +128,12 @@ export CSV_USER="your-username"
 bun run import
 ```
 
-The import is idempotent — re-running skips files that haven't changed (based on path + mtime + SHA1).
+The import is idempotent — re-running skips files that haven't changed (based on
+path + mtime + SHA1), and `--force` re-imports update rows in place rather than
+duplicating them. Per-account activity (`visits`, `badges`) is keyed by the
+`--user` label (case-insensitive), so keep labels consistent across imports.
+Exports with or without a UTF-8 BOM (Discourse began adding one in Dec 2026)
+both import correctly.
 
 To archive **multiple users**, import each export with its own label — posts,
 likes, and bookmarks accumulate in the same DB, and the thread backfill covers
@@ -215,21 +234,17 @@ or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
 
 ## Publishing (GitHub MCP registry)
 
-> ### Publishing this repo (GitHub + MCP registry)
->
-> To make this project discoverable as an MCP tool, publish it as a public GitHub repository and keep the repo metadata up to date.
->
-> 1. **Create the GitHub repo** (e.g. `github.com/tikoci/mcp-discourse`).
-> 2. **Update `package.json`**:
->    - Remove `private: true` (already done).
->    - Set `repository.url` to your repo URL.
->    - Set `license` (e.g. `MIT`) and add a `LICENSE` file.
-> 3. **Push the repo** (including `README.md` + `src/` + `.github/` + `package.json`).
-> 4. **Add to the MCP registry** (GitHub’s MCP registry uses the repo’s README + `mcp.json` / `.vscode/mcp.json` manifest):
->    - Ensure `mcp.json` (root) or `.vscode/mcp.json` is committed with the correct `command`, `args`, and `cwd`.
->    - If you use `mcp.json`, it will be easier for non-VS-code hosts to discover the server config.
->
-> Once published, users can register the MCP server by pointing their assistant to your repo and running `bun install` + `bun run start` (or by following the host-specific instructions in the MCP client).
+**Not published yet.** The repo is local-only today; `package.json` and `LICENSE`
+already target `github.com/tikoci/mcp-discourse` (MIT). Nothing private is tracked —
+the DB, CSV exports, and `.env` (bot credentials) are gitignored and have never
+been committed — and the @Amm0 / @Amm0Bot handles in code and docs are intended
+to stay. When it is published:
+
+1. Push to `tikoci/mcp-discourse`.
+2. Keep root `mcp.json` (registry/non-VS Code hosts) and `.vscode/mcp.json`
+   committed with the correct `command`, `args`, and `cwd`.
+3. Users then run `bun install` + `bun run start` from the checkout, or follow
+   their MCP host's registry flow (see "Installing from GitHub MCP Registry").
 
 ## MCP Tools
 
@@ -373,7 +388,7 @@ To import a *different* user's archive, use the CLI with an explicit label
 |----------|---------|-------------|
 | `DB_PATH` | `./discourse.sqlite` (or `~/.local/share/mcp-discourse/discourse.sqlite` when the repo is not writable) | Path to SQLite database |
 | `CSV_ROOT` | `exports` | Directory containing Discourse exports folders |
-| `CSV_USER` | `Amm0` | Discourse username label for imported posts |
+| `CSV_USER` | `Amm0` (MCP server) / `amm0` (CLI) | Account label for imported rows; per-account tables match it case-insensitively |
 | `FORUM_BOT_USER` | — | Forum bot username; enables authenticated live fetches (see below) |
 | `FORUM_BOT_PASSWORD` | — | Forum bot password (keep in local `.env`, never commit) |
 | `FETCH_THREADS` | `1` | `0` disables the import-time full-thread backfill |
@@ -413,7 +428,7 @@ For architecture details and the SQL-as-RAG pattern, see [DESIGN.md](DESIGN.md).
 The import can also be run directly from the command line:
 
 ```bash
-bun run import-cli.ts [--root <path>] [--user <name>] [--force]
+bun run import -- [--root <path>] [--user <name>] [--force]
   [--fetch-threads] [--no-fetch-threads] [--thread-limit <n>]
   [--fetch-categories <spec>] [--no-fetch-categories]
   [--category-since <date>] [--category-limit <n>]
@@ -423,9 +438,11 @@ bun run import-cli.ts [--root <path>] [--user <name>] [--force]
 
 ```bash
 bun run typecheck   # TypeScript type-check
+bun run lint        # Biome lint + format check
+bun test            # Anchor tests (isolated :memory: DB, no network)
 bun run start       # Start MCP server (stdio transport)
 ```
 
 ## License
 
-See the repository [LICENSE](../../LICENSE) file.
+MIT — see [LICENSE](LICENSE).

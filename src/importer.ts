@@ -209,8 +209,12 @@ function ingestCsv(filePath: string, sourceExportId: number, context: ImportCont
     case "visits.csv":
       for (const r of rows) {
         db.run(
-          "INSERT OR IGNORE INTO visits (topic_id, post_number, count, visited_at, posts_read, mobile, time_read) VALUES (?, ?, ?, ?, ?, ?, ?)",
-          [parseInteger(r.topic_id) ?? null, parseInteger(r.post_number) ?? null,
+          // Upsert per (user, day): the export-day row is partial and grows on re-export.
+          `INSERT INTO visits (source_user, topic_id, post_number, count, visited_at, posts_read, mobile, time_read)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (source_user COLLATE NOCASE, visited_at) DO UPDATE SET
+             posts_read = excluded.posts_read, mobile = excluded.mobile, time_read = excluded.time_read`,
+          [context.userName, parseInteger(r.topic_id) ?? null, parseInteger(r.post_number) ?? null,
           parseInteger(r.count) ?? null, r.visited_at ?? null,
           parseInteger(r.posts_read) ?? null, parseBoolean(r.mobile) ? 1 : 0,
           parseInteger(r.time_read) ?? null],
@@ -221,8 +225,11 @@ function ingestCsv(filePath: string, sourceExportId: number, context: ImportCont
     case "badges.csv":
       for (const r of rows) {
         db.run(
-          "INSERT OR IGNORE INTO badges (badge_id, badge_name, granted_at, post_id, seq, granted_manually, notification_id, featured_rank) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-          [parseInteger(r.badge_id) ?? null, r.badge_name ?? null, r.granted_at ?? null,
+          `INSERT INTO badges (source_user, badge_id, badge_name, granted_at, post_id, seq, granted_manually, notification_id, featured_rank)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (source_user COLLATE NOCASE, badge_id, granted_at) DO UPDATE SET
+             badge_name = excluded.badge_name, featured_rank = excluded.featured_rank`,
+          [context.userName, parseInteger(r.badge_id) ?? null, r.badge_name ?? null, r.granted_at ?? null,
           parseInteger(r.post_id) ?? null, parseInteger(r.seq) ?? null,
           r.granted_manually === "true" ? 1 : 0,
           parseInteger(r.notification_id) ?? null, parseInteger(r.featured_rank) ?? null],

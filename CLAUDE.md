@@ -12,6 +12,14 @@ MCP server: Discourse forum CSV exports → SQLite FTS5 archive, searchable by L
 3. [.github/copilot-instructions.md](.github/copilot-instructions.md) — Copilot-specific
    conventions (kept in sync with this file; update both if either changes).
 
+## Scope
+
+A reference implementation for two forum.mikrotik.com accounts — **@Amm0** (personal)
+and **@Amm0Bot** (agents post to the forum as it) — not a clone-and-go product. The
+handles belong in code and docs. Not yet published; it will eventually go to
+`tikoci/mcp-discourse` (only the DB, exports and `.env` are private, all gitignored).
+Planned: skills for posting as @Amm0Bot, with this archive as the read side.
+
 ## Runtime
 
 Bun only (`bun run <script>`, `bun tsc --noEmit`, `biome check`) — see `package.json` scripts.
@@ -30,12 +38,17 @@ Imports backfill every posted-in topic by default (24h cache skip; `FETCH_THREAD
 Bot-authenticated live fetches use `FORUM_BOT_USER` / `FORUM_BOT_PASSWORD` from
 local `.env` (gitignored).
 
+Import with consistent labels (`--user Amm0`, `--user Amm0Bot`): `visits` and `badges`
+are keyed per account by that label. Exports now carry a UTF-8 BOM; `parseCsv` strips it.
+See DESIGN.md "CSV ingest idempotency" before changing any table's insert or key.
+
 ## Before a PR
 
 ```bash
 bun install
 bun tsc --noEmit
 biome check
+bun test
 ```
 
 If tool names/parameters/behavior change, update `DESIGN.md` and the tool descriptions in

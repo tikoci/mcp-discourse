@@ -4,6 +4,10 @@
 > This document explains _why_ the architecture works, where it breaks down,
 > and SQLite-specific techniques that make small-dataset retrieval practical
 > without embeddings or vector stores.
+>
+> **Scope:** a working reference implementation for two forum.mikrotik.com accounts
+> (@Amm0, @Amm0Bot — see [Archive Identity](#archive-identity)), not a clone-and-go
+> product. The pattern generalizes; the configuration deliberately does not.
 
 ## The Problem This Solves
 
@@ -339,6 +343,34 @@ with the forum post ID in `discourse_post_id`: CSV rows also use auto rowids
 collides (`UNIQUE constraint failed: posts.id`). Every post lookup already
 checks `id OR discourse_post_id`, so both namespaces resolve.
 
+### CSV ingest idempotency
+
+Files are skipped when path + mtime + SHA-1 match `imports`; `--force` bypasses
+that, so every table also needs a natural key or re-imports duplicate rows:
+
+| Table | Key | Notes |
+|-------|-----|-------|
+| `likes`, `flags` | Discourse `id` (globally unique) | `INSERT OR IGNORE` |
+| `bookmarks` | `(bookmarkable_id, bookmarkable_type)` | `INSERT OR REPLACE` |
+| `visits` | `(source_user COLLATE NOCASE, visited_at)` | upsert — the export-day row is partial and grows |
+| `badges` | `(source_user COLLATE NOCASE, badge_id, granted_at)` | upsert |
+| `posts` | `url` (unique), or `id` when no url (`queued_posts.csv`) | `upsertPost` `ON CONFLICT DO UPDATE` |
+
+`visits` and `badges` are per-account data with no account in the CSV, so the
+import's `--user` label is stored as `source_user` (@Amm0 and @Amm0Bot visit on
+the same days). The migration that added the key dropped the unattributable
+legacy rows and cleared those files' `imports` fingerprints so the next import
+rebuilt them.
+
+`parseCsv` uses csv-parse's `bom: true`. Discourse exports began prepending a
+UTF-8 BOM in Dec 2026; without stripping it the first header becomes
+`"﻿id"`, so the first column of every file reads as `undefined`. That
+failed loudly only where the column is `NOT NULL` (`bookmarks`). Elsewhere it
+was silent and worse: a NULL into an `INTEGER PRIMARY KEY` gets a fresh rowid
+just past the current max, which can collide with real IDs arriving in the same
+export, so `INSERT OR IGNORE` then drops the real rows. `import.test.ts` writes
+BOM-prefixed CSVs to guard this.
+
 ### Watched category backfill
 
 Posted-in backfill misses whole areas of the forum nobody here posted in —
@@ -560,7 +592,9 @@ mcp-discourse/
 │   ├── query.ts        # NL → SQL query planner, BM25 ranking, snippet excerpts, code extraction
 │   ├── importer.ts     # Discourse CSV → SQLite ingestion pipeline (+ backfill)
 │   ├── import-cli.ts   # CLI wrapper for the importer
-│   └── backfill.test.ts # Focused tests: backfill planning + accounting
+│   ├── backfill.test.ts # Anchor tests: backfill planning + accounting
+│   ├── thread.test.ts   # Anchor tests: thread shaping + author resolution
+│   └── import.test.ts   # Anchor tests: CSV ingest idempotency, BOM, per-user keys
 ├── package.json        # Dependencies: @modelcontextprotocol/sdk, csv-parse, zod
 ├── tsconfig.json       # TypeScript config
 ├── DESIGN.md           # This file — architecture for AI agents
@@ -570,10 +604,17 @@ mcp-discourse/
 ## Archive Identity
 
 This MCP server archives [forum.mikrotik.com](https://forum.mikrotik.com) posts from
-**multiple users** — currently **@Amm0** and **@Amm0Bot** — plus full backfilled
-threads with other users' replies. Each CSV import is labelled with its username
-(`source_exports.source_name`), backfilled posts carry their real `author_username`,
-and tool descriptions use author filtering rather than assuming a single owner.
+**multiple users** — **@Amm0** (personal account) and **@Amm0Bot** (an account
+agents post to the forum with) — plus full backfilled threads with other users'
+replies. Each CSV import is labelled with its username
+(`source_exports.source_name`, and `source_user` on per-account tables),
+backfilled posts carry their real `author_username`, and tool descriptions use
+author filtering rather than assuming a single owner. The handles are intentional
+in code and docs; this is a reference implementation for these two accounts.
+
+The archive is the read side of an agent-posting loop: planned skills will post
+as @Amm0Bot (reusing the `FORUM_BOT_*` session login), and this archive lets
+those agents search prior threads and their own past replies first.
 
 The `CSV_USER` environment variable controls the username label applied during import.
 It is set to `Amm0` in both `.vscode/mcp.json` (workspace) and the global VS Code MCP config.
@@ -599,6 +640,12 @@ from `CSV_USER` only; importing another user's archive is a CLI operation
   `FORUM_BOT_USER` / `FORUM_BOT_PASSWORD` are set, and falls back to guest
   otherwise. Your private messages still can't be fetched (they're yours, not
   the bot's) and remain limited to whatever exists in the personal CSV export.
+- **Posting as @Amm0Bot.** Not implemented here. The bot session login exists
+  for reads; posting skills are planned on top of it.
+- **`sort: "visits"` has no data.** `visits.csv` holds per-day account totals
+  only, never `topic_id` / `post_number` / `count`, so `vw_engagement.visit_count`
+  is always 0 and the planner warns. Post-level views would need the live
+  topic JSON's `views`/`reads` fields.
 - **Tikbook rendering.** Structured thread JSON is shaped for tikbook/test-corpus
   generation, but this repository does not yet include a first-class tikbook
   Markdown exporter or CLI script.

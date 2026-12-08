@@ -11,6 +11,10 @@ follow these conventions when working with :
 
 As an MCP server, CoPilot Chat window may be test prompts to **use** the mcp-discourse in the code.  If prompt appears related to "posts" or "forum", consider using the calling the MCP tool, instead of code-based approaches. 
 
+Scope: a reference implementation archiving forum.mikrotik.com for @Amm0 (personal) and
+@Amm0Bot (agents post as it) — not a clone-and-go product; the handles are intentional.
+Import with consistent `--user` labels: `visits`/`badges` are keyed per account by it.
+
 Helpful resources:
 
 - Design notes: [DESIGN.md](DESIGN.md)
@@ -28,6 +32,7 @@ Before creating a PR, run:
 bun install
 bun tsc --noEmit
 biome check
+bun test
 ```
 
 If the change affects how the MCP tools behave (tool names, parameters, or output),

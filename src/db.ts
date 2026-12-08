@@ -255,6 +255,8 @@ export function initDb() {
   ensureColumn("posts", "author_username", "TEXT");
   ensureColumn("posts", "live_fetch", "BOOLEAN DEFAULT 0");
   ensureColumn("posts", "discourse_post_id", "INTEGER");
+  ensureColumn("visits", "source_user", "TEXT");
+  ensureColumn("badges", "source_user", "TEXT");
 
   db.run(`CREATE TABLE IF NOT EXISTS topic_fetches (
     topic_id INTEGER PRIMARY KEY,
@@ -346,6 +348,18 @@ export function initDb() {
 
   applyMigration("2026-04-26-discourse-post-id-index", [
     "CREATE INDEX IF NOT EXISTS idx_posts_discourse_post_id ON posts(discourse_post_id);",
+  ]);
+
+  // visits/badges had no natural key, so every re-import appended duplicates,
+  // and rows from different accounts (Amm0 + Amm0Bot share days) were mixed.
+  // Legacy rows can't be attributed to a user: drop them and forget those
+  // files' fingerprints so the next import rebuilds both tables per user.
+  applyMigration("2026-12-08-visits-badges-per-user", [
+    "DELETE FROM visits;",
+    "DELETE FROM badges;",
+    "DELETE FROM imports WHERE path LIKE '%/visits.csv' OR path LIKE '%/badges.csv';",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_visits_user_day ON visits(source_user COLLATE NOCASE, visited_at);",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_badges_user_grant ON badges(source_user COLLATE NOCASE, badge_id, granted_at);",
   ]);
 
   // Migrate FTS5 to porter stemming tokenizer
