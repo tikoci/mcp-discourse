@@ -116,6 +116,37 @@ bun run import
 
 The import is idempotent — re-running skips files that haven't changed (based on path + mtime + SHA1).
 
+To archive **multiple users**, import each export with its own label — posts,
+likes, and bookmarks accumulate in the same DB, and the thread backfill covers
+the union of everyone's topics:
+
+```bash
+bun run import -- --root export-amm0 --user Amm0
+bun run import -- --root export-amm0bot --user Amm0Bot
+```
+
+Watched categories (Announcements id `5`, 3rd Party Tools id `24`) backfill
+automatically on every import, so release notes, commentary, and community
+tools stay searchable even with no posts of your own there. Trim with a
+per-category date (`--fetch-categories "5:2025-10-22,24"`), a global
+`--category-since`, or `--category-limit`; `--no-fetch-categories` skips.
+
+After the CSV ingest, the importer backfills the **full thread for every topic
+you've posted in** (live `forum.mikrotik.com` fetch, cached 24h in
+`topic_fetches`). The CSV export only holds your own posts; backfill is what
+pulls in other users' replies, and everything lands in the FTS index — so
+search covers whole conversations, not just your side of them. Fresh-cached
+topics are skipped, so repeat imports stay fast. Two things to know:
+
+- **First backfill is slow.** ~2,500 topics at ~2 requests/second means 30+
+  minutes. Chunk it with `--thread-limit 100` (or `THREAD_LIMIT=100`) across
+  runs, or skip it with `--no-fetch-threads` / `FETCH_THREADS=0`.
+- **Bot login (optional).** Without credentials, fetches run anonymously and
+  private messages stay limited to the CSV export. With `FORUM_BOT_USER` +
+  `FORUM_BOT_PASSWORD` in a local `.env` (gitignored — never commit it), live
+  fetches authenticate as the bot for higher rate limits and bot-visible
+  content. Login failures warn and fall back to anonymous.
+
 ### 🚨 No data yet?
 
 If `discourse_stats` shows `post_count: 0`, the MCP server is running but has not loaded any exports yet. This usually means:
@@ -274,11 +305,18 @@ post from the thread.
 | `url` | string | — | Forum topic/post URL |
 | `fetch_live` | boolean | true | Fetch/cache from `forum.mikrotik.com` when needed |
 | `refresh` | boolean | false | Bypass the 24h cache and re-fetch |
+| `detail` | string | `full` | `full` (all four body views), `compact` (metadata+excerpt, for discovery), or `raw` (one complete Markdown body per post) |
 
-Returns topic metadata, cache/fetch status, matching bookmarks, chronological
-posts, raw/cooked content, text excerpts, and code block metadata. Code blocks
-include both the original fence language and a detected language; RouterOS-shaped
-blocks are marked `routeros` to support downstream tikbook/test-corpus generation.
+Returns topic metadata, cache/fetch status, a `coverage` block (`expected_posts`,
+`returned_posts`, `missing_post_numbers`, `complete` — check it before trusting
+a thread is whole; `complete` is `null` when completeness can't be determined
+and `false` means forum-known posts are missing), matching bookmarks,
+chronological posts, and code block metadata. Code blocks include both the
+original fence language and a detected language; RouterOS-shaped blocks are
+marked `routeros` to support downstream tikbook/test-corpus generation. Author
+names resolve for every post, including backfilled replies. Prefer `compact`
+to find which posts matter, then `raw` to read them fully without the
+duplicate HTML/text views.
 
 ### `discourse_bookmarks`
 
@@ -310,13 +348,24 @@ Retrieve a single post by ID or URL.
 
 ### `discourse_import`
 
-Import or re-scan Discourse CSV exports. Usually only needed once.
+Import or re-scan Discourse CSV exports, then backfill full threads. Re-running
+is cheap (unchanged files and fresh-cached threads are skipped), so run it again
+whenever new export data arrives.
 
 **Parameters:**
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `force` | boolean | false | Re-import all files even if unchanged |
+| `force` | boolean | false | Re-import all files even if unchanged (also re-fetches cached threads) |
+| `fetch_threads` | boolean | true | Backfill full threads for every posted-in topic |
+| `thread_limit` | number | 0 (no limit) | Max threads to fetch; small numbers chunk the first backfill |
+| `fetch_categories` | string | `5,24` | Category spec to backfill regardless of posted-in topics; empty disables |
+| `category_since` | string | — | Fallback since-date for categories without their own |
+| `category_limit` | number | 0 (no limit) | Max topics per category |
+
+Note: imports via this tool label CSV posts with the server's `CSV_USER`.
+To import a *different* user's archive, use the CLI with an explicit label
+(`bun run import -- --root <dir> --user <name>`).
 
 ## Environment Variables
 
@@ -325,6 +374,13 @@ Import or re-scan Discourse CSV exports. Usually only needed once.
 | `DB_PATH` | `./discourse.sqlite` (or `~/.local/share/mcp-discourse/discourse.sqlite` when the repo is not writable) | Path to SQLite database |
 | `CSV_ROOT` | `exports` | Directory containing Discourse exports folders |
 | `CSV_USER` | `Amm0` | Discourse username label for imported posts |
+| `FORUM_BOT_USER` | — | Forum bot username; enables authenticated live fetches (see below) |
+| `FORUM_BOT_PASSWORD` | — | Forum bot password (keep in local `.env`, never commit) |
+| `FETCH_THREADS` | `1` | `0` disables the import-time full-thread backfill |
+| `THREAD_LIMIT` | `0` (no limit) | Max threads to backfill per import; small numbers chunk the first backfill |
+| `FETCH_CATEGORIES` | `5,24` | Category spec backfilled regardless of posted-in topics, e.g. `5:2025-10-22,24`; empty disables |
+| `CATEGORY_SINCE` | — | Fallback since-date for categories without their own (narrow Announcements to the last year, e.g. `2025-10-22`) |
+| `CATEGORY_LIMIT` | `0` (no limit) | Max topics per category |
 
 > Tip: For a clean “per-user” install, store the DB under your home directory (e.g. `~/.local/share/mcp-discourse/discourse.sqlite` on Linux/macOS). This keeps the data separate from the repo/zip folder.
 >
@@ -358,6 +414,9 @@ The import can also be run directly from the command line:
 
 ```bash
 bun run import-cli.ts [--root <path>] [--user <name>] [--force]
+  [--fetch-threads] [--no-fetch-threads] [--thread-limit <n>]
+  [--fetch-categories <spec>] [--no-fetch-categories]
+  [--category-since <date>] [--category-limit <n>]
 ```
 
 ## Development

@@ -5,7 +5,7 @@
 import { db, upsertPost } from "./db.ts";
 
 export const FORUM_BASE_URL = "https://forum.mikrotik.com";
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const PAGE_DELAY_MS = 500;
 const POST_BATCH_SIZE = 100;
 
@@ -194,8 +194,74 @@ function isCacheFresh(row: TopicFetchCacheRow | null, ttlMs: number): boolean {
   return Number.isFinite(fetchedAt) && Date.now() - fetchedAt < ttlMs;
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetch(url, { headers: { Accept: "application/json" } });
+function responseCookies(res: Response): string[] {
+  const getSetCookie = (res.headers as unknown as { getSetCookie?: () => string[] }).getSetCookie;
+  if (typeof getSetCookie !== "function") return [];
+  return getSetCookie.call(res.headers).map((c) => c.split(";")[0]).filter(Boolean);
+}
+
+// ---------------------------------------------------------------------------
+// Optional bot authentication. When FORUM_BOT_USER / FORUM_BOT_PASSWORD are
+// set, fetchJson logs the bot in once per process (Discourse session cookie)
+// so live fetches run under the bot's rate limits and visibility. Without
+// creds — or when login fails — requests go out anonymously as before.
+// ---------------------------------------------------------------------------
+
+let botCookie: string | null = null;
+let botLoginAttempted = false;
+let botLoginWarning: string | null = null;
+
+async function ensureBotSession(): Promise<string | null> {
+  if (botCookie || botLoginAttempted) return botCookie;
+  botLoginAttempted = true;
+  const user = process.env.FORUM_BOT_USER?.trim();
+  const pass = process.env.FORUM_BOT_PASSWORD ?? "";
+  if (!user || !pass) return null;
+  try {
+    const jar: string[] = [];
+    const csrfRes = await fetch(`${FORUM_BASE_URL}/session/csrf.json`, {
+      headers: { Accept: "application/json" },
+    });
+    jar.push(...responseCookies(csrfRes));
+    if (!csrfRes.ok) throw new Error(`csrf request failed: ${csrfRes.status}`);
+    const { csrf } = (await csrfRes.json()) as { csrf?: string };
+    if (!csrf) throw new Error("no csrf token in response");
+    const body = new URLSearchParams({ login: user, password: pass, authenticity_token: csrf });
+    const loginRes = await fetch(`${FORUM_BASE_URL}/session.json`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+        Cookie: jar.join("; "),
+      },
+      body: body.toString(),
+    });
+    jar.push(...responseCookies(loginRes));
+    if (!loginRes.ok) throw new Error(`login failed: ${loginRes.status}`);
+    botCookie = jar.join("; ") || null;
+    if (!botCookie) throw new Error("login returned no session cookie");
+  } catch (err) {
+    botLoginWarning = err instanceof Error ? err.message : String(err);
+    botCookie = null;
+  }
+  return botCookie;
+}
+
+export function botAuthStatus(): { configured: boolean; authenticated: boolean; warning: string | null } {
+  const configured = Boolean(process.env.FORUM_BOT_USER?.trim() && process.env.FORUM_BOT_PASSWORD);
+  return { configured, authenticated: botCookie != null, warning: botLoginWarning };
+}
+
+async function fetchJson<T>(url: string, attempt = 0): Promise<T> {
+  const cookie = await ensureBotSession();
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (cookie) headers.Cookie = cookie;
+  const response = await fetch(url, { headers });
+  if (response.status === 429 && attempt < 2) {
+    const retryAfter = Number(response.headers.get("retry-after") ?? "30");
+    await delay(Math.min(Math.max(retryAfter || 30, 5), 120) * 1000);
+    return fetchJson<T>(url, attempt + 1);
+  }
   if (!response.ok) {
     throw new Error(`GET ${url} failed: ${response.status} ${response.statusText}`);
   }
@@ -227,8 +293,12 @@ function upsertLivePost(topic: DiscourseTopic, post: DiscoursePost): number {
   if (!post.id || !topicId || !postNumber) return 0;
   const slug = post.topic_slug ?? topic.slug ?? null;
   const postPath = post.post_url ? absoluteForumUrl(post.post_url) : canonicalPostUrl(slug, topicId, postNumber);
+  // NOTE: local `id` is intentionally left NULL (auto rowid). CSV-imported
+  // rows also use auto rowids, so claiming live forum IDs as local IDs would
+  // collide with them (UNIQUE constraint failed: posts.id). The forum identity
+  // lives in discourse_post_id, which every lookup checks alongside id.
   return upsertPost({
-    id: post.id,
+    id: null,
     user_id: post.user_id ?? null,
     topic_id: topicId,
     post_number: postNumber,
@@ -404,4 +474,263 @@ export async function fetchTopic(options: {
       warnings,
     };
   }
+}
+
+// ---------------------------------------------------------------------------
+// Thread backfill — fetch the full conversation for every topic in the
+// archive, so search covers other users' replies too, not just our posts.
+// Upserted posts flow into post_fts via the posts_* triggers, so backfilled
+// threads are searchable immediately. Topics with a fresh cache entry are
+// skipped, which makes repeat runs cheap.
+// ---------------------------------------------------------------------------
+
+export type ThreadBackfillOptions = {
+  /** Topic IDs to backfill. Defaults to every non-PM topic in posts. */
+  topicIds?: number[];
+  /** Max topics to fetch (0 = no limit). Useful for chunking the first backfill. */
+  limit?: number;
+  /** Politeness delay between topic fetches. Defaults to 500ms. */
+  delayMs?: number;
+  /** Cache TTL for the fresh-skip. Defaults to 24h. */
+  ttlMs?: number;
+  /** Force re-fetch even when the cache is fresh. */
+  refresh?: boolean;
+  onProgress?: (done: number, total: number, topicId: number) => void;
+  /** Test seam — defaults to fetchTopic. */
+  fetchFn?: (options: {
+    topicId?: number | null;
+    postId?: number | null;
+    url?: string | null;
+    refresh?: boolean;
+    cacheTtlMs?: number;
+  }) => Promise<LiveTopicFetchResult>;
+};
+
+export type ThreadBackfillResult = {
+  attempted: number;
+  fetched: number;
+  cacheHits: number;
+  failed: number;
+  warnings: string[];
+};
+
+/** Split topic IDs into fresh-cached vs needing a fetch. Pure — no I/O. */
+export function planThreadBackfill(
+  topicIds: number[],
+  fetchedAtByTopic: Map<number, string | null>,
+  ttlMs: number,
+  nowMs = Date.now(),
+): { fresh: number[]; stale: number[] } {
+  const fresh: number[] = [];
+  const stale: number[] = [];
+  for (const id of topicIds) {
+    const at = fetchedAtByTopic.get(id);
+    const parsed = at ? Date.parse(at) : NaN;
+    if (at && Number.isFinite(parsed) && nowMs - parsed < ttlMs) fresh.push(id);
+    else stale.push(id);
+  }
+  return { fresh, stale };
+}
+
+export const DEFAULT_FETCH_CATEGORIES = "5,24";
+const MAX_CATEGORY_PAGES = 25;
+
+export type CategoryTopic = {
+  id: number;
+  created_at: string | null;
+  posts_count: number | null;
+  title: string | null;
+};
+
+async function fetchCategoryPage(categoryId: number, page: number): Promise<CategoryTopic[]> {
+  const data = await fetchJson<{
+    topic_list?: { topics?: Array<{ id?: unknown; created_at?: unknown; posts_count?: unknown; title?: unknown }> };
+  }>(`${FORUM_BASE_URL}/c/${categoryId}.json?page=${page}`);
+  const topics = data.topic_list?.topics ?? [];
+  return topics
+    .filter((t) => typeof t?.id === "number")
+    .map((t) => ({
+      id: t.id as number,
+      created_at: typeof t.created_at === "string" ? (t.created_at as string) : null,
+      posts_count: typeof t.posts_count === "number" ? (t.posts_count as number) : null,
+      title: typeof t.title === "string" ? (t.title as string) : null,
+    }));
+}
+
+/** Parse "5:2025-10-22,24" into per-category specs; invalid entries are skipped. */
+export function parseCategorySpec(spec: string): Array<{ id: number; since?: string | null }> {
+  const out: Array<{ id: number; since?: string | null }> = [];
+  for (const part of spec.split(",")) {
+    const [idText, sinceText] = part.trim().split(":", 2).map((s) => s.trim());
+    const id = Number.parseInt(idText, 10);
+    if (!Number.isFinite(id) || id <= 0) continue;
+    const since = sinceText?.trim() || null;
+    out.push(since ? { id, since } : { id });
+  }
+  return out;
+}
+
+/** Apply since/limit to a listed category page set. Pure — no I/O. */
+export function selectCategoryTopics(
+  topics: CategoryTopic[],
+  options: { since?: string | null; limit?: number },
+): CategoryTopic[] {
+  let out = topics;
+  if (options.since) {
+    const cutoff = Date.parse(options.since);
+    if (Number.isFinite(cutoff)) {
+      out = out.filter((t) => t.created_at != null && Date.parse(t.created_at) >= cutoff);
+    }
+  }
+  if (options.limit && options.limit > 0) out = out.slice(0, options.limit);
+  return out;
+}
+
+export type CategoryBackfillOptions = {
+  /** Categories to backfill, with optional per-category since dates. */
+  categories: Array<{ id: number; since?: string | null }>;
+  /** Fallback since date for categories without their own. */
+  globalSince?: string | null;
+  /** Max topics per category (0 = no limit). */
+  limit?: number;
+  delayMs?: number;
+  ttlMs?: number;
+  refresh?: boolean;
+  onProgress?: (done: number, total: number, topicId: number, categoryId: number) => void;
+  /** Test seams — default to live listing/fetching. */
+  listFn?: (categoryId: number, page: number) => Promise<CategoryTopic[]>;
+  fetchFn?: ThreadBackfillOptions["fetchFn"];
+};
+
+export type CategoryBackfillResult = {
+  attempted: number;
+  fetched: number;
+  cacheHits: number;
+  failed: number;
+  warnings: string[];
+};
+
+export async function backfillCategories(options: CategoryBackfillOptions): Promise<CategoryBackfillResult> {
+  const {
+    categories,
+    globalSince = null,
+    limit = 0,
+    delayMs = PAGE_DELAY_MS,
+    ttlMs = CACHE_TTL_MS,
+    refresh = false,
+    onProgress,
+    listFn = fetchCategoryPage,
+    fetchFn = fetchTopic,
+  } = options;
+  const result: CategoryBackfillResult = { attempted: 0, fetched: 0, cacheHits: 0, failed: 0, warnings: [] };
+
+  // List phase first so progress totals are known up front.
+  const queue: Array<{ topicId: number; categoryId: number }> = [];
+  for (const { id: categoryId, since } of categories) {
+    try {
+      const listed: CategoryTopic[] = [];
+      for (let page = 0; page < MAX_CATEGORY_PAGES; page++) {
+        const batch = await listFn(categoryId, page);
+        if (!batch.length) break;
+        listed.push(...batch);
+        if (delayMs > 0) await delay(delayMs);
+      }
+      const selected = selectCategoryTopics(listed, { since: since ?? globalSince, limit });
+      for (const t of selected) queue.push({ topicId: t.id, categoryId });
+    } catch (err) {
+      result.warnings.push(`category ${categoryId}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  const { fresh, stale } = planThreadBackfill(
+    queue.map((q) => q.topicId), loadFetchTimes(queue.map((q) => q.topicId)), ttlMs);
+  const staleSet = new Set(stale);
+  const fetchQueue = refresh ? queue : queue.filter((q) => staleSet.has(q.topicId));
+  result.cacheHits = refresh ? 0 : fresh.length;
+  result.attempted = fetchQueue.length;
+
+  for (let i = 0; i < fetchQueue.length; i++) {
+    const { topicId, categoryId } = fetchQueue[i];
+    try {
+      const r = await fetchFn({ topicId, refresh, cacheTtlMs: ttlMs });
+      if (r.fetched) result.fetched++;
+      else if (r.cache_hit) result.cacheHits++;
+      else {
+        result.failed++;
+        if (r.warnings.length) result.warnings.push(`topic ${topicId}: ${r.warnings.join("; ")}`);
+      }
+    } catch (err) {
+      result.failed++;
+      result.warnings.push(`topic ${topicId}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    onProgress?.(i + 1, fetchQueue.length, topicId, categoryId);
+    if (delayMs > 0 && i < fetchQueue.length - 1) await delay(delayMs);
+  }
+  const auth = botAuthStatus();
+  if (auth.configured && !auth.authenticated && auth.warning) {
+    result.warnings.unshift(`Bot login failed (${auth.warning}); fetched anonymously instead.`);
+  }
+  return result;
+}
+
+export function collectBackfillTopics(): number[] {
+  const rows = db.prepare(
+    "SELECT DISTINCT topic_id AS id FROM posts WHERE topic_id IS NOT NULL AND COALESCE(is_pm, 0) = 0",
+  ).all() as Array<{ id: number }>;
+  return rows.map((r) => r.id);
+}
+
+function loadFetchTimes(topicIds: number[]): Map<number, string | null> {
+  const map = new Map<number, string | null>();
+  if (!topicIds.length) return map;
+  const stmt = db.prepare("SELECT topic_id, fetched_at FROM topic_fetches WHERE topic_id = ?");
+  for (const id of topicIds) {
+    const row = stmt.get(id) as { topic_id: number; fetched_at: string } | null;
+    map.set(id, row?.fetched_at ?? null);
+  }
+  return map;
+}
+
+export async function backfillThreads(options: ThreadBackfillOptions = {}): Promise<ThreadBackfillResult> {
+  const {
+    limit = 0,
+    delayMs = PAGE_DELAY_MS,
+    ttlMs = CACHE_TTL_MS,
+    refresh = false,
+    onProgress,
+    fetchFn = fetchTopic,
+  } = options;
+  const topicIds = options.topicIds ?? collectBackfillTopics();
+  const { fresh, stale } = planThreadBackfill(topicIds, loadFetchTimes(topicIds), ttlMs);
+  const queue = refresh ? topicIds : stale;
+  const limited = limit > 0 ? queue.slice(0, limit) : queue;
+  const result: ThreadBackfillResult = {
+    attempted: limited.length,
+    fetched: 0,
+    cacheHits: refresh ? 0 : fresh.length,
+    failed: 0,
+    warnings: [],
+  };
+  for (let i = 0; i < limited.length; i++) {
+    const topicId = limited[i];
+    try {
+      const r = await fetchFn({ topicId, refresh, cacheTtlMs: ttlMs });
+      if (r.fetched) result.fetched++;
+      else if (r.cache_hit) result.cacheHits++;
+      else {
+        result.failed++;
+        if (r.warnings.length) result.warnings.push(`topic ${topicId}: ${r.warnings.join("; ")}`);
+      }
+    } catch (err) {
+      result.failed++;
+      result.warnings.push(`topic ${topicId}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    onProgress?.(i + 1, limited.length, topicId);
+    if (delayMs > 0 && i < limited.length - 1) await delay(delayMs);
+  }
+  const auth = botAuthStatus();
+  if (auth.configured && !auth.authenticated && auth.warning) {
+    result.warnings.unshift(`Bot login failed (${auth.warning}); fetched anonymously instead.`);
+  }
+  return result;
 }

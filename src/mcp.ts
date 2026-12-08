@@ -39,14 +39,15 @@ const server = new McpServer({
 // Tool: discourse_search
 // ---------------------------------------------------------------------------
 
-// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_search",
   {
     description: `Search the Discourse forum archive using natural language.
 
-This archive contains posts by @Amm0 (username: Amm0) on forum.mikrotik.com.
-All posts in this database were authored by Amm0 unless otherwise noted.
+This archive holds CSV-imported posts from forum.mikrotik.com users (currently
+@Amm0 and @Amm0Bot, each labelled by their import username) plus full
+backfilled threads, so most topics include replies from other forum users with
+their real authors. Use author filtering when you want one user's posts.
 
 This is the primary tool for finding forum posts. Start here — then use
 discourse_get_topic to retrieve full thread context for promising results.
@@ -56,7 +57,7 @@ Capabilities:
   ("configuring" matches "configuration", "configured", etc.)
 - Proximity matching for compound terms ("firewall filter", "bridge port")
 - Date filtering: "since 2024-01-01", "between 2023-01-01 and 2023-06-30"
-- Author filtering: "posts by Amm0" (the archive owner)
+- Author filtering: "posts by Amm0" (an archived user)
 - Bookmark filtering: "my bookmarked VLAN posts" or bookmarked=true
 - Sort modes: relevance (default), likes, recent, visits, flags
 - Code detection: filter for posts with RouterOS code blocks
@@ -102,11 +103,10 @@ Tips for effective queries:
 // Tool: discourse_bookmarks
 // ---------------------------------------------------------------------------
 
-// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_bookmarks",
   {
-    description: `Browse and search the archive owner's Discourse bookmarks.
+    description: `Browse and search the archived users' Discourse bookmarks (combined across all imported CSV archives).
 
 Use this when the user asks for bookmarked posts/topics or when a downstream
 workflow needs full context around a bookmarked forum thread. The tool resolves
@@ -149,7 +149,6 @@ bookmarks are hydrated into SQLite on demand instead of through bulk ETL.`,
 // Tool: discourse_get_topic
 // ---------------------------------------------------------------------------
 
-// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_get_topic",
   {
@@ -160,7 +159,8 @@ The complete thread gives you context that excerpts miss — particularly
 useful for multi-post troubleshooting discussions or configuration walkthroughs.
 
 Returns posts in chronological order with author, timestamp, and URL for each.
-Find topic IDs from discourse_search results (the topic_id field).`,
+Author names resolve for every post, including backfilled replies from other
+forum users. Find topic IDs from discourse_search results (the topic_id field).`,
     inputSchema: {
       topic_id: z.number().int().describe("Discourse topic ID"),
     },
@@ -177,7 +177,6 @@ Find topic IDs from discourse_search results (the topic_id field).`,
 // Tool: discourse_get_thread
 // ---------------------------------------------------------------------------
 
-// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_get_thread",
   {
@@ -188,6 +187,20 @@ posts, raw/cooked content, bookmark matches, cache status, and code block
 metadata. This can live-fetch public forum.mikrotik.com topics so replies from
 other users are available even when the local CSV export only contained your
 post.
+
+Check the coverage block before trusting completeness: expected_posts is the
+forum-known total, returned_posts is what came back, missing_post_numbers
+lists gaps. complete=false means the thread is partial — re-fetch or treat
+conclusions accordingly; complete=null means completeness is unknown (no
+stream to compare against), so don't assume full coverage either.
+
+Reading modes via detail (default "full", which carries raw, cooked,
+plain-text cooked_text, and excerpt per post — four views of the same content):
+- "compact": metadata + excerpt + code blocks only. Good for discovery across
+  long threads, but excerpts truncate (~400 chars), so later qualifications
+  and corrections can disappear — use it to pick posts, then read those fully.
+- "raw": metadata + the complete raw Markdown body per post, without the
+  duplicate HTML/text views. The economical choice for reading whole threads.
 
 Typical use cases:
 - Convert a bookmarked forum thread into a tikbook/test-corpus source document
@@ -202,9 +215,10 @@ from forum.mikrotik.com. Set refresh=true to force a re-fetch.`,
       url: z.string().optional().describe("Forum topic/post URL"),
       fetch_live: z.boolean().optional().default(true).describe("Fetch/cache from forum.mikrotik.com when needed"),
       refresh: z.boolean().optional().default(false).describe("Bypass the 24h cache and re-fetch the topic"),
+      detail: z.enum(["full", "compact", "raw"]).optional().default("full").describe("full: all four body views; compact: metadata+excerpt for discovery; raw: one complete Markdown body per post"),
     },
   },
-  async ({ topic_id, post_id, url, fetch_live, refresh }) => {
+  async ({ topic_id, post_id, url, fetch_live, refresh, detail }) => {
     if (topic_id == null && post_id == null && !url) {
       return { content: [{ type: "text", text: JSON.stringify({ error: "Provide topic_id, post_id, or url" }) }] };
     }
@@ -214,6 +228,7 @@ from forum.mikrotik.com. Set refresh=true to force a re-fetch.`,
       url,
       fetchLive: fetch_live,
       refresh,
+      detail: detail ?? "full",
     });
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
@@ -234,22 +249,53 @@ Scans CSV_ROOT for Discourse "Download My Data" export directories and upserts
 their content. Already-imported files (same path + mtime + SHA1) are skipped,
 so re-running is fast and safe.
 
+After the CSV ingest, the importer backfills the FULL conversation for every
+posted-in topic (live forum fetch, cached 24h): each CSV export only holds
+its own user's posts, and backfill is what pulls in other users' replies so
+search covers whole threads. Fresh-cached topics are skipped, so repeat runs
+stay cheap — but the FIRST backfill fetches thousands of topics and can take
+30+ minutes; pass a small thread_limit to chunk it across runs.
+
+Watched categories (default: Announcements id 5 + 3rd Party Tools id 24) are
+backfilled the same way even without posted-in topics — release notes,
+commentary, and community tools stay searchable. Narrow with a per-category
+spec ("5:2025-10-22,24"), a global category_since date, or category_limit.
+
+CSV-imported posts are attributed to the configured CSV_USER label (@Amm0 by
+default); pass a different label via the CLI --user flag when importing another
+user's archive. Backfilled posts keep their real authors. When FORUM_BOT_USER /
+FORUM_BOT_PASSWORD are set, live fetches authenticate as the bot (higher rate
+limits); otherwise they run anonymously and private messages stay limited to
+the CSV export.
+
 You typically only need this once, or when new export data is added.
 Use discourse_stats to check if data is already loaded before importing.
 
-All imported posts are attributed to @Amm0 (forum.mikrotik.com).
-
 Note: auth_tokens and auth_token_logs are intentionally skipped for security.`,
     inputSchema: {
-      force: z.boolean().optional().default(false).describe("Re-import all files even if unchanged"),
+      force: z.boolean().optional().default(false).describe("Re-import all files even if unchanged (also re-fetches cached threads)"),
+      fetch_threads: z.boolean().optional().default(true).describe("Backfill full threads for every posted-in topic (default true)"),
+      thread_limit: z.number().int().min(0).optional().default(0).describe("Max threads to fetch; 0 = no limit. Use a small number to chunk the first backfill"),
+      fetch_categories: z.string().optional().default("5,24").describe('Category spec to backfill regardless of posted-in topics, e.g. "5:2025-10-22,24". Empty string disables'),
+      category_since: z.string().optional().default("").describe("Fallback since-date (YYYY-MM-DD) for categories without their own"),
+      category_limit: z.number().int().min(0).optional().default(0).describe("Max topics per category; 0 = no limit"),
     },
   },
-  async ({ force }) => {
+  async ({ force, fetch_threads, thread_limit, fetch_categories, category_since, category_limit }) => {
     const workspaceRoot = path.resolve(import.meta.dirname, "..");
     const csvRoot = process.env.CSV_ROOT?.trim() || path.join(workspaceRoot, "exports");
     const userName = process.env.CSV_USER?.trim() || "Amm0";
 
-    const result = runImport({ rootPath: csvRoot, userName, force: force ?? false });
+    const result = await runImport({
+      rootPath: csvRoot,
+      userName,
+      force: force ?? false,
+      fetchThreads: fetch_threads ?? true,
+      threadLimit: thread_limit ?? 0,
+      fetchCategoriesSpec: fetch_categories ?? "5,24",
+      categorySince: category_since || null,
+      categoryLimit: category_limit ?? 0,
+    });
     const summary = {
       db_path: DB_PATH,
       csv_root: csvRoot,
@@ -271,7 +317,8 @@ server.registerTool(
   {
     description: `Return database health statistics for the forum archive.
 
-This is an archive of posts by @Amm0 (Amm0) on forum.mikrotik.com.
+This archives CSV-imported forum.mikrotik.com posts (users @Amm0, @Amm0Bot)
+plus full backfilled threads with other users' replies.
 Shows post count, topic count, date range, source exports, and the active DB path.
 Also includes engagement summary (likes received, bookmarks, likes given), top-liked
 posts, and a category breakdown.
@@ -339,7 +386,6 @@ If post_count is 0, run discourse_import to load data.`,
 // Tool: discourse_top_posts
 // ---------------------------------------------------------------------------
 
-// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_top_posts",
   {
@@ -351,7 +397,8 @@ falls back to FTS and always returns the true top-N posts globally or for
 a specific author, topic, or category.
 
 The "likes" metric uses the like_count from the user archive (received likes).
-All posts in this archive belong to @Amm0 on forum.mikrotik.com.
+Most posts are by @Amm0 on forum.mikrotik.com; backfilled threads also hold
+other users' replies with their real authors.
 
 Typical use cases:
 - "What are Amm0's most liked posts?" → author="Amm0", sort_by="likes"
@@ -429,20 +476,20 @@ Typical use cases:
 // Tool: discourse_topic_stats
 // ---------------------------------------------------------------------------
 
-// @ts-expect-error MCP SDK + zod/v3 raw-shape types exceed TypeScript's instantiation depth.
 server.registerTool(
   "discourse_topic_stats",
   {
     description: `Get per-topic aggregated statistics: post counts, total likes received,
-total replies, and date range for each topic.
+total replies, and date range for each topic. Counts cover all archived posts
+in each topic (imported users' posts plus backfilled replies), not just one user.
 
 Useful for understanding which topics had the most engagement and when the
-user was most active in them.
+most recent activity happened.
 
 Sort modes:
-- posts: topics where the user posted most
-- likes: topics where the user's posts received the most total likes
-- replies: topics with the most total replies to the user's posts
+- posts: topics with the most archived posts
+- likes: topics whose posts received the most total likes
+- replies: topics with the most total replies
 - recent: topics with the most recent activity`,
     inputSchema: {
       sort_by: z.enum(["posts", "likes", "replies", "recent"]).optional().default("likes").describe("Sort metric"),
@@ -507,7 +554,7 @@ Sort modes:
 server.registerTool(
   "discourse_likes",
   {
-    description: `Browse posts that the archive owner liked (outgoing likes from likes.csv).
+    description: `Browse posts that the archived users liked (outgoing likes from likes.csv, combined across all imported archives).
 
 Shows which posts the user gave likes to, with topic grouping. These are
 OUTGOING likes — posts the user reacted to — not likes received on own posts.
@@ -610,7 +657,8 @@ Unlike discourse_search (which returns text snippets), this tool returns
 the verbatim code blocks from matching posts, each labelled with its
 source post, topic, URL, date, and received likes.
 
-All posts in this archive belong to @Amm0 on forum.mikrotik.com.
+Most posts are by @Amm0 / @Amm0Bot on forum.mikrotik.com; backfilled threads
+also hold other users' replies with their real authors.
 
 Typical use cases:
 - "RouterOS scripting examples" → all scripts in code blocks, highest-liked first

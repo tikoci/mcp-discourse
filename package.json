@@ -11,16 +11,17 @@
   "scripts": {
     "start": "bun run src/mcp.ts",
     "import": "bun run src/import-cli.ts",
+    "test": "bun test",
     "query": "bun run src/query.ts",
     "init-db": "bun run src/db.ts",
-    "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 bun tsc --noEmit",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",
     "lint": "biome check",
     "format": "biome format"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.27.1",
+    "@modelcontextprotocol/sdk": "^1.32.1",
     "csv-parse": "^5.6.0",
-    "zod": "^4.3.6"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.7",

@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse } from "csv-parse/sync";
 import { db, upsertPost } from "./db.ts";
+import { backfillCategories, backfillThreads, DEFAULT_FETCH_CATEGORIES, parseCategorySpec } from "./discourse.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -57,7 +58,9 @@ function extractFromUrl(url: string): { topic_id: number | null; post_number: nu
 
 function parseCsv(filePath: string): Record<string, string>[] {
   const content = fs.readFileSync(filePath, "utf8");
-  return parse(content, { columns: true, skip_empty_lines: true, relax_column_count: true }) as Record<string, string>[];
+  // Discourse exports started prepending a UTF-8 BOM (Dec 2026); without bom:true
+  // the first header becomes "﻿<name>" and that column silently imports as null.
+  return parse(content, { bom: true, columns: true, skip_empty_lines: true, relax_column_count: true }) as Record<string, string>[];
 }
 
 // ---------------------------------------------------------------------------
@@ -356,6 +359,22 @@ export type ImportOptions = {
   rootPath: string;
   userName?: string;
   force?: boolean; // re-import even if already imported
+  /** Fetch full threads for every posted-in topic (default true). */
+  fetchThreads?: boolean;
+  /** Max threads to fetch; 0 = no limit (default 0). */
+  threadLimit?: number;
+  /**
+   * Category specs to backfill regardless of posted-in topics, e.g.
+   * [{ id: 5, since: "2025-10-22" }, { id: 24 }]. Defaults to
+   * DEFAULT_FETCH_CATEGORIES ("5,24"). Pass [] to disable.
+   */
+  fetchCategories?: Array<{ id: number; since?: string | null }>;
+  /** Raw spec string override (e.g. "5:2025-10-22,24"); explicit fetchCategories wins. */
+  fetchCategoriesSpec?: string;
+  /** Fallback since date for categories without their own. */
+  categorySince?: string | null;
+  /** Max topics per category; 0 = no limit (default 0). */
+  categoryLimit?: number;
 };
 
 export type ImportResult = {
@@ -364,13 +383,35 @@ export type ImportResult = {
   filesSkipped: number;
   batchId: number;
   errors: string[];
+  threadsAttempted: number;
+  threadsFetched: number;
+  threadsCacheHits: number;
+  threadsFailed: number;
+  categoriesAttempted: number;
+  categoriesFetched: number;
+  categoriesCacheHits: number;
+  categoriesFailed: number;
+  warnings: string[];
 };
 
-export function runImport(options: ImportOptions): ImportResult {
+export async function runImport(options: ImportOptions): Promise<ImportResult> {
   const { rootPath, userName = "default", force = false } = options;
-
+  const fetchThreads = options.fetchThreads ?? process.env.FETCH_THREADS?.trim() !== "0";
+  const threadLimit = options.threadLimit
+    ?? (Number.parseInt(process.env.THREAD_LIMIT?.trim() || "", 10) || 0);
+  const fetchCategories = options.fetchCategories
+    ?? parseCategorySpec(options.fetchCategoriesSpec
+      ?? process.env.FETCH_CATEGORIES?.trim()
+      ?? DEFAULT_FETCH_CATEGORIES);
+  const categorySince = options.categorySince ?? (process.env.CATEGORY_SINCE?.trim() || null);
+  const categoryLimit = options.categoryLimit
+    ?? (Number.parseInt(process.env.CATEGORY_LIMIT?.trim() || "", 10) || 0);
+  const emptyThreads = {
+    threadsAttempted: 0, threadsFetched: 0, threadsCacheHits: 0, threadsFailed: 0,
+    categoriesAttempted: 0, categoriesFetched: 0, categoriesCacheHits: 0, categoriesFailed: 0,
+  };
   if (!fs.existsSync(rootPath)) {
-    return { filesScanned: 0, filesImported: 0, filesSkipped: 0, batchId: -1, errors: [`Root path not found: ${rootPath}`] };
+    return { filesScanned: 0, filesImported: 0, filesSkipped: 0, batchId: -1, errors: [`Root path not found: ${rootPath}`], ...emptyThreads, warnings: [] };
   }
 
   const now = nowIso();
@@ -422,5 +463,59 @@ export function runImport(options: ImportOptions): ImportResult {
     "UPDATE import_batches SET completed_at = ?, status = ?, files_scanned = ?, files_imported = ? WHERE id = ?",
   ).run(nowIso(), errors.length ? "failed" : "completed", allFiles.length, filesImported, batchId);
 
-  return { filesScanned: allFiles.length, filesImported, filesSkipped, batchId, errors };
+  // Category backfill: fetch full threads for watched categories (e.g.
+  // Announcements, 3rd Party Tools) even without posted-in topics. Runs first
+  // so the thread backfill below sees the new topics (and skips them as fresh).
+  let categories = { attempted: 0, fetched: 0, cacheHits: 0, failed: 0, warnings: [] as string[] };
+  if (fetchCategories.length > 0) {
+    try {
+      const startedAt = Date.now();
+      categories = await backfillCategories({
+        categories: fetchCategories,
+        globalSince: categorySince,
+        limit: categoryLimit,
+        refresh: force,
+        onProgress: (done, total, topicId, categoryId) => {
+          if (done === 1 || done % 50 === 0 || done === total) {
+            const elapsed = ((Date.now() - startedAt) / 1000).toFixed(0);
+            console.log(`  [categories ${done}/${total}] cat ${categoryId} topic ${topicId} (${elapsed}s elapsed)`);
+          }
+        },
+      });
+    } catch (err) {
+      categories.warnings.push(`Category backfill aborted: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  // Thread backfill: fetch the full conversation for every posted-in topic so
+  // search covers other users' replies too. Fresh-cached topics are skipped,
+  // and fetch failures are recorded as warnings — they never fail the import.
+  let threads = { attempted: 0, fetched: 0, cacheHits: 0, failed: 0, warnings: [] as string[] };
+  if (fetchThreads) {
+    try {
+      const startedAt = Date.now();
+      threads = await backfillThreads({
+        limit: threadLimit,
+        refresh: force,
+        onProgress: (done, total, topicId) => {
+          if (done === 1 || done % 50 === 0 || done === total) {
+            const elapsed = ((Date.now() - startedAt) / 1000).toFixed(0);
+            console.log(`  [threads ${done}/${total}] topic ${topicId} (${elapsed}s elapsed)`);
+          }
+        },
+      });
+    } catch (err) {
+      threads.warnings.push(`Thread backfill aborted: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  const warnings = [...categories.warnings, ...threads.warnings];
+  return {
+    filesScanned: allFiles.length, filesImported, filesSkipped, batchId, errors,
+    threadsAttempted: threads.attempted, threadsFetched: threads.fetched,
+    threadsCacheHits: threads.cacheHits, threadsFailed: threads.failed,
+    categoriesAttempted: categories.attempted, categoriesFetched: categories.fetched,
+    categoriesCacheHits: categories.cacheHits, categoriesFailed: categories.failed,
+    warnings,
+  };
 }

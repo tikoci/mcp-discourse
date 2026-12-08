@@ -617,6 +617,59 @@ export type ThreadPost = {
   tikbook_cell_marker: string;
 };
 
+export type ThreadCoverage = {
+  /** Forum-known post total (stream length, else cached count), or null when unknown. */
+  expected_posts: number | null;
+  /** Posts actually returned in this response. */
+  returned_posts: number;
+  /**
+   * Forum-known post_numbers absent locally — best effort: IDs without a
+   * number mapping count toward incompleteness but cannot be named here.
+   */
+  missing_post_numbers: number[];
+  /**
+   * False when a forum-known post is missing; null when there is no stream
+   * to compare against, so completeness cannot be determined.
+   */
+  complete: boolean | null;
+};
+
+/** Lighter reading mode: metadata + excerpt + code blocks, no raw/cooked duplication. */
+export type CompactThreadPost = {
+  id: number;
+  discourse_post_id: number | null;
+  post_number: number | null;
+  username: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  url: string | null;
+  excerpt: string;
+  reply_count: number;
+  like_count: number;
+  visit_count: number;
+  live_fetch: boolean;
+  code_blocks: ThreadCodeBlock[];
+  tikbook_cell_marker: string;
+};
+
+/** Economical full reading: one complete body (raw Markdown), no duplicate HTML/text. */
+export type RawThreadPost = {
+  id: number;
+  discourse_post_id: number | null;
+  post_number: number | null;
+  username: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  url: string | null;
+  raw: string | null;
+  reply_count: number;
+  like_count: number;
+  visit_count: number;
+  live_fetch: boolean;
+  code_blocks: ThreadCodeBlock[];
+  tikbook_cell_marker: string;
+};
+
 export type TopicThreadResult = {
   topic: {
     topic_id: number | null;
@@ -630,11 +683,89 @@ export type TopicThreadResult = {
     cache_hit: boolean;
     source_url: string | null;
   };
+  coverage: ThreadCoverage;
+  detail: "full" | "compact" | "raw";
   fetch: LiveTopicFetchResult | null;
-  posts: ThreadPost[];
+  posts: ThreadPost[] | CompactThreadPost[] | RawThreadPost[];
   bookmarks: BookmarkRow[];
   warnings: string[];
 };
+
+/**
+ * Compare the forum-known stream against locally present posts.
+ * Without stream info there is nothing to compare against, so completeness
+ * is reported unknown (null), never assumed complete.
+ */
+export function computeThreadCoverage(args: {
+  streamIds: number[] | null;
+  idToPostNumber: Record<number, number>;
+  presentDiscourseIds: Array<number | null>;
+  fetchedPostCount: number | null;
+  returnedPosts: number;
+}): ThreadCoverage {
+  const { streamIds, idToPostNumber, presentDiscourseIds, fetchedPostCount, returnedPosts } = args;
+  if (streamIds && streamIds.length > 0) {
+    const present = new Set(presentDiscourseIds.filter((id): id is number => id != null));
+    // Completeness is decided by IDs, independently of number mapping: an ID
+    // with no known post_number is still a missing post.
+    const missingIds = [...new Set(streamIds.filter((id) => !present.has(id)))];
+    const missing_post_numbers = missingIds
+      .map((id) => idToPostNumber[id])
+      .filter((n): n is number => typeof n === "number")
+      .sort((a, b) => a - b);
+    return {
+      expected_posts: streamIds.length,
+      returned_posts: returnedPosts,
+      missing_post_numbers,
+      complete: missingIds.length === 0,
+    };
+  }
+  // No stream to compare against: completeness is unknown, not true.
+  return {
+    expected_posts: fetchedPostCount,
+    returned_posts: returnedPosts,
+    missing_post_numbers: [],
+    complete: null,
+  };
+}
+
+export function toRawPost(post: ThreadPost): RawThreadPost {
+  return {
+    id: post.id,
+    discourse_post_id: post.discourse_post_id,
+    post_number: post.post_number,
+    username: post.username,
+    created_at: post.created_at,
+    updated_at: post.updated_at,
+    url: post.url,
+    raw: post.raw,
+    reply_count: post.reply_count,
+    like_count: post.like_count,
+    visit_count: post.visit_count,
+    live_fetch: post.live_fetch,
+    code_blocks: post.code_blocks,
+    tikbook_cell_marker: post.tikbook_cell_marker,
+  };
+}
+
+export function toCompactPost(post: ThreadPost): CompactThreadPost {
+  return {
+    id: post.id,
+    discourse_post_id: post.discourse_post_id,
+    post_number: post.post_number,
+    username: post.username,
+    created_at: post.created_at,
+    updated_at: post.updated_at,
+    url: post.url,
+    excerpt: post.excerpt,
+    reply_count: post.reply_count,
+    like_count: post.like_count,
+    visit_count: post.visit_count,
+    live_fetch: post.live_fetch,
+    code_blocks: post.code_blocks,
+    tikbook_cell_marker: post.tikbook_cell_marker,
+  };
+}
 
 export type BookmarkDiscoveryResult = {
   query: string | null;
@@ -707,6 +838,7 @@ export async function getTopicThread(options: {
   url?: string;
   fetchLive?: boolean;
   refresh?: boolean;
+  detail?: "full" | "compact" | "raw";
 }): Promise<TopicThreadResult> {
   const warnings: string[] = [];
   const target = resolveTarget({ topicId: options.topicId, postId: options.postId, url: options.url });
@@ -725,6 +857,14 @@ export async function getTopicThread(options: {
     if (fetchResult.topic_id) topicId = fetchResult.topic_id;
   }
 
+  const detail = options.detail ?? "full";
+  const emptyCoverage: ThreadCoverage = {
+    expected_posts: null,
+    returned_posts: 0,
+    missing_post_numbers: [],
+    complete: null,
+  };
+
   if (topicId == null) {
     return {
       topic: {
@@ -739,6 +879,8 @@ export async function getTopicThread(options: {
         cache_hit: false,
         source_url: null,
       },
+      coverage: emptyCoverage,
+      detail,
       fetch: fetchResult,
       posts: [],
       bookmarks: [],
@@ -773,10 +915,36 @@ export async function getTopicThread(options: {
   const postIds = rows.map((row) => row.id);
   const discoursePostIds = rows.map((row) => row.discourse_post_id).filter((id): id is number => id != null);
   const bookmarks = fetchTopicBookmarks(topicId, postIds, discoursePostIds);
-  const posts = rows.map((row) => {
+
+  let streamIds: number[] | null = null;
+  const idToPostNumber: Record<number, number> = {};
+  if (cache?.raw_json) {
+    try {
+      const full = JSON.parse(cache.raw_json) as {
+        post_stream?: { stream?: unknown; posts?: Array<{ id?: unknown; post_number?: unknown }> };
+      };
+      if (Array.isArray(full.post_stream?.stream)) {
+        streamIds = full.post_stream.stream.filter((n): n is number => typeof n === "number");
+      }
+      for (const p of full.post_stream?.posts ?? []) {
+        if (typeof p?.id === "number" && typeof p?.post_number === "number") idToPostNumber[p.id] = p.post_number;
+      }
+    } catch {
+      // Corrupt cache payload — coverage falls back to counts below.
+    }
+  }
+  const coverage = computeThreadCoverage({
+    streamIds,
+    idToPostNumber,
+    presentDiscourseIds: discoursePostIds,
+    fetchedPostCount: cache?.posts_count ?? null,
+    returnedPosts: rows.length,
+  });
+
+  const fullPosts = rows.map((row) => {
     const cookedText = htmlToText(row.cooked);
     const excerpt = buildExcerpt(row.raw, row.cooked, null);
-    const author = row.username ?? "unknown";
+    const author = resolvePostAuthor(row.username, null);
     return {
       id: row.id,
       discourse_post_id: row.discourse_post_id,
@@ -811,8 +979,12 @@ export async function getTopicThread(options: {
       cache_hit: Boolean(fetchResult?.cache_hit),
       source_url: cache?.source_url ?? fetchResult?.source_url ?? null,
     },
+    coverage,
+    detail,
     fetch: fetchResult,
-    posts,
+    posts: detail === "compact" ? fullPosts.map(toCompactPost)
+      : detail === "raw" ? fullPosts.map(toRawPost)
+        : fullPosts,
     bookmarks,
     warnings,
   };
@@ -1090,14 +1262,23 @@ if (import.meta.main) {
   }
 }
 
+/**
+ * Resolve a display author the same way everywhere: the live/backfilled forum
+ * username first, then the CSV import label, never a bare null.
+ */
+export function resolvePostAuthor(authorUsername: string | null, sourceName: string | null): string {
+  return authorUsername ?? sourceName ?? "unknown";
+}
+
 export function exportTopicMarkdown(topicId: number): string {
   const rows = db.prepare(`
-    SELECT topic_title, post_number, created_at, url, raw, cooked,
-      (SELECT se.source_name FROM post_sources ps JOIN source_exports se ON se.id=ps.source_export_id WHERE ps.post_id=p.id ORDER BY ps.last_seen_at DESC LIMIT 1) AS author
+    SELECT topic_title, post_number, created_at, url, raw, cooked, author_username,
+      (SELECT se.source_name FROM post_sources ps JOIN source_exports se ON se.id=ps.source_export_id WHERE ps.post_id=p.id ORDER BY ps.last_seen_at DESC LIMIT 1) AS source_name
     FROM posts p WHERE topic_id = ? ORDER BY post_number ASC
   `).all(topicId) as Array<{
     topic_title: string | null; post_number: number | null; created_at: string | null;
-    url: string | null; raw: string | null; cooked: string | null; author: string | null;
+    url: string | null; raw: string | null; cooked: string | null;
+    author_username: string | null; source_name: string | null;
   }>;
 
   if (!rows.length) return `No posts found for topic_id ${topicId}.`;
@@ -1105,7 +1286,7 @@ export function exportTopicMarkdown(topicId: number): string {
   const title = rows[0].topic_title ?? `Topic ${topicId}`;
   const lines = [`# ${title}\n`];
   for (const r of rows) {
-    lines.push(`---\n**Post #${r.post_number}** by ${r.author ?? "unknown"} at ${r.created_at ?? ""}`);
+    lines.push(`---\n**Post #${r.post_number}** by ${resolvePostAuthor(r.author_username, r.source_name)} at ${r.created_at ?? ""}`);
     if (r.url) lines.push(`[View on forum](${r.url})`);
     lines.push("");
     lines.push(r.raw || r.cooked?.replace(/<[^>]+>/g, " ") || "");

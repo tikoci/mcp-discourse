@@ -237,7 +237,8 @@ The MCP tools are designed with a deliberate workflow in mind:
 4. **`discourse_get_thread`** — Structured full-thread JSON. Accepts a topic ID,
    post ID, or forum URL, live-fetches public `forum.mikrotik.com` JSON when
    needed, caches the response in SQLite, and returns posts with raw/cooked
-   content, bookmark matches, cache status, and code block metadata.
+   content, bookmark matches, cache status, code block metadata, a `coverage`
+   block, and an optional compact `detail` mode.
 5. **`discourse_bookmarks`** — Bookmark discovery. Searches `bookmarks.csv`
    rows, resolves bookmarked posts/topics, and can hydrate missing threads on
    demand so bookmarked context is available without bulk ETL.
@@ -250,7 +251,10 @@ The MCP tools are designed with a deliberate workflow in mind:
     post reference is already known.
 8. **`discourse_top_posts`** — Ranked by like/visit/flag count. Useful for
     "what are the most-referenced RouterOS tricks" style queries.
-9. **`discourse_import`** — One-time data loading from Discourse CSV exports.
+9. **`discourse_import`** — CSV loading plus thread and watched-category
+   backfill. Re-runs are cheap (unchanged files + fresh-cached threads are
+   skipped); `thread_limit` chunks the first backfill, `fetch_threads=false`
+   disables it, and `fetch_categories` controls the category watchlist.
 
 The tool descriptions are written as instructions to the calling LLM, not
 just API docs. They explain _when_ to use each tool and how they relate:
@@ -266,8 +270,8 @@ efficient or quick natural-language usage.
 
 ### Live thread cache and bookmark hydration
 
-The personal Discourse export is incomplete by design: it contains the archive
-owner's posts, bookmarks, likes, and visits, but not every reply by other users.
+The personal Discourse export is incomplete by design: each export contains its
+user's posts, bookmarks, likes, and visits, but not every reply by other users.
 `discourse_get_thread` fills that gap by calling the public Discourse JSON API:
 
 ```text
@@ -283,10 +287,79 @@ upserted into `posts` with `live_fetch=1`, `author_username`, and
 CSV export row IDs can differ from live forum post IDs, while `bookmarks.csv`
 uses the live Discourse IDs.
 
+### Thread reading contracts
+
+Three rules keep thread consumers honest:
+
+- **One author resolver.** Display attribution goes through `resolvePostAuthor`
+  (live `author_username` → CSV import label → `"unknown"`) in both
+  `exportTopicMarkdown` and `getTopicThread`. The Markdown export previously
+  read only the CSV label and printed "unknown" for backfilled replies.
+- **Explicit coverage.** `getTopicThread` compares the cached stream ID list
+  against locally present posts and returns `coverage: { expected_posts,
+  returned_posts, missing_post_numbers, complete }` (`computeThreadCoverage`).
+  Completeness is decided by post IDs, not by number mapping — an ID with no
+  known number still counts as missing. `complete=false` means forum-known
+  posts are absent; `complete=null` means there is no stream to compare
+  against, i.e. unknown, never silently true. Re-fetch or qualify conclusions
+  in either non-true case.
+- **Reading modes.** Full posts carry `raw`, `cooked`, `cooked_text`, and
+  `excerpt` — four views of the same content (~3x the bytes). `detail:
+  "compact"` (`toCompactPost`) keeps metadata + excerpt + code blocks for
+  discovery, but excerpts truncate (~400 chars), so it must not stand in for
+  reading. `detail: "raw"` (`toRawPost`) keeps one complete body — the raw
+  Markdown — without the duplicate HTML/text views, for economical full
+  reading. The default stays `full` for backward compatibility.
+
 The default cache TTL is 24 hours. Callers can pass `refresh=true` to re-fetch.
 `discourse_bookmarks` uses the same fetch/cache layer to hydrate bookmarked
 threads lazily, capped to the requested result set rather than prepopulating all
 bookmarks during import.
+
+### Import-time thread backfill
+
+The import pipeline (`runImport`) backfills the full conversation for every
+non-PM topic in `posts` after the CSV ingest, via `backfillThreads` in
+`src/discourse.ts`. Rationale: each CSV export only holds its own user's
+posts, so without backfill, search covers one side of every conversation.
+Backfilled posts are upserted with `live_fetch=1` and their real
+`author_username`, and flow into `post_fts` through the existing triggers —
+no schema or query changes needed for them to become searchable.
+
+Fresh-cached topics are skipped (`planThreadBackfill`), so steady-state
+re-imports cost ~zero network. The first backfill is the expensive one
+(~2.5k topics, sequential with a 500ms politeness delay); `threadLimit`
+chunks it across runs and `fetchThreads=false` (`FETCH_THREADS=0`,
+`--no-fetch-threads`) disables it. Fetch failures are warnings, never import
+errors. `--force` re-imports also re-fetch cached threads (`refresh=true`).
+
+Backfilled rows intentionally use auto rowids for the local `id` primary key,
+with the forum post ID in `discourse_post_id`: CSV rows also use auto rowids
+(`user_archive.csv` has no `id` column), so claiming forum IDs as local IDs
+collides (`UNIQUE constraint failed: posts.id`). Every post lookup already
+checks `id OR discourse_post_id`, so both namespaces resolve.
+
+### Watched category backfill
+
+Posted-in backfill misses whole areas of the forum nobody here posted in —
+release notes and community tools. `backfillCategories` (`src/discourse.ts`)
+pages `/c/{id}.json` (empty page or 25-page cap stops the walk; page size is
+the API's ~30, not `POST_BATCH_SIZE`), filters by per-category `since` /
+global `CATEGORY_SINCE` / per-category limit (`selectCategoryTopics`), then
+reuses the same fetch/upsert path, so category posts are indistinguishable
+from any other live fetch. Default watchlist is `5,24` (Announcements +
+3rd Party Tools) via `FETCH_CATEGORIES`; Announcements are typically trimmed
+with a per-category date (`5:<YYYY-MM-DD>`). Runs first inside `runImport`
+so the thread backfill sees the new topics and skips them as fresh.
+
+### Bot authentication
+
+When `FORUM_BOT_USER` / `FORUM_BOT_PASSWORD` are set, `fetchJson` logs the bot
+in once per process (Discourse `/session` CSRF + cookie flow) and attaches the
+session cookie to all live fetches — higher rate limits and bot-visible
+content. Without creds, or when login fails, fetches run anonymously as
+before; a failed login degrades to a warning, never an error. A 429 response
+is retried twice with the server's `Retry-After` (clamped 5–120s).
 
 Structured thread JSON is intentionally tikbook-friendly without depending on
 tikbook: each post includes stable IDs, a markdown comment cell marker,
@@ -483,9 +556,11 @@ mcp-discourse/
 ├── src/
 │   ├── mcp.ts          # MCP server — tool definitions + stdio transport
 │   ├── db.ts           # Schema init, FTS5 setup, triggers, upsert helpers
+│   ├── discourse.ts    # Live forum fetch/cache, bot auth, thread backfill
 │   ├── query.ts        # NL → SQL query planner, BM25 ranking, snippet excerpts, code extraction
-│   ├── importer.ts     # Discourse CSV → SQLite ingestion pipeline
-│   └── import-cli.ts   # CLI wrapper for the importer
+│   ├── importer.ts     # Discourse CSV → SQLite ingestion pipeline (+ backfill)
+│   ├── import-cli.ts   # CLI wrapper for the importer
+│   └── backfill.test.ts # Focused tests: backfill planning + accounting
 ├── package.json        # Dependencies: @modelcontextprotocol/sdk, csv-parse, zod
 ├── tsconfig.json       # TypeScript config
 ├── DESIGN.md           # This file — architecture for AI agents
@@ -494,15 +569,17 @@ mcp-discourse/
 
 ## Archive Identity
 
-This MCP server archives posts by **@Amm0** on [forum.mikrotik.com](https://forum.mikrotik.com).
-The Discourse username is `Amm0` (case-sensitive on the forum, but stored lowercase-folded in
-source_exports). All tool descriptions reference `Amm0` explicitly so agents do not need to
-guess or infer the archive owner's identity.
+This MCP server archives [forum.mikrotik.com](https://forum.mikrotik.com) posts from
+**multiple users** — currently **@Amm0** and **@Amm0Bot** — plus full backfilled
+threads with other users' replies. Each CSV import is labelled with its username
+(`source_exports.source_name`), backfilled posts carry their real `author_username`,
+and tool descriptions use author filtering rather than assuming a single owner.
 
 The `CSV_USER` environment variable controls the username label applied during import.
 It is set to `Amm0` in both `.vscode/mcp.json` (workspace) and the global VS Code MCP config.
-The `discourse_import` tool no longer exposes a `user` parameter — the username is resolved
-from `CSV_USER` only, eliminating ambiguity for agent callers.
+The `discourse_import` tool exposes no `user` parameter — the username is resolved
+from `CSV_USER` only; importing another user's archive is a CLI operation
+(`bun run import -- --root <dir> --user <name>`).
 
 ## Known Limitations and Future Work
 
@@ -518,9 +595,10 @@ from `CSV_USER` only, eliminating ambiguity for agent callers.
   `snippet()` to `highlight()` for display-oriented responses would be useful.
 - **Multi-user provenance.** The current author model uses source export labels.
   Richer user identity (trust level, badge context) could improve result quality.
-- **Private or authenticated topics.** Live fetch currently targets public
-  `forum.mikrotik.com` topics as a guest. Private messages or auth-only forum
-  areas remain limited to whatever exists in the personal CSV export.
+- **Private or authenticated topics.** Live fetch authenticates as the bot when
+  `FORUM_BOT_USER` / `FORUM_BOT_PASSWORD` are set, and falls back to guest
+  otherwise. Your private messages still can't be fetched (they're yours, not
+  the bot's) and remain limited to whatever exists in the personal CSV export.
 - **Tikbook rendering.** Structured thread JSON is shaped for tikbook/test-corpus
   generation, but this repository does not yet include a first-class tikbook
   Markdown exporter or CLI script.
