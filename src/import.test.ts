@@ -5,7 +5,7 @@
  * (written with a UTF-8 BOM, as Discourse exports have since Dec 2026). No
  * network: thread and category backfill are disabled. Run with `bun test`.
  */
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -16,9 +16,14 @@ initDb();
 const { runImport } = await import("./importer.ts");
 
 const BOM = "﻿";
+const tempDirs: string[] = [];
+afterAll(() => {
+  for (const dir of tempDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
 
 function writeExport(files: Record<string, string>): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-discourse-test-"));
+  tempDirs.push(dir);
   for (const [name, body] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), BOM + body);
   return dir;
 }
