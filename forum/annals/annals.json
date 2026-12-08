@@ -1,0 +1,2119 @@
+{
+  "topic_id": 274902,
+  "post_number": 1,
+  "caps": {
+    "tool": 64,
+    "runs_as": 64,
+    "license": 96,
+    "main_use": 128,
+    "links": 64
+  },
+  "intro": "An index of third-party RouterOS tools (administration, monitoring and security, hotspot and billing, utilities, and AI and developer tools), mostly posted in the [MikroTik 3rd party tools category](https://forum.mikrotik.com/c/3rd-party-tools/24). Each tool name links to its forum thread. The project links go to websites, repositories, or downloads.",
+  "last_checked": "2026-12-05",
+  "checked_note": "Licensing, pricing, and features come from the linked project pages, listings, and announcements. If a project has changed or there’s a tool I missed, reply with the forum thread and a project link. Cells are capped at 64 visible characters, except License and cost (96) and Main use (128).",
+  "sections": [
+    {
+      "title": "Router and fleet administration",
+      "rows": [
+        {
+          "tool": "Tikpilot",
+          "topic_url": "https://forum.mikrotik.com/t/tikpilot-self-hosted-panel-for-a-fleet-of-mikrotik-routers-mit-no-cloud/272318",
+          "runs_as": "Self-hosted web",
+          "license": "Free OSS, MIT",
+          "main_use": "Fleet monitoring, bulk operations and upgrades, backups and diffs, syslog",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://tikpilot.ru"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/maximdr86/tikpilot"
+            }
+          ],
+          "topic_id": 272318,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "+1": 2,
+              "heart": 2
+            },
+            "stars": {
+              "maximdr86/tikpilot": 10
+            }
+          }
+        },
+        {
+          "tool": "MikroDash",
+          "topic_url": "https://forum.mikrotik.com/t/ultimate-mikrotik-dashboard/269112",
+          "runs_as": "Self-hosted web, binary or Docker",
+          "license": "Free OSS, MIT",
+          "main_use": "Live RouterOS 7 dashboard, alerts, configuration management, zero-touch provisioning",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/SecOps-7/MikroDash"
+            }
+          ],
+          "topic_id": 269112,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "+1": 4,
+              "heart": 3,
+              "-1": 2
+            },
+            "stars": {
+              "SecOps-7/MikroDash": 691
+            }
+          }
+        },
+        {
+          "tool": "MikroWizard",
+          "topic_url": "https://forum.mikrotik.com/t/mikrowizard-self-hosted-mikrotik-management-and-pam-open-source-free-pro/177869",
+          "runs_as": "Self-hosted web on Linux",
+          "license": "Free AGPL-3.0 Community edition with unlimited routers. Paid Pro from €0.99/device/month",
+          "main_use": "Inventory, backups, and upgrades with pre-checks, plus RADIUS and syslog. Pro adds recorded browser WinBox/SSH and diffs",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://mikrowizard.com/pricing/"
+            },
+            {
+              "label": "Backend repo",
+              "url": "https://github.com/MikroWizard/mikroman"
+            }
+          ],
+          "topic_id": 177869,
+          "checked": "2026-12-08",
+          "evidence": "https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/2",
+          "signals": {
+            "stars": {
+              "MikroWizard/mikroman": 71
+            }
+          }
+        },
+        {
+          "tool": "MikroTik Manager (mikr)",
+          "topic_url": "https://forum.mikrotik.com/t/mikrotik-manager/269383",
+          "runs_as": "Self-hosted web, Docker",
+          "license": "Proprietary. Free up to 10 devices, then €99–€399 one-time, with optional paid updates",
+          "main_use": "Bulk commands and firmware upgrades, backup diffs, health monitoring",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://mikr.app/#pricing"
+            },
+            {
+              "label": "Downloads",
+              "url": "https://github.com/hreskiv/mikr"
+            },
+            {
+              "label": "License",
+              "url": "https://mikr.app/eula.html"
+            }
+          ],
+          "topic_id": 269383,
+          "checked": "2026-12-05",
+          "signals": {
+            "stars": {
+              "hreskiv/mikr": 134
+            }
+          }
+        },
+        {
+          "tool": "TikManager",
+          "topic_url": "https://forum.mikrotik.com/t/mikrotik-manager-and-ipam-unifi-connectwise/273878",
+          "runs_as": "Self-hosted web on Ubuntu",
+          "license": "Free OSS, MIT",
+          "main_use": "Router management, IP address management, UniFi/UISP discovery, ConnectWise integration",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/astukestarr/tikmanager"
+            }
+          ],
+          "topic_id": 273878,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "-1": 1,
+              "heart": 1
+            },
+            "stars": {
+              "astukestarr/tikmanager": 8
+            }
+          }
+        },
+        {
+          "tool": "MikroTik Controller (Mikrotik-UI)",
+          "topic_url": "https://forum.mikrotik.com/t/central-managment-for-mikrotik/274624",
+          "runs_as": "Self-hosted web on Debian",
+          "license": "Free OSS, AGPL-3.0",
+          "main_use": "UniFi-style topology, monitoring, and configuration for switches, APs, and gateways",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/UJBenda/Mikrotik-UI"
+            }
+          ],
+          "topic_id": 274624,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "-1": 1
+            },
+            "stars": {
+              "UJBenda/Mikrotik-UI": 1
+            }
+          }
+        },
+        {
+          "tool": "MikroTik Cockpit",
+          "topic_url": "https://forum.mikrotik.com/t/a-small-local-ui-for-the-everyday-routeros-tasks-that-scare-beginners-off-winbox-open-source-ssh-only-feedback-wanted/273060",
+          "runs_as": "Local browser UI on Linux, or self-hosted web via Docker",
+          "license": "Free AGPL-3.0 edition. Pro is $5/month or $49 one-time",
+          "main_use": "Wi-Fi, DHCP, port forwards, and backups. Pro adds a fleet view and more configuration controls",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://mikrotik.smarthomeblox.com/cockpit/"
+            },
+            {
+              "label": "Repo and pricing",
+              "url": "https://github.com/BreuerM1975/mikrotik-cockpit#free-vs-pro-at-a-glance"
+            }
+          ],
+          "topic_id": 273060,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "BreuerM1975/mikrotik-cockpit": 0
+            }
+          }
+        },
+        {
+          "tool": "ROSM",
+          "topic_url": "https://forum.mikrotik.com/t/rosm-free-open-source-dashboard-to-manage-a-fleet-of-mikrotik-routers-macos-windows/271303",
+          "runs_as": "macOS or Windows installer with a local web UI",
+          "license": "Free OSS, GPL-3.0",
+          "main_use": "SSH-based fleet discovery, status, automatic backups, and RouterOS updates",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/CiprianiJacopo/ROS-Manager"
+            }
+          ],
+          "topic_id": 271303,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "CiprianiJacopo/ROS-Manager": 5
+            }
+          }
+        },
+        {
+          "tool": "MikroPanel",
+          "topic_url": "https://forum.mikrotik.com/t/mikropanel-web-based-mikrotik-routeros-management-monitoring-windows-server-administration/274893",
+          "runs_as": "Web, hosting model unverified",
+          "license": "License and pricing unverified",
+          "main_use": "RouterOS configuration and monitoring, plus Windows Server administration",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://mikropanel.pro/"
+            }
+          ],
+          "topic_id": 274893,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "-1": 2
+            }
+          },
+          "thread_read": "2026-12-08"
+        },
+        {
+          "tool": "NetworkHelm",
+          "topic_url": "https://forum.mikrotik.com/t/update-networkhelm-one-app-for-mikrotik-openwrt-opnsense-vyos-and-linux-with-themes-winbox-3-look-too-and-built-in-network-and-wifi-tools/274767",
+          "runs_as": "Windows, macOS, Linux, iOS, Android, and browser via a gateway",
+          "license": "Source-available, PolyForm Noncommercial. Free for noncommercial use; commercial by agreement",
+          "main_use": "WinBox-style client for RouterOS, OpenWrt, OPNsense, pfSense, VyOS, and other platforms",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://networkhelm.vasmarfas.com/"
+            },
+            {
+              "label": "Repo and license",
+              "url": "https://github.com/vasmarfas/networkhelm#license"
+            }
+          ],
+          "topic_id": 274767,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "heart": 4
+            },
+            "stars": {
+              "vasmarfas/networkhelm": 31
+            }
+          },
+          "thread_read": "2026-12-08"
+        },
+        {
+          "tool": "MikroTik Ops",
+          "topic_url": "https://forum.mikrotik.com/t/tool-mikrotik-ops-free-desktop-manager-for-multiple-routers/270442",
+          "runs_as": "Windows desktop",
+          "license": "Free, donation-supported. Public source, license unverified",
+          "main_use": "Bulk SSH commands, WinBox launching, backups, firmware updates",
+          "links": [
+            {
+              "label": "Repo and downloads",
+              "url": "https://github.com/Ali-Raziei/MikroTikOps"
+            }
+          ],
+          "topic_id": 270442,
+          "checked": "2026-12-05",
+          "signals": {
+            "stars": {
+              "Ali-Raziei/MikroTikOps": 3
+            }
+          }
+        },
+        {
+          "tool": "Mikroman by PapaGeorge",
+          "topic_url": "https://forum.mikrotik.com/t/mikrotik-manager-mass-configure-new-or-existing-devices/274510",
+          "runs_as": "Windows desktop",
+          "license": "Paid, €20 minimum. OSS license unverified",
+          "main_use": "Device discovery and bulk configuration, commands, and updates",
+          "links": [
+            {
+              "label": "Store",
+              "url": "https://mikrotik.itch.io/mikroman"
+            }
+          ],
+          "topic_id": 274510,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "-1": 2,
+              "heart": 1
+            }
+          }
+        },
+        {
+          "tool": "SimpleTik",
+          "topic_url": "https://forum.mikrotik.com/t/simpletik-network-management-interface/271881",
+          "runs_as": "Windows desktop",
+          "license": "Free preview. OSS license unverified",
+          "main_use": "Live overview and simplified VLAN, WAN, DHCP, and firewall views. Router writes are disabled in the preview",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://aerisoft.github.io/simpletik.io/"
+            },
+            {
+              "label": "Microsoft Store",
+              "url": "https://apps.microsoft.com/detail/9NFH5DZCCH3R?hl=en-US&gl=US"
+            }
+          ],
+          "topic_id": 271881,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "+1": 3
+            }
+          }
+        },
+        {
+          "tool": "RosRunner",
+          "topic_url": "https://forum.mikrotik.com/t/interest-check-a-gui-for-managing-multiple-routeros-devices-v6-and-v7-rosrunner/274701",
+          "runs_as": "Windows desktop. Android preview announced",
+          "license": "Proprietary commercial software. Pricing and public download pending",
+          "main_use": "RouterOS v6/v7 batch commands, backups, upgrades, and topology",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://www.rosrunner.com/en/"
+            },
+            {
+              "label": "Download status",
+              "url": "https://www.rosrunner.com/en/download/"
+            }
+          ],
+          "topic_id": 274701,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "-1": 1
+            }
+          }
+        },
+        {
+          "tool": "Admiral Platform / RemoteWinBox",
+          "topic_url": "https://forum.mikrotik.com/t/remotewinbox-admiral-centralized-mikrotik-management/181081",
+          "runs_as": "Hosted web, with dedicated cloud or on-premises options",
+          "license": "Commercial subscription. Cloud lists $1.99/router/month with a 40-router minimum",
+          "main_use": "Fleet management, remote access, batch operations, backups, and alerts",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://admiralplatform.com/"
+            },
+            {
+              "label": "Pricing",
+              "url": "https://admiralplatform.com/pricing/"
+            }
+          ],
+          "topic_id": 181081,
+          "checked": "2026-12-05"
+        },
+        {
+          "tool": "MikroMind",
+          "topic_url": "https://forum.mikrotik.com/t/mikromind-soho-router-management-and-monitoring/273665",
+          "runs_as": "Hosted web or self-hosted server",
+          "license": "Commercial, $0.50–$1/device/month by volume",
+          "main_use": "Template-based provisioning and management of customer routers for ISPs and MSPs",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://mikromind.com/"
+            },
+            {
+              "label": "Pricing",
+              "url": "https://mikromind.com/pricing"
+            },
+            {
+              "label": "Demo",
+              "url": "https://demo.mikromind.com/login"
+            }
+          ],
+          "topic_id": 273665,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "+1": 1,
+              "heart": 1
+            }
+          }
+        },
+        {
+          "tool": "Centipid Access",
+          "topic_url": "https://forum.mikrotik.com/t/centipid-access-browser-winbox-webfig-nightly-backups-and-alerts-for-mikrotik-routers-behind-cgnat-feedback-welcome/274809",
+          "runs_as": "Hosted web",
+          "license": "Commercial. Free tier covers one router. Remote WinBox and WebFig start at $2/router/month",
+          "main_use": "Remote access behind CGNAT, nightly backups, and alerts",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://centipidaccess.com/"
+            },
+            {
+              "label": "Pricing FAQ",
+              "url": "https://centipidaccess.com/contact-us"
+            }
+          ],
+          "topic_id": 274809,
+          "checked": "2026-12-05"
+        },
+        {
+          "tool": "MoniTik",
+          "topic_url": "https://forum.mikrotik.com/t/monitik-remote-monitoring-and-winbox-access-for-routers-behind-cgnat-starlink-feedback-welcome/273551",
+          "runs_as": "Hosted web",
+          "license": "Commercial. Free for one device, paid plans from $9/month, remote WinBox from $29/month",
+          "main_use": "Router health, traffic history, alerts, and remote WinBox behind CGNAT",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://monitik.com/#pricing"
+            }
+          ],
+          "topic_id": 273551,
+          "checked": "2026-12-05"
+        },
+        {
+          "tool": "MikroKasm",
+          "topic_url": "https://forum.mikrotik.com/t/mikrokasm-webfig-reimagined-what-a-network-engineer-needs/273087",
+          "runs_as": "Browser prototype with a local server",
+          "license": "**Unreleased**",
+          "main_use": "Router faceplate with live port status, VLAN views, routing tables, and logs",
+          "links": [],
+          "topic_id": 273087,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "heart": 5,
+              "+1": 1
+            }
+          }
+        },
+        {
+          "tool": "MikroTik FleetUpgrade",
+          "topic_url": "https://forum.mikrotik.com/t/mikrotik-fleetupgrade/274116",
+          "runs_as": "RouterOS scripts on each router, with an internal HTTP server",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "Staged v6-to-v7 package and RouterBOARD firmware upgrades for large fleets, with the target version set on a local server",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/enteriaza/MikrotikFleetUpgrade"
+            }
+          ],
+          "topic_id": 274116,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/enteriaza/MikrotikFleetUpgrade",
+          "signals": {
+            "stars": {
+              "enteriaza/MikrotikFleetUpgrade": 1
+            }
+          }
+        },
+        {
+          "tool": "MikroTik Shared API Console",
+          "topic_url": "https://forum.mikrotik.com/t/mikrotik-console-shared-api-console-github-archi23-git-mikrotik-console-github/273597",
+          "runs_as": "Desktop terminal app, Python 3.12+ on macOS, Windows, or Linux",
+          "license": "Free OSS, GPL-3.0",
+          "main_use": "Runs commands concurrently on many routers over the native API, with MNDP and IPv6 neighbor discovery",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/Archi23-GIT/MikroTik-Console"
+            }
+          ],
+          "topic_id": 273597,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/Archi23-GIT/MikroTik-Console",
+          "signals": {
+            "stars": {
+              "Archi23-GIT/MikroTik-Console": 1
+            }
+          }
+        },
+        {
+          "tool": "WantasticCore",
+          "topic_url": "https://forum.mikrotik.com/t/free-routeros-cloud-console-direct-winbox-access/273619",
+          "runs_as": "Self-hosted web, one Docker container, or hosted cloud",
+          "license": "Free OSS, MIT for the self-hosted core. Hosted cloud plans and pricing unverified",
+          "main_use": "WireGuard mesh for routers behind NAT, with a WinBox proxy that keeps router passwords on the server, plus browser SSH",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://wantastic.app"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/WantasticApp/WantasticCore"
+            }
+          ],
+          "topic_id": 273619,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/WantasticApp/WantasticCore/blob/main/LICENSE",
+          "signals": {
+            "reactions": {
+              "-1": 1
+            },
+            "stars": {
+              "WantasticApp/WantasticCore": 15
+            }
+          }
+        },
+        {
+          "tool": "TunGuard",
+          "topic_url": "https://forum.mikrotik.com/t/managing-mikrotik-routers-behind-cgnat-using-tunguard-userspace-wireguard-vpn/272026",
+          "runs_as": "Self-hosted web, single Go binary on Linux",
+          "license": "Free OSS, MIT",
+          "main_use": "Userspace WireGuard hub that routers behind CGNAT dial into via generated RouterOS v7 scripts, with an SSH jump host",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/TunGuard/tanguard-binary"
+            },
+            {
+              "label": "Docs",
+              "url": "https://tunguard.github.io/docs"
+            },
+            {
+              "label": "Script generator",
+              "url": "https://mikrotik-provision.vercel.app"
+            }
+          ],
+          "topic_id": 272026,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/TunGuard/tanguard-binary/blob/main/LICENSE",
+          "signals": {
+            "reactions": {
+              "-1": 1
+            },
+            "stars": {
+              "TunGuard/tanguard-binary": 10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Monitoring, security, and specialized dashboards",
+      "rows": [
+        {
+          "tool": "CoreBit",
+          "topic_url": "https://forum.mikrotik.com/t/corebit-network-topology-monitoring-tool-inspired-by-the-dude/267329",
+          "runs_as": "Self-hosted web",
+          "license": "Commercial. Free for 10 devices (20 with stats opt-in). Unlimited Business license €199 one-time",
+          "main_use": "The Dude-style topology maps, polling, alerting, and IP address management",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://corebit.network/"
+            },
+            {
+              "label": "GitHub project",
+              "url": "https://github.com/cis2131/CoreBit"
+            }
+          ],
+          "topic_id": 267329,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "heart": 4
+            },
+            "stars": {
+              "cis2131/CoreBit": 20
+            }
+          }
+        },
+        {
+          "tool": "WISPMap",
+          "topic_url": "https://forum.mikrotik.com/t/wispmap-a-map-first-monitoring-tool-for-mikrotik-wisps-feedback-wanted/274224",
+          "runs_as": "Hosted web with a local collector",
+          "license": "Free in beta. Listed launch plan is free up to 25 devices, then paid. Collector is Apache-2.0",
+          "main_use": "WISP tower and link maps, outage diagnosis, and power telemetry",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://wispmap.gigahost.co.za/"
+            },
+            {
+              "label": "Collector repo",
+              "url": "https://github.com/gigahost-za/wispmap-collector"
+            }
+          ],
+          "topic_id": 274224,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "gigahost-za/wispmap-collector": 0
+            }
+          }
+        },
+        {
+          "tool": "Lanowl",
+          "topic_url": "https://forum.mikrotik.com/t/lanowl-open-source-monitor-that-reads-routeros-read-only-and-tries-to-explain-why-something-is-down-testers-wanted/273586",
+          "runs_as": "Self-hosted web, Docker",
+          "license": "Free OSS, AGPL-3.0",
+          "main_use": "Network health dashboard and incident alerts with local-model explanations",
+          "links": [
+            {
+              "label": "Docs",
+              "url": "https://lanowl.com/docs/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/alessandromatera/lanowl"
+            }
+          ],
+          "topic_id": 273586,
+          "checked": "2026-12-05",
+          "signals": {
+            "stars": {
+              "alessandromatera/lanowl": 4
+            }
+          }
+        },
+        {
+          "tool": "NetMap",
+          "topic_url": "https://forum.mikrotik.com/t/netmap-for-windows-local-routeros-7-topology-and-traffic-monitoring/274751",
+          "runs_as": "Windows x64 desktop",
+          "license": "Paid, $2.50 one-time for two installs, as posted by the author",
+          "main_use": "Local RouterOS 7 topology, switch ports, Wi-Fi clients, VLANs, and traffic",
+          "links": [
+            {
+              "label": "Store",
+              "url": "https://payhip.com/b/b3ZMH"
+            }
+          ],
+          "topic_id": 274751,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "-1": 1
+            }
+          }
+        },
+        {
+          "tool": "RoMapper",
+          "topic_url": "https://forum.mikrotik.com/t/ros-programming-monitoring-tools/274405",
+          "runs_as": "Windows desktop",
+          "license": "Paid, €5 minimum. OSS license unverified",
+          "main_use": "View and export RouterOS RoMON topology",
+          "links": [
+            {
+              "label": "Store",
+              "url": "https://mikrotik.itch.io/romapper"
+            }
+          ],
+          "topic_id": 274405,
+          "checked": "2026-12-05"
+        },
+        {
+          "tool": "RouterFleet",
+          "topic_url": "https://forum.mikrotik.com/t/routerfleet-centralized-backup-and-management-opensource/174994",
+          "runs_as": "Self-hosted web, Docker",
+          "license": "Free OSS, MIT",
+          "main_use": "Centralized configuration backups and device inventory",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/eduardogsilva/routerfleet"
+            }
+          ],
+          "topic_id": 174994,
+          "checked": "2026-12-05",
+          "signals": {
+            "stars": {
+              "eduardogsilva/routerfleet": 154
+            }
+          }
+        },
+        {
+          "tool": "ConfigStash",
+          "topic_url": "https://forum.mikrotik.com/t/free-beta-configstash-automatic-routeros-config-backup-with-versioning-diff-and-change-alerts-saas-open-source-agent/271626",
+          "runs_as": "Hosted web with a local Linux agent",
+          "license": "Forum advertises a free 10-device beta. Current paid pricing unverified. Agent is MIT",
+          "main_use": "Versioned backups, side-by-side diffs, and change alerts",
+          "links": [
+            {
+              "label": "App",
+              "url": "https://configstash.io/"
+            },
+            {
+              "label": "Agent repo",
+              "url": "https://github.com/configstash/configstash-agent"
+            }
+          ],
+          "topic_id": 271626,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "configstash/configstash-agent": 0
+            }
+          }
+        },
+        {
+          "tool": "FlowSphera",
+          "topic_url": "https://forum.mikrotik.com/t/another-free-netflow-app/274141",
+          "runs_as": "Self-hosted web on Linux",
+          "license": "Free tier and paid Pro. Source-available, Elastic License 2.0; compiled core licensed separately",
+          "main_use": "NetFlow, IPFIX, and sFlow traffic analytics",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://telesphera.net/products/flowsphera/"
+            },
+            {
+              "label": "Repo and licensing",
+              "url": "https://github.com/telesphera/flowsphera#license"
+            }
+          ],
+          "topic_id": 274141,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "heart": 5,
+              "+1": 1
+            },
+            "stars": {
+              "telesphera/flowsphera": 15
+            }
+          }
+        },
+        {
+          "tool": "FlowPro NG",
+          "topic_url": "https://forum.mikrotik.com/t/flowpro-ng-siem-platform-with-native-mikrotik-support/269046",
+          "runs_as": "Self-hosted or hosted web",
+          "license": "Commercial. Free tier covers five agents and one flow source",
+          "main_use": "RouterOS syslog, NetFlow analytics, and security event monitoring",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://www.flowpro.eu/en/pricing"
+            }
+          ],
+          "topic_id": 269046,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "+1": 2
+            }
+          }
+        },
+        {
+          "tool": "Mikroscope",
+          "topic_url": "https://forum.mikrotik.com/t/mikroscope-sub-second-kernel-telemetry-from-inside-routeros-container-agent-open-source-mit/273373",
+          "runs_as": "RouterOS container agent with a collector and Grafana dashboards",
+          "license": "Free OSS, MIT",
+          "main_use": "Sub-second CPU, kernel, and interface telemetry",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/jmrplens/mikroscope"
+            }
+          ],
+          "topic_id": 273373,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "jmrplens/mikroscope": 3
+            }
+          }
+        },
+        {
+          "tool": "routeros-acme",
+          "topic_url": "https://forum.mikrotik.com/t/new-open-source-tool-automatic-lets-encrypt-certificates-for-routeros-7-with-a-web-ui/274487",
+          "runs_as": "Self-hosted web, container",
+          "license": "Free OSS, MIT",
+          "main_use": "Issue and renew Let’s Encrypt certificates across multiple routers",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://routeros-acme.valstedt.com/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/HenrikValstedt/routeros-acme"
+            }
+          ],
+          "topic_id": 274487,
+          "checked": "2026-12-05",
+          "signals": {
+            "stars": {
+              "HenrikValstedt/routeros-acme": 1
+            }
+          }
+        },
+        {
+          "tool": "ZT Control Plane",
+          "topic_url": "https://forum.mikrotik.com/t/open-source-control-plane-for-routeros-zerotier-instances-and-network-controllers/272256",
+          "runs_as": "Self-hosted web",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "Manage ZeroTier controllers, networks, and RouterOS instances",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/dobria/zt-control-plane"
+            }
+          ],
+          "topic_id": 272256,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "dobria/zt-control-plane": 5
+            }
+          }
+        },
+        {
+          "tool": "MikroTik OpenVPN GUI",
+          "topic_url": "https://forum.mikrotik.com/t/mikrotik-openvpn-gui-secure-self-hosted-openvpn-management-in-a-routeros-container/273489",
+          "runs_as": "Web UI in a RouterOS container",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "Manage OpenVPN users, certificates, profiles, and sessions",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/aivanov2-godaddy/mikrotik-openvpn-gui"
+            }
+          ],
+          "topic_id": 273489,
+          "checked": "2026-12-05",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "aivanov2-godaddy/mikrotik-openvpn-gui": 6
+            }
+          }
+        },
+        {
+          "tool": "SyTrafficMonitor",
+          "topic_url": "https://forum.mikrotik.com/t/sytrafficmonitor-a-traffic-dashboard-using-the-routeros-web-proxy/274939",
+          "runs_as": "Router-hosted web via Web Proxy, no container. RouterOS 7.25+",
+          "license": "Free. Public source, no license file",
+          "main_use": "Live per-port Ethernet traffic and the VLAN, bridge, and PPPoE tree, with 30-day usage history",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/abdulkader-alrezej0/sy-traffic-monitor"
+            }
+          ],
+          "topic_id": 274939,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/abdulkader-alrezej0/sy-traffic-monitor",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "abdulkader-alrezej0/sy-traffic-monitor": 2
+            }
+          }
+        },
+        {
+          "tool": "tzsp-monitor",
+          "topic_url": "https://forum.mikrotik.com/t/tzsp-monitor-traffic-monitoring-ids-ips-dpi-content-filter/274725",
+          "runs_as": "Self-hosted web, Docker Compose, fed by the RouterOS sniffer",
+          "license": "Free. Custom MIT-style license with no explicit right to modify",
+          "main_use": "TZSP traffic analytics in Grafana with Suricata IDS, DNS category filtering, and blocking pushed back to the router",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/mcsaba87/tzsp-monitor"
+            }
+          ],
+          "topic_id": 274725,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/mcsaba87/tzsp-monitor/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "mcsaba87/tzsp-monitor": 0
+            }
+          }
+        },
+        {
+          "tool": "Guardian for RouterOS",
+          "topic_url": "https://forum.mikrotik.com/t/guardian-for-routeros-anomaly-watchdog-for-your-home-network/273744",
+          "runs_as": "Router container, arm64, arm, or x86_64",
+          "license": "Free OSS, MIT",
+          "main_use": "Learns each LAN device's normal traffic and alerts on new devices, countries, or upload spikes, with one-click quarantine",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/Marteva/routeros-guardian"
+            }
+          ],
+          "topic_id": 273744,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/Marteva/routeros-guardian",
+          "signals": {
+            "reactions": {
+              "+1": 1,
+              "heart": 1
+            },
+            "stars": {
+              "Marteva/routeros-guardian": 2
+            }
+          }
+        },
+        {
+          "tool": "Vigila",
+          "topic_url": "https://forum.mikrotik.com/t/vigila-native-iphone-apple-watch-alerts-for-routeros-self-hosted-relay-e2e-encrypted-push-beta-testers-wanted/273468",
+          "runs_as": "iPhone and Apple Watch app, with a self-hosted relay",
+          "license": "TestFlight beta. Free for 2 routers, Pro $24.99 one-time. App proprietary, relay Apache-2.0",
+          "main_use": "Push alerts for down interfaces, unreachable routers, and Netwatch hosts, end-to-end encrypted via the vendor's gateway",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://vigila.eu"
+            },
+            {
+              "label": "Relay repo",
+              "url": "https://github.com/vigila-eu/vigila-releases"
+            }
+          ],
+          "topic_id": 273468,
+          "checked": "2026-12-08",
+          "evidence": "https://vigila.eu",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "vigila-eu/vigila-releases": 0
+            }
+          }
+        },
+        {
+          "tool": "Wi-Fi Signal Tester",
+          "topic_url": "https://forum.mikrotik.com/t/wifi-signal-tester/272387",
+          "runs_as": "Android app; macOS Apple silicon build in alpha",
+          "license": "Free OSS, MIT",
+          "main_use": "Shows how the AP hears your device beside how the phone hears the AP, read-only. Also an LTE antenna-alignment tool",
+          "links": [
+            {
+              "label": "Repo and downloads",
+              "url": "https://github.com/SlipKo89/wifi-signal-tester"
+            }
+          ],
+          "topic_id": 272387,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/SlipKo89/wifi-signal-tester",
+          "signals": {
+            "reactions": {
+              "+1": 2
+            },
+            "stars": {
+              "SlipKo89/wifi-signal-tester": 13
+            }
+          }
+        },
+        {
+          "tool": "AirScope",
+          "topic_url": "https://forum.mikrotik.com/t/airscope-a-visual-frequency-analyzer-for-mikrotik-wisp-focused/271734",
+          "runs_as": "Self-hosted web, Node.js or Docker",
+          "license": "Free. Public source, no license file",
+          "main_use": "Live spectrum, waterfall, and channel heatmap from RouterOS scan and frequency usage, with channel recommendations",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/BerkSMBL/AirScope"
+            }
+          ],
+          "topic_id": 271734,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/BerkSMBL/AirScope",
+          "signals": {
+            "reactions": {
+              "+1": 1,
+              "heart": 1
+            },
+            "stars": {
+              "BerkSMBL/AirScope": 6
+            }
+          }
+        },
+        {
+          "tool": "WireGuard Peer Manager",
+          "topic_url": "https://forum.mikrotik.com/t/another-wireguard-manager/271115",
+          "runs_as": "Self-hosted web, PHP, Docker, or Helm",
+          "license": "Free OSS, GPL-3.0",
+          "main_use": "Add, edit, and export WireGuard peers on one or more routers, with automatic IP allocation and QR codes",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/rollopack/mikrotik-wireguard"
+            }
+          ],
+          "topic_id": 271115,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/rollopack/mikrotik-wireguard",
+          "signals": {
+            "reactions": {
+              "+1": 2,
+              "heart": 2
+            },
+            "stars": {
+              "rollopack/mikrotik-wireguard": 44
+            }
+          }
+        },
+        {
+          "tool": "mt-trafmon",
+          "topic_url": "https://forum.mikrotik.com/t/mt-trafmon-a-per-second-rate-sampler-with-graphing-and-zooming-in-do-you-need-your-high-speed-internet-subscription/270821",
+          "runs_as": "Self-hosted web, Python script on Linux",
+          "license": "Free OSS, MIT",
+          "main_use": "Samples WAN RX/TX every second into RRD with years of history, with zoomable graphs to judge peak bandwidth need",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/bitflogger/mt-trafmon"
+            }
+          ],
+          "topic_id": 270821,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/bitflogger/mt-trafmon",
+          "signals": {
+            "stars": {
+              "bitflogger/mt-trafmon": 3
+            }
+          }
+        },
+        {
+          "tool": "Flowcus",
+          "topic_url": "https://forum.mikrotik.com/t/lightweight-ipfix-collector-to-monitor-your-network/269425",
+          "runs_as": "Self-hosted web, single binary, .deb, or Docker",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "NetFlow v5/v9 and IPFIX collector with built-in columnar storage, retention, and a query language for browsing flows",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/consi/flowcus"
+            },
+            {
+              "label": "Download",
+              "url": "https://github.com/consi/flowcus/releases"
+            }
+          ],
+          "topic_id": 269425,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/consi/flowcus",
+          "signals": {
+            "stars": {
+              "consi/flowcus": 32
+            }
+          }
+        },
+        {
+          "tool": "ROS Tesseract",
+          "topic_url": "https://forum.mikrotik.com/t/ros-tesseract-open-source-routeros-monitoring/183709",
+          "runs_as": "Terminal UI, Python on Linux",
+          "license": "Free OSS, GPL-3.0",
+          "main_use": "Curses dashboard that shows tables, gauges, and plots of RouterOS API values on one screen, laid out by a JSON file",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/wildstray/ROS-Tesseract"
+            }
+          ],
+          "topic_id": 183709,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/wildstray/ROS-Tesseract",
+          "signals": {
+            "stars": {
+              "wildstray/ROS-Tesseract": 3
+            }
+          }
+        },
+        {
+          "tool": "Alertik",
+          "topic_url": "https://forum.mikrotik.com/t/alertik-a-tiny-syslog-server-event-notifier-for-mikrotik-routers/178025",
+          "runs_as": "Router container, ARM and ARM64",
+          "license": "Free OSS, Unlicense (public domain)",
+          "main_use": "Tiny syslog server that matches log lines by substring or regex and sends Telegram, Slack, Teams, Discord, or webhook alerts",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/Theldus/alertik"
+            }
+          ],
+          "topic_id": 178025,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/Theldus/alertik",
+          "signals": {
+            "reactions": {
+              "heart": 2,
+              "+1": 1
+            },
+            "stars": {
+              "Theldus/alertik": 63
+            }
+          }
+        },
+        {
+          "tool": "Nerata",
+          "topic_url": "https://forum.mikrotik.com/t/nerata-dns-ad-and-content-filtering-in-a-container-on-hap-routers-looking-for-testers/274589",
+          "runs_as": "Router container, RouterOS 7 with a USB drive",
+          "license": "Free Basic tier and 7-day trial. Full features $130 per 3 months. Source not published",
+          "main_use": "Whole-network DNS ad and category filtering, with a dashboard for devices, usage, Wi-Fi, and device schedules",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://nerata.app/#pricing"
+            }
+          ],
+          "topic_id": 274589,
+          "checked": "2026-12-08",
+          "evidence": "https://nerata.app/#pricing"
+        },
+        {
+          "tool": "LYSS",
+          "topic_url": "https://forum.mikrotik.com/t/open-source-read-only-audit-of-routeros-security-settings-factory-defaults-cisa-kev-versions/274319",
+          "runs_as": "CLI (Python, pip), or browser-only audit page",
+          "license": "Free OSS, AGPL-3.0",
+          "main_use": "Read-only security audit of RouterOS and switch configs over SSH or from a pasted /export, incl. CISA known-exploited versions",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://lyss.dev"
+            },
+            {
+              "label": "Browser audit",
+              "url": "https://lyss.dev/audit.html"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/lyss-project/lyss"
+            }
+          ],
+          "topic_id": 274319,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/lyss-project/lyss",
+          "signals": {
+            "reactions": {
+              "-1": 2
+            },
+            "stars": {
+              "lyss-project/lyss": 2
+            }
+          }
+        },
+        {
+          "tool": "mikrotik_blocklist",
+          "topic_url": "https://forum.mikrotik.com/t/new-version-of-mikrotik-blocklist/273716",
+          "runs_as": "RouterOS script; lists built hourly on GitLab Pages, or self-run",
+          "license": "Free, noncommercial only. Code PolyForm Noncommercial 1.0.0, lists CC BY-NC-SA 4.0",
+          "main_use": "Aggregated public IP blocklists in three sizes, loaded into an address list with fast differential JSON updates",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://gitlab.com/multiduplikator-group/mikrotik_blocklist"
+            }
+          ],
+          "topic_id": 273716,
+          "checked": "2026-12-08",
+          "evidence": "https://gitlab.com/multiduplikator-group/mikrotik_blocklist/-/raw/main/README.md",
+          "signals": {
+            "reactions": {
+              "heart": 4
+            }
+          }
+        },
+        {
+          "tool": "cs-routeros-bouncer",
+          "topic_url": "https://forum.mikrotik.com/t/cs-routeros-bouncer-crowdsec-bans-enforced-on-routeros-through-the-api-address-lists-raw-rules-open-source-mit/273590",
+          "runs_as": "Self-hosted service, Go binary or Docker, or a router container",
+          "license": "Free OSS, MIT",
+          "main_use": "Pushes CrowdSec ban decisions into RouterOS address lists dropped in raw, with periodic reconciliation and CPU-aware throttling",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/jmrplens/cs-routeros-bouncer"
+            },
+            {
+              "label": "Docs",
+              "url": "https://jmrp.io/docs/cs-routeros-bouncer/"
+            }
+          ],
+          "topic_id": 273590,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/jmrplens/cs-routeros-bouncer",
+          "signals": {
+            "reactions": {
+              "+1": 1,
+              "heart": 1
+            },
+            "stars": {
+              "jmrplens/cs-routeros-bouncer": 32
+            }
+          }
+        },
+        {
+          "tool": "FastAdHunter",
+          "topic_url": "https://forum.mikrotik.com/t/0-4-3-released-fastadhunter-high-performance-dns-http-filtering-on-routeros-containers-written-in-rust/272312",
+          "runs_as": "Router container, ARM64 (reference RB5009)",
+          "license": "Free. Public source, no license file",
+          "main_use": "DNS, HTTP URL, and HTTPS SNI ad filtering without TLS interception, with a web dashboard and REST/WebSocket API",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/bobdenaut/FastAdHunter"
+            }
+          ],
+          "topic_id": 272312,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/bobdenaut/FastAdHunter",
+          "signals": {
+            "stars": {
+              "bobdenaut/FastAdHunter": 0
+            }
+          }
+        },
+        {
+          "tool": "mkpk (MikroTik PSK Knock)",
+          "topic_url": "https://forum.mikrotik.com/t/built-a-little-udp-port-knocking-tool-psk-time-token-for-mikrotik-cli-native-macos-clients/271963",
+          "runs_as": "RouterOS scripts, with a CLI client and a macOS menu-bar app",
+          "license": "Free OSS, MIT",
+          "main_use": "Opens a dst-nat port only for the knocking IP after a UDP knock with a PSK time token, with SSH-based provisioning",
+          "links": [
+            {
+              "label": "Repo and downloads",
+              "url": "https://github.com/LazyGatto/mikrotik-psk-knock"
+            }
+          ],
+          "topic_id": 271963,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/LazyGatto/mikrotik-psk-knock",
+          "signals": {
+            "stars": {
+              "LazyGatto/mikrotik-psk-knock": 1
+            }
+          }
+        },
+        {
+          "tool": "Flowtriq",
+          "topic_url": "https://forum.mikrotik.com/t/flowtriq-automatic-ddos-detection-with-routeros-address-list-blocking/270073",
+          "runs_as": "Hosted web, with an agent on monitored servers",
+          "license": "Commercial. $7.99/node/month billed annually or $9.99 monthly; 14-day free trial",
+          "main_use": "Packet-level DDoS detection on servers that adds attacker IPs to a RouterOS address list over REST during attacks",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://flowtriq.com"
+            },
+            {
+              "label": "Pricing",
+              "url": "https://flowtriq.com/pricing"
+            },
+            {
+              "label": "Docs",
+              "url": "https://flowtriq.com/blog/pfsense-mikrotik-routeros-integration"
+            }
+          ],
+          "topic_id": 270073,
+          "checked": "2026-12-08",
+          "evidence": "https://flowtriq.com/pricing"
+        },
+        {
+          "tool": "MikroTik Blocklist Generator (WIFX)",
+          "topic_url": "https://forum.mikrotik.com/t/mikrotik-dynamic-ip-blocklist-generator-update-v0-9-2/266952",
+          "runs_as": "Hosted web, or self-hosted Docker",
+          "license": "Free. Public source, no license file",
+          "main_use": "Aggregates public IPv4 threat feeds with a YAML whitelist and subnet aggregation into fetchable address-list .rsc scripts",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://blocklist.wifx.net"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/reptechwifx/mikrotik-blocklist"
+            },
+            {
+              "label": "Package",
+              "url": "https://hub.docker.com/r/reptechwifx/mikrotik-blocklist"
+            }
+          ],
+          "topic_id": 266952,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/reptechwifx/mikrotik-blocklist",
+          "signals": {
+            "reactions": {
+              "heart": 2,
+              "-1": 1
+            },
+            "stars": {
+              "reptechwifx/mikrotik-blocklist": 5
+            }
+          }
+        },
+        {
+          "tool": "FastNetMon",
+          "topic_url": "https://forum.mikrotik.com/t/fastnetmon-onprem-ddos-detection-for-mikrotik-official-thread/264465",
+          "runs_as": "Self-hosted server on Linux",
+          "license": "Community free OSS, GPL-2.0. Advanced commercial from $115/month (10 Gbps), 1-month trial",
+          "main_use": "NetFlow/IPFIX/sFlow DDoS detection with BGP blackhole or scrubbing diversion; Advanced adds FlowSpec and RouterOS API routes",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://fastnetmon.com/"
+            },
+            {
+              "label": "Pricing",
+              "url": "https://fastnetmon.com/price/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/pavel-odintsov/fastnetmon"
+            }
+          ],
+          "topic_id": 264465,
+          "checked": "2026-12-08",
+          "evidence": "https://fastnetmon.com/price/",
+          "signals": {
+            "reactions": {
+              "heart": 3
+            },
+            "stars": {
+              "pavel-odintsov/fastnetmon": 3739
+            }
+          }
+        },
+        {
+          "tool": "Netflector",
+          "topic_url": "https://forum.mikrotik.com/t/netflector-cross-vlan-casting-mdns-ssdp-dial-wsd-wol-as-a-routeros-container-10-mb-ram/271098",
+          "runs_as": "Router container (RouterOS 7.20+), or Linux, macOS, or FreeBSD",
+          "license": "Free OSS, BSD-2-Clause",
+          "main_use": "Relays mDNS, SSDP, WSD, and Wake-on-LAN between two VLANs, with a DIAL proxy so casting works across segments",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/netflector/netflector"
+            }
+          ],
+          "topic_id": 271098,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/netflector/netflector/blob/main/LICENSE",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "netflector/netflector": 66
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hotspot, RADIUS, and billing",
+      "rows": [
+        {
+          "tool": "Guest Portal (helminet)",
+          "topic_url": "https://forum.mikrotik.com/t/guest-portal-that-leaves-nothing-to-be-desired-self-hosted-captive-portal-for-routeros-7-hotspots-radius-docker-open-source/274499",
+          "runs_as": "Self-hosted web, Docker or RouterOS container (amd64/arm64)",
+          "license": "Free OSS, AGPL-3.0",
+          "main_use": "Hotspot login by voucher, SMS, social login, LDAP, or admin approval, with bundled FreeRADIUS and multi-site federation",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://portal.helminet.ch"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/helmi1987/guest-portal-helminet"
+            }
+          ],
+          "topic_id": 274499,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/helmi1987/guest-portal-helminet",
+          "signals": {
+            "stars": {
+              "helmi1987/guest-portal-helminet": 5
+            }
+          }
+        },
+        {
+          "tool": "IWAS",
+          "topic_url": "https://forum.mikrotik.com/t/iwas-cloud-captive-portal-hotspot-billing-for-routeros-v7-vietqr-via-payos-feedback-welcome/274441",
+          "runs_as": "Hosted web, router joins over WireGuard (RouterOS 7)",
+          "license": "Commercial. From 249,000 VND/month per router gateway (Starter, 5,000 sessions). 14-day trial",
+          "main_use": "Cloud RADIUS captive portal for cafes, with time/speed/data plans guests buy by VietQR through the venue's own PayOS account",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://getiwas.com/en#pricing"
+            }
+          ],
+          "topic_id": 274441,
+          "checked": "2026-12-08",
+          "evidence": "https://getiwas.com/en"
+        },
+        {
+          "tool": "RadiusForge",
+          "topic_url": "https://forum.mikrotik.com/t/project-radiusforge-a-friendly-web-console-for-freeradius-built-for-wisps-isps/273722",
+          "runs_as": "Self-hosted web on RHEL, Rocky, AlmaLinux, or Ubuntu",
+          "license": "Commercial yearly license by subscriber tier: £449 (250) to £1,890 (5,000), ex VAT. 30-day trial",
+          "main_use": "FreeRADIUS console for WISPs: subscribers, Mbps plans, CoA, and vouchers, plus read-only migration from an existing server",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://radiusforge.co.uk/#pricing"
+            }
+          ],
+          "topic_id": 273722,
+          "checked": "2026-12-08",
+          "evidence": "https://radiusforge.co.uk/",
+          "signals": {
+            "reactions": {
+              "heart": 2,
+              "-1": 1
+            }
+          }
+        },
+        {
+          "tool": "RaBind",
+          "topic_url": "https://forum.mikrotik.com/t/project-rabind-v0-6-0-lightweight-web-dashboard-for-freeradius-hotspot/270597",
+          "runs_as": "Self-hosted web, PHP and MySQL beside FreeRADIUS 3",
+          "license": "Free OSS, AGPL-3.0",
+          "main_use": "FreeRADIUS voucher users for MikroTik hotspots, with MAC binding, live sessions, and CoA disconnect",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/giorgioladu/Rabind"
+            }
+          ],
+          "topic_id": 270597,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/giorgioladu/Rabind",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "giorgioladu/Rabind": 10
+            }
+          }
+        },
+        {
+          "tool": "keyrad",
+          "topic_url": "https://forum.mikrotik.com/t/project-keyrad-2-0-lightweight-radius-server-authenticating-against-keycloak-with-mikrotik-vsa-support/269934",
+          "runs_as": "Self-hosted server, Go binary or Docker",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "RADIUS server that authenticates against Keycloak, mapping roles and groups to MikroTik VSAs such as rate limit and group",
+          "links": [
+            {
+              "label": "Repo and downloads",
+              "url": "https://github.com/gpappsoft/keyrad"
+            }
+          ],
+          "topic_id": 269934,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/gpappsoft/keyrad",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "gpappsoft/keyrad": 17
+            }
+          }
+        },
+        {
+          "tool": "ISPbox",
+          "topic_url": "https://forum.mikrotik.com/t/i-created-a-simple-platform-to-help-small-isps-like-us-get-started-without-spending-a-fortune/182709",
+          "runs_as": "Hosted web",
+          "license": "Commercial. $1/subscriber/month for first 50, less above; $25/month minimum. 7-day trial",
+          "main_use": "ISP billing, RADIUS provisioning, and customer portal for MikroTik PPPoE and Hotspot, with Stripe autopay and network maps",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://ispbox.net/#pricing"
+            },
+            {
+              "label": "Docs",
+              "url": "https://wiki.ispbox.net"
+            }
+          ],
+          "topic_id": 182709,
+          "checked": "2026-12-08",
+          "evidence": "https://ispbox.net/#pricing",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Web tools and utilities",
+      "note": "Browser-based generators, desktop and lab helpers, and host-side automation. Tools that predate the category can be requested with a link to their forum thread.",
+      "rows": [
+        {
+          "tool": "eXtreme Hosting Configurator",
+          "topic_url": "https://forum.mikrotik.com/t/free-routeros-configuration-generator-browser-based-no-account/272545",
+          "runs_as": "Browser-only web app",
+          "license": "Free, no signup or ads. Not open source; the author does not allow copies",
+          "main_use": "RouterOS v7 starting configs for 136 models and 11 roles, with output checks and .rsc export. Can edit a pasted /export",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://extremehosting.nl/configurator/mikrotik/"
+            },
+            {
+              "label": "Roadmap",
+              "url": "https://extremehosting.nl/configurator/en/roadmap/"
+            }
+          ],
+          "topic_id": 272545,
+          "checked": "2026-12-08",
+          "evidence": "https://forum.mikrotik.com/t/free-routeros-configuration-generator-browser-based-no-account/272545",
+          "signals": {
+            "reactions": {
+              "+1": 14,
+              "heart": 8,
+              "-1": 1
+            }
+          }
+        },
+        {
+          "tool": "rsc-sanitize",
+          "topic_url": "https://forum.mikrotik.com/t/client-side-routeros-config-sanitizer/274864",
+          "runs_as": "Browser-only web page, or one JS file",
+          "license": "Free OSS, MIT",
+          "main_use": "Scrubs secrets and personal data from .rsc exports and remaps IPs and MACs consistently, leaving factory defaults alone",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://e888ie.github.io/open-source-sensitive-info-sanitizer/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/e888ie/open-source-sensitive-info-sanitizer"
+            }
+          ],
+          "topic_id": 274864,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/e888ie/open-source-sensitive-info-sanitizer",
+          "signals": {
+            "reactions": {
+              "+1": 2
+            },
+            "stars": {
+              "e888ie/open-source-sensitive-info-sanitizer": 0
+            }
+          }
+        },
+        {
+          "tool": "Asistente WireGuard Compacto",
+          "topic_url": "https://forum.mikrotik.com/t/free-tool-to-generate-wireguard-configurations-for-mikrotik-clients/183371",
+          "runs_as": "Browser-only web app, hosted or as a local HTML file",
+          "license": "Free. README says MIT, but the repo has no LICENSE file",
+          "main_use": "Wizard that generates WireGuard server and client .rsc scripts, .conf files, and QR codes, with keys made in the browser",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://infratec.com.uy/wg/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/flavioGonz/wg"
+            }
+          ],
+          "topic_id": 183371,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/flavioGonz/wg",
+          "signals": {
+            "stars": {
+              "flavioGonz/wg": 9
+            }
+          }
+        },
+        {
+          "tool": "Adlist Converter",
+          "topic_url": "https://forum.mikrotik.com/t/adguard-lists-to-mikrotik-adlist/181846",
+          "runs_as": "Hosted web",
+          "license": "Free, no signup. Source and license unverified",
+          "main_use": "Turns AdGuard, hosts, dnsmasq, or plain domain lists into a converting URL that /ip dns adlist can fetch directly",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://listapp.linuxiarz.pl/"
+            }
+          ],
+          "topic_id": 181846,
+          "checked": "2026-12-08",
+          "evidence": "https://listapp.linuxiarz.pl/"
+        },
+        {
+          "tool": "Mac Netinstall",
+          "topic_url": "https://forum.mikrotik.com/t/native-macos-netinstall-application/274414",
+          "runs_as": "Desktop app and CLI, macOS 13+ on Apple silicon",
+          "license": "Free OSS, GPL-3.0",
+          "main_use": "Netinstall protocol reimplemented natively, no MikroTik binary or VM. Fetches RouterOS 6 or 7 packages and saves profiles",
+          "links": [
+            {
+              "label": "Repo and downloads",
+              "url": "https://github.com/SepsiG/Mac-Netinstall"
+            },
+            {
+              "label": "Docs",
+              "url": "https://github.com/SepsiG/Mac-Netinstall/blob/main/docs/user-guide.en.md"
+            }
+          ],
+          "topic_id": 274414,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/SepsiG/Mac-Netinstall/blob/main/NOTICE",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "SepsiG/Mac-Netinstall": 2
+            }
+          }
+        },
+        {
+          "tool": "WinBoxURI",
+          "topic_url": "https://forum.mikrotik.com/t/winboxuri-native-winbox-links-for-winbox-4-on-macos/271210",
+          "runs_as": "Desktop URL handler, macOS",
+          "license": "Free. LICENSE file has an unresolved merge conflict between Apache-2.0 and a custom notice",
+          "main_use": "Registers winbox:// links and opens WinBox 4 with the host, user, password, and workspace from the link",
+          "links": [
+            {
+              "label": "Repo and DMG",
+              "url": "https://github.com/ITIT-ua/WinBoxURI"
+            }
+          ],
+          "topic_id": 271210,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/ITIT-ua/WinBoxURI/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "ITIT-ua/WinBoxURI": 0
+            }
+          }
+        },
+        {
+          "tool": "winbox4-cdb-editor",
+          "topic_url": "https://forum.mikrotik.com/t/small-cli-for-editing-winbox-4-1-saved-connections/270386",
+          "runs_as": "CLI, Python 3 with no dependencies",
+          "license": "Free OSS, MIT",
+          "main_use": "Edits or deletes one WinBox 4 saved connection at a time in the unencrypted .cdb file, with a backup and a re-parse check",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/dko-strd/winbox4-cdb-editor"
+            }
+          ],
+          "topic_id": 270386,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/dko-strd/winbox4-cdb-editor/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "dko-strd/winbox4-cdb-editor": 5
+            }
+          }
+        },
+        {
+          "tool": "Mikread",
+          "topic_url": "https://forum.mikrotik.com/t/simple-android-app-for-reading-sms-messages/266614",
+          "runs_as": "Android app",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "Reads and deletes LTE modem SMS over the API or REST, decoding UCS2 and GSM 7-bit and joining multipart messages",
+          "links": [
+            {
+              "label": "Google Play",
+              "url": "https://play.google.com/store/apps/details?id=com.safelogj.mikread"
+            },
+            {
+              "label": "Repo and APK",
+              "url": "https://github.com/safelogJ/mikread"
+            }
+          ],
+          "topic_id": 266614,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/safelogJ/mikread/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "safelogJ/mikread": 3
+            }
+          }
+        },
+        {
+          "tool": "tikoci/netinstall",
+          "topic_url": "https://forum.mikrotik.com/t/netinstall-for-container-and-desktop-including-mac-automatic-downloads/269407",
+          "runs_as": "Router container, or CLI via make on Linux and macOS (QEMU VM)",
+          "license": "Free OSS, CC0-1.0",
+          "main_use": "Downloads RouterOS packages by architecture and channel, then runs MikroTik's netinstall-cli, with an interactive wizard",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://tikoci.dev/p/netinstall"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/tikoci/netinstall"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/r/ammo74/netinstall"
+            }
+          ],
+          "topic_id": 269407,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/tikoci/netinstall/blob/master/LICENSE",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "tikoci/netinstall": 20
+            }
+          }
+        },
+        {
+          "tool": "ipv6ddns",
+          "topic_url": "https://forum.mikrotik.com/t/tool-ipv6ddns-network-wide-ddns-for-dynamic-ipv6-prefixes-and-multiple-wans/268011",
+          "runs_as": "CLI service, binaries, Docker, router container, Home Assistant",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "Finds LAN hosts by MAC and keeps their AAAA and A records current at DNS providers or RouterOS static DNS as prefixes change",
+          "links": [
+            {
+              "label": "Repo and downloads",
+              "url": "https://github.com/miguelangel-nubla/ipv6ddns"
+            },
+            {
+              "label": "MikroTik docs",
+              "url": "https://github.com/miguelangel-nubla/ipv6ddns/blob/main/docs/mikrotik.md"
+            }
+          ],
+          "topic_id": 268011,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/miguelangel-nubla/ipv6ddns/blob/main/LICENSE.txt",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "miguelangel-nubla/ipv6ddns": 17
+            }
+          }
+        },
+        {
+          "tool": "mikrotik-certbot",
+          "topic_url": "https://forum.mikrotik.com/t/certbot-deploy-hook-script-for-routeros/265736",
+          "runs_as": "CLI, certbot deploy hook in Python",
+          "license": "Free OSS, MIT",
+          "main_use": "Uploads renewed certbot certificates over REST or SFTP and applies them to www-ssl, api-ssl, and hotspot, pruning old ones",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/karrots/mikrotik-certbot"
+            }
+          ],
+          "topic_id": 265736,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/karrots/mikrotik-certbot/blob/main/LICENSE",
+          "signals": {
+            "reactions": {
+              "+1": 1
+            },
+            "stars": {
+              "karrots/mikrotik-certbot": 5
+            }
+          }
+        },
+        {
+          "tool": "WhizIRR",
+          "topic_url": "https://forum.mikrotik.com/t/whizirr-prefix-list-generator-tool/264326",
+          "runs_as": "CLI, Python on Linux, run from cron",
+          "license": "Free OSS, GPL-3.0",
+          "main_use": "Expands IRR AS-SETs into aggregated RouterOS v7 BGP prefix filters and pushes only changes over SSH",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/thesysadmindev/WhizIRR"
+            }
+          ],
+          "topic_id": 264326,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/thesysadmindev/WhizIRR/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "thesysadmindev/WhizIRR": 2
+            }
+          }
+        },
+        {
+          "tool": "MikroLB",
+          "topic_url": "https://forum.mikrotik.com/t/mikrolb-a-load-balancer-controller-for-kubernetes/269739",
+          "runs_as": "Kubernetes controller, drives RouterOS v7 over the REST API",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "Kubernetes LoadBalancer provider that assigns IPs from pools and writes DNAT/SNAT rules on the router, keeping source IPs",
+          "links": [
+            {
+              "label": "Docs",
+              "url": "https://mikrolb.de"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/gerolf-vent/mikrolb"
+            }
+          ],
+          "topic_id": 269739,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/gerolf-vent/mikrolb/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "gerolf-vent/mikrolb": 11
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "AI and developer tools",
+      "note": "MCP servers, agent tooling, editor extensions, and API libraries. quickchr, rosetta, centrs, app-t3code, TikBook, RouterOS LSP, and netinstall (under utilities) are Amm0’s own tikoci projects.",
+      "rows": [
+        {
+          "tool": "quickchr",
+          "topic_url": "https://forum.mikrotik.com/t/quickchr-boot-a-disposable-routeros-chr-from-one-command-cli-bun-library-mit/274957",
+          "runs_as": "CLI and Bun library, macOS, Linux, or Windows with QEMU",
+          "license": "Free OSS, MIT",
+          "main_use": "Boots disposable RouterOS CHR VMs, with snapshots and L2 links for multi-router labs",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://tikoci.github.io/p/quickchr"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/tikoci/quickchr"
+            }
+          ],
+          "topic_id": 274957,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/tikoci/quickchr/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "tikoci/quickchr": 12
+            }
+          }
+        },
+        {
+          "tool": "rosetta",
+          "topic_url": "https://forum.mikrotik.com/t/rosetta-routeros-docs-command-trees-and-device-specs-as-an-mcp-server-for-ai-assistants-mit/274958",
+          "runs_as": "MCP server, RouterOS /app container or local Bun (stdio)",
+          "license": "Free OSS, MIT",
+          "main_use": "RouterOS v7 docs, command trees by version, device specs, and changelogs as SQLite FTS5 search for AI assistants",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://tikoci.github.io/p/rosetta"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/tikoci/rosetta"
+            }
+          ],
+          "topic_id": 274958,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/tikoci/rosetta/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "tikoci/rosetta": 59
+            }
+          }
+        },
+        {
+          "tool": "centrs",
+          "topic_url": "https://forum.mikrotik.com/t/tikoci-centrs-validated-routeros-commands-over-rest-native-api-ssh-or-mac-telnet-cli-mcp-mit-alpha-preview/274959",
+          "runs_as": "CLI, Bun library, and MCP server",
+          "license": "Free OSS, MIT. Early preview",
+          "main_use": "Validates and runs RouterOS commands over supported protocols. Can read targets and credentials from the WinBox address book",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://tikoci.github.io/centrs"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/tikoci/centrs"
+            }
+          ],
+          "topic_id": 274959,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/tikoci/centrs/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "tikoci/centrs": 6
+            }
+          }
+        },
+        {
+          "tool": "app-t3code",
+          "topic_url": "https://forum.mikrotik.com/t/t3-code-on-routeros-a-web-ui-for-claude-code-codex-running-as-a-app-on-your-router/274236",
+          "runs_as": "Router container (/app), x86_64 or ARM64, RouterOS 7.24.6+",
+          "license": "Free OSS, MIT, as is upstream T3 Code. Agent subscriptions are your own",
+          "main_use": "Packages T3 Code, a browser UI for Claude Code, Codex, and OpenCode, as a RouterOS /app with persistent storage",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/tikoci/app-t3code"
+            },
+            {
+              "label": "T3 Code",
+              "url": "https://github.com/pingdotgg/t3code"
+            }
+          ],
+          "topic_id": 274236,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/tikoci/app-t3code/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "tikoci/app-t3code": 1,
+              "pingdotgg/t3code": 93140
+            }
+          }
+        },
+        {
+          "tool": "TikBook",
+          "topic_url": "https://forum.mikrotik.com/t/tikbook-notebook-and-tools-for-visual-studio-code-including-routeros-lsp/263305",
+          "runs_as": "Editor extension, VS Code desktop or web",
+          "license": "Free OSS, MIT",
+          "main_use": "Notebook format for RouterOS .rsc files that runs cells on a router over REST, plus config converters and CSV views",
+          "links": [
+            {
+              "label": "Marketplace",
+              "url": "https://marketplace.visualstudio.com/items?itemName=TIKOCI.tikbook"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/tikoci/vscode-tikbook"
+            }
+          ],
+          "topic_id": 263305,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/tikoci/vscode-tikbook/blob/main/LICENSE",
+          "signals": {
+            "stars": {
+              "tikoci/vscode-tikbook": 10
+            }
+          }
+        },
+        {
+          "tool": "RouterOS LSP",
+          "topic_url": "https://forum.mikrotik.com/t/routeros-lsp-for-better-syntax-checking-command-completion-in-editors-like-vscode-neovim/184067",
+          "runs_as": "Editor extension, VS Code, NeoVim, and other LSP editors",
+          "license": "Free OSS, MIT",
+          "main_use": "Syntax checking and completion for RouterOS scripts from a connected router, so results match its version and packages",
+          "links": [
+            {
+              "label": "Marketplace",
+              "url": "https://marketplace.visualstudio.com/items?itemName=TIKOCI.lsp-routeros-ts"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/tikoci/lsp-routeros-ts"
+            }
+          ],
+          "topic_id": 184067,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/tikoci/lsp-routeros-ts/blob/main/LICENSE",
+          "signals": {
+            "reactions": {
+              "heart": 7,
+              "+1": 1
+            },
+            "stars": {
+              "tikoci/lsp-routeros-ts": 33
+            }
+          }
+        },
+        {
+          "tool": "MikroTik MCP",
+          "topic_url": "https://forum.mikrotik.com/t/microtik-mcp/183683",
+          "runs_as": "MCP server, Python via uvx or pip, or Docker",
+          "license": "Free OSS, MIT",
+          "main_use": "Lets AI assistants run RouterOS changes over SSH, from VLANs to firewall rules, across a multi-router inventory",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://www.mikrotik-mcp.com/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/wiresage/mikrotik-mcp"
+            }
+          ],
+          "topic_id": 183683,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/wiresage/mikrotik-mcp/blob/master/LICENSE",
+          "signals": {
+            "reactions": {
+              "heart": 3,
+              "-1": 2
+            },
+            "stars": {
+              "wiresage/mikrotik-mcp": 373
+            }
+          }
+        },
+        {
+          "tool": "mikrotik-laravel",
+          "topic_url": "https://forum.mikrotik.com/t/php-laravel-zilleali-mikrotik-laravel-open-source-routeros-api-package/270499",
+          "runs_as": "Library, PHP/Laravel via Composer",
+          "license": "Free OSS, MIT",
+          "main_use": "RouterOS API managers for PPPoE, Hotspot, queues, and firewall, with pooled connections to many routers for ISP apps",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/Zilleali/mikrotik-laravel"
+            },
+            {
+              "label": "Package",
+              "url": "https://packagist.org/packages/zilleali/mikrotik-laravel"
+            }
+          ],
+          "topic_id": 270499,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/Zilleali/mikrotik-laravel/blob/main/LICENSE",
+          "signals": {
+            "reactions": {
+              "+1": 1,
+              "-1": 1
+            },
+            "stars": {
+              "Zilleali/mikrotik-laravel": 18
+            }
+          }
+        },
+        {
+          "tool": "KC.Tik4Net",
+          "topic_url": "https://forum.mikrotik.com/t/modern-net-routeros-client-kc-tik4net/269044",
+          "runs_as": "Library, .NET 10+, source only (no NuGet package yet)",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "Async-only RouterOS API client, a rewrite of tik4net with explicit text encoding and growing high-level helpers",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/KCTech-Lab/KC.Tik4Net"
+            }
+          ],
+          "topic_id": 269044,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/KCTech-Lab/KC.Tik4Net/blob/master/LICENSE",
+          "signals": {
+            "stars": {
+              "KCTech-Lab/KC.Tik4Net": 1
+            }
+          }
+        },
+        {
+          "tool": "WinBox Terminal Client",
+          "topic_url": "https://forum.mikrotik.com/t/open-source-python-reimplementation-of-winbox-terminal-access/268216",
+          "runs_as": "CLI, single Python file",
+          "license": "Free OSS, MIT",
+          "main_use": "Interactive RouterOS terminal over WinBox port 8291 with EC-SRP5 login, plus a dump mode for scripts",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/subixonfire/winbox-terminal-protocol"
+            }
+          ],
+          "topic_id": 268216,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/subixonfire/winbox-terminal-protocol/blob/master/LICENSE",
+          "signals": {
+            "reactions": {
+              "heart": 2
+            },
+            "stars": {
+              "subixonfire/winbox-terminal-protocol": 35
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "footer": "> **Missing** [RouterOS Studio](https://forum.mikrotik.com/t/routeros-studio/272181) was announced as an open-source web app. Its linked GitHub and Docker Hub listings returned 404 when checked. [Tik View](https://forum.mikrotik.com/t/tik-view-a-customiezed-webfig-page/264534) is a customized WebFig project whose linked site did not resolve when checked.",
+  "signals_as_of": "2026-12-08"
+}

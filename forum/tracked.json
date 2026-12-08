@@ -1,0 +1,42 @@
+[
+  {
+    "topic_id": 274902,
+    "title": "Amm0's Annals of 3rd Party Tools",
+    "why": "The Annals index; replies are corrections and inclusion requests (amm0bot-annals skill)",
+    "folder": "forum/annals",
+    "read_through": 5
+  },
+  {
+    "topic_id": 274957,
+    "title": "Quickchr — boot a disposable RouterOS CHR from one command",
+    "why": "quickchr's announcement; update for releases, answer bug reports",
+    "folder": "forum/quickchr",
+    "read_through": 1,
+    "package": "@tikoci/quickchr",
+    "posted_version": "0.6.0"
+  },
+  {
+    "topic_id": 274958,
+    "title": "Rosetta — RouterOS docs as an MCP server for AI assistants",
+    "why": "rosetta's announcement; update for releases, collect wrong-answer test cases",
+    "folder": "forum/rosetta",
+    "read_through": 1,
+    "package": "@tikoci/rosetta",
+    "posted_version": "0.12.1"
+  },
+  {
+    "topic_id": 274959,
+    "title": "TIKOCI centrs — validated RouterOS commands (Alpha/Preview)",
+    "why": "centrs's announcement; update for releases, answer bug reports",
+    "folder": "forum/centrs",
+    "read_through": 1,
+    "package": "@tikoci/centrs",
+    "posted_version": "0.1.10"
+  },
+  {
+    "topic_id": 274236,
+    "title": "T3 Code on RouterOS — app-t3code",
+    "why": "app-t3code's announcement; update when the /app YAML or requirements change",
+    "read_through": 9
+  }
+]

@@ -1,0 +1,462 @@
+[
+  {
+    "topic_id": 274916,
+    "title": "Fail2ban like approach",
+    "decision": "out",
+    "note": "Idea for a fail2ban-style service; nothing built yet",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274913,
+    "title": "Nicer mounting hardware for smaller Mikrotik",
+    "decision": "out",
+    "note": "Mounting hardware for sale, not software",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274887,
+    "title": "Azimark for Android — PtP Bearings, Antenna Azimuth Alignment, and Sector Mapping",
+    "decision": "out",
+    "note": "Antenna-alignment Android app; not RouterOS-specific",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274781,
+    "title": "[CLOSED] Mikrotik Config Validator",
+    "decision": "out",
+    "note": "Discontinued by its author (Mikrotik Config Validator)",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274766,
+    "title": "WinBox3 ESR in dark theme and UTF-8 support",
+    "decision": "out",
+    "note": "Patched MikroTik WinBox binary, not public",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274572,
+    "title": "NextDNS not resolving RouterOS DDNS correctly",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274511,
+    "title": "MTM (Mikrotik Manager)",
+    "decision": "out",
+    "note": "Request to MikroTik with the link removed; no project to index",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274421,
+    "title": "100% Free Linux (GPL) based Billing Server - For Mikrotik RouterOS",
+    "decision": "watch",
+    "note": "hotspot/RADIUS/billing: JZ Billing Central; public GPL release pending. Don't link the user-posted Drive tarball (server image with secrets)",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274407,
+    "title": "SwitchOS for Virtualization",
+    "decision": "watch",
+    "note": "Web tools and utilities: SwitchOS lab image; image only, no source/license, recreated after copied SwOS UI was found",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274198,
+    "title": "WinBox 4 uses a lot of video memory on a 6K display (~500 MB per window)",
+    "decision": "out",
+    "note": "Bug report about WinBox 4",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 274093,
+    "title": "Winbox 3 for Ros 7.25",
+    "decision": "out",
+    "note": "AI-modified MikroTik WinBox 3 binary",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 273863,
+    "title": "The sources for couple tools",
+    "decision": "out",
+    "note": "Windows installer that redistributes MikroTik's WinBox.exe; no README or license",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 273796,
+    "title": "CRM, Management and billing",
+    "decision": "watch",
+    "note": "hotspot/RADIUS/billing: ISP management platform, still recruiting testers",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 273777,
+    "title": "Stop Running AdGuard on Your Routers. Let the Cloud Handle It",
+    "decision": "dup",
+    "note": "TunGuard (AdGuard add-on)",
+    "of": 272026,
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 272410,
+    "title": "I wanted my remote routers to feel like they were sitting next to me",
+    "decision": "dup",
+    "note": "TunGuard (remote WinBox)",
+    "of": 272026,
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 272284,
+    "title": "[messenger] Simple messenger for RouterOS container and Android",
+    "decision": "out",
+    "note": "Chat messenger container; not a network tool",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 272200,
+    "title": "The Missing Link: Remote Mobile/Desktop WinBox Access Over TunGuard in 30 Seconds",
+    "decision": "dup",
+    "note": "TunGuard (mobile/desktop WinBox access)",
+    "of": 272026,
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 272181,
+    "title": "RouterOS Studio",
+    "decision": "missing",
+    "note": "Listed in the footer's Missing note (links 404)",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 272130,
+    "title": "StayStream – Smart Guest Internet Management for Hotels - StayStream integrates With Opera PMS and Mikrotik",
+    "decision": "out",
+    "note": "No product page, price, or license; only a case study on the developer's portfolio",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 272056,
+    "title": "Forget VPNs. The Real Problem Is Remote Router Management",
+    "decision": "dup",
+    "note": "TunGuard (remote router management)",
+    "of": 272026,
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 271712,
+    "title": "WIP: Lightweight MikroTik Management Suite (inspired by tools like MikroDash)",
+    "decision": "watch",
+    "note": "Admin: self-hosted MSP controller, work in progress",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 271395,
+    "title": "Built a tool that generates RouterOS configs from plain language, looking for feedback",
+    "decision": "watch",
+    "note": "Web tools: AI config generator, early, closed source, no validation; recheck",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 271169,
+    "title": "Verizon DNS ** server can't find mikrotik.com: SERVFAIL",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 271086,
+    "title": "Wazuh decoder for RouterOS syslog — firewall drops, DHCP, brute force detection",
+    "decision": "out",
+    "note": "A Wazuh decoder/ruleset, not a tool",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 271038,
+    "title": "[WIP] SlipStream — a custom firmware for 5G/LTE CPE routers, built for humans (and gamers)",
+    "decision": "out",
+    "note": "Replacement firmware for a MikroTik device, work in progress",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 270958,
+    "title": "Subnetra: a sub-512KB binary that links your scattered machines into one private encrypted network",
+    "decision": "out",
+    "note": "General-purpose tunnel; not RouterOS-specific",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 270538,
+    "title": "Cube 60Pro ac - mount for a network device",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 270287,
+    "title": "RouterOS 7 – replacement for /ip accounting",
+    "decision": "out",
+    "note": "No project link (author couldn't upload)",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 270208,
+    "title": "Network monitoring on hAP ax3 (VLANs, WireGuard, Containers) – recommended stack?",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 269712,
+    "title": "Problem when trying to flash OpenWrt in new RB750UPr2",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 269401,
+    "title": "Notification for Firewall Matches",
+    "decision": "out",
+    "note": "Script superseded by built-in logging action, per the author",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 269385,
+    "title": "RouterOS Home Assistant MQTT Integration Tool WEB",
+    "decision": "watch",
+    "note": "Web tools: HA MQTT generator; HTTP-only site redirecting to a bare IP, no source",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 269333,
+    "title": "API website nolonger accessing MT routers on a different subnet",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 269321,
+    "title": "MikrotikTool — Manage RouterOS from Claude AI (MCP Server + Web Dashboard)",
+    "decision": "out",
+    "note": "Withdrawn by the author (\"not available at this time\")",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 268835,
+    "title": "Alternative to User Manager: Centralized FreeRADIUS + RouterOS management",
+    "decision": "out",
+    "note": "No site, repo, license, or price anywhere; demo only on private request",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 267834,
+    "title": "Blocklists",
+    "decision": "out",
+    "note": "Question about another project",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 267786,
+    "title": "MakerTik, Mikrotik Hotspot Login Page",
+    "decision": "out",
+    "note": "Deleted from the forum",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 267636,
+    "title": "[Release Candidate] wanctl v1.0.0-rc4 — Adaptive CAKE Bandwidth Control for RouterOS",
+    "decision": "out",
+    "note": "Archived; the author retired the controller in favor of upstream cake-autorate",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 267470,
+    "title": "Best way to plan network layout before MikroTik setup?",
+    "decision": "out",
+    "note": "Deleted from the forum",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 267463,
+    "title": "SSD virtual RAM request for container",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 267249,
+    "title": "How to Set Up Xray-core VPN on MikroTik hAP ax³ Router",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 267065,
+    "title": "Opensource GEOIP service for mikrotik",
+    "decision": "watch",
+    "note": "security/filtering: GEOIP address-list generator, interest check",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 266929,
+    "title": "Irc server - limited trial",
+    "decision": "out",
+    "note": "Game/IRC server invitation",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 266928,
+    "title": "OpenArena - limited trial",
+    "decision": "out",
+    "note": "Game/IRC server invitation",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 266569,
+    "title": "Vpn l2tp please",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 265697,
+    "title": "Smokeping for multi ISP Mikrotik",
+    "decision": "out",
+    "note": "Generic Smokeping deploy script; no RouterOS integration beyond your own PBR",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 265559,
+    "title": "[Solved] Notepad++ alternative for Linux users?",
+    "decision": "out",
+    "note": "Deleted from the forum",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 264534,
+    "title": "Tik View - a customiezed webfig page",
+    "decision": "missing",
+    "note": "Listed in the footer's Missing note (site did not resolve)",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 264209,
+    "title": "Dude 7.x to smokeping",
+    "decision": "out",
+    "note": "Script (Dude to Smokeping export)",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 263906,
+    "title": "A handy tool for quick and easy router configuration at corporate security level",
+    "decision": "out",
+    "note": "Deployment script, unreleased",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 263646,
+    "title": "Helpful Scripts - Who's Inside your router?",
+    "decision": "out",
+    "note": "Scripts",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 263300,
+    "title": "NordVPN slow performance",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 263214,
+    "title": "Winbox (MACOS)",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 262648,
+    "title": "When will Mikrotik Connectivity become available?",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 262297,
+    "title": "Best devices for outdoor PTMP",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 262057,
+    "title": "Mikrotikstat.us - check the health status of various MikroTik services",
+    "decision": "out",
+    "note": "Status page for MikroTik's own services, not a tool for your routers",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 261714,
+    "title": "Deep packet inspection",
+    "decision": "out",
+    "note": "Feature request to MikroTik",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 182224,
+    "title": "Mikrotik Professionals Prague 2025",
+    "decision": "out",
+    "note": "Event meetup",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 181907,
+    "title": "MikroTik Professionals Conference (MTPC) Full Presentations!",
+    "decision": "out",
+    "note": "Conference presentations",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 181573,
+    "title": "NewRelic logs, syslogs, traps",
+    "decision": "out",
+    "note": "Feature request",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 179643,
+    "title": "Notepad++ rsc plugin",
+    "decision": "out",
+    "note": "Question",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 165390,
+    "title": "Mikrotik Mass Update",
+    "decision": "out",
+    "note": "Archived; the author moved to Tikpilot, which has a row",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 160474,
+    "title": "Advertising: \"Sharing feedbacks on FlashStart DNS malware & content filtering\"",
+    "decision": "out",
+    "note": "Generic cloud DNS service from a 2022 ad thread; its MikroTik page now 404s",
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 158716,
+    "title": "Cloud based Mikrotik Controller and Management",
+    "decision": "dup",
+    "note": "Admiral Platform / RemoteWinBox (older thread)",
+    "of": 181081,
+    "date": "2026-12-08"
+  },
+  {
+    "topic_id": 28,
+    "title": "About the 3rd party tools category",
+    "decision": "out",
+    "note": "Category description topic",
+    "date": "2026-12-08"
+  }
+]
