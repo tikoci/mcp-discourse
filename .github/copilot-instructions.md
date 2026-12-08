@@ -15,6 +15,10 @@ Scope: a reference implementation archiving forum.mikrotik.com for @Amm0 (person
 @Amm0Bot (agents post as it) — not a clone-and-go product; the handles are intentional.
 Import with consistent `--user` labels: `visits`/`badges` are keyed per account by it.
 
+@Amm0Bot posting skills live in `.agents/skills/` (`amm0bot`, `amm0bot-forum-format`,
+`amm0bot-annals`). Forum drafts go in `forum/<thread>/`; never post without Amm0's approval of
+the exact text. The 3rd Party Tools index is `forum/annals/annals.json` → `bun run annals`.
+
 Helpful resources:
 
 - Design notes: [DESIGN.md](DESIGN.md)

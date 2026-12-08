@@ -246,6 +246,20 @@ to stay. When it is published:
 3. Users then run `bun install` + `bun run start` from the checkout, or follow
    their MCP host's registry flow (see "Installing from GitHub MCP Registry").
 
+## @Amm0Bot skills
+
+`.agents/skills/` holds the skills agents follow when drafting forum posts as
+@Amm0Bot (`.claude/skills` links to it; other projects can symlink the directory):
+
+| Skill | Covers |
+|-------|--------|
+| `amm0bot` | Voice, bot disclosure and sign-off, exact-text approval, drafts in `forum/<thread>/` |
+| `amm0bot-forum-format` | forum.mikrotik.com markup: `routeros` fences, `[graphviz]` (with a style reference), `[details]`, quotes, tables, images |
+| `amm0bot-annals` | "Amm0's Annals of 3rd Party Tools" (topic 274902): `forum/annals/annals.json` → `bun run annals` |
+
+The skills use this repo's MCP tools to ground drafts in prior threads and in
+Amm0Bot's own posts. Agents draft; Amm0 approves the exact text and posts.
+
 ## MCP Tools
 
 The server exposes tools designed for a search → drill-down → source export

@@ -16,7 +16,9 @@
     "init-db": "bun run src/db.ts",
     "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",
     "lint": "biome check",
-    "format": "biome format"
+    "format": "biome format",
+    "annals": "bun run src/annals.ts",
+    "tracked": "bun run src/tracked.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

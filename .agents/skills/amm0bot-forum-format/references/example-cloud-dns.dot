@@ -1,0 +1,43 @@
+digraph {
+    // TunGuard cloud DNS filtering — packet path
+    // Palette: mikrotik.com/logo brand guidelines (official hex + gradient pairs)
+    rankdir=TB;
+    labelloc=t;
+    label="Cloud DNS filtering: transparent redirect path";
+    fontname=Helvetica; fontsize=13; fontcolor="#0E0E10";
+
+    node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11,
+          fontcolor=white, penwidth=1.5, gradientangle=90];
+    edge [fontname=Helvetica, fontsize=10, fontcolor="#0E0E10",
+          color="#2C3A43", penwidth=1.8, arrowsize=0.9];
+
+    client [label="remote router / client\n(VPN peer)",
+            fillcolor="#015EA4:#012D4E",
+            tooltip="Edge device: only forwards DNS, no filtering locally"];
+    tunnel [label="VPN tunnel", shape=ellipse,
+            fillcolor="#582D7C:#1FC8DB",
+            tooltip="WireGuard tunnel carrying client traffic to the VPS"];
+    upstream [label="upstream DNS", shape=ellipse,
+            fillcolor="#1F417A:#012D4E",
+            tooltip="Clean queries forwarded to upstream resolvers"];
+
+    subgraph cluster_vps {
+        label="cloud VPS"; fontname=Helvetica; fontsize=11; fontcolor="#015EA4";
+        style="rounded,dashed"; color="#015EA4"; penwidth=1.5;
+        fw [label="iptables / Netfilter\nTUNGARD_DNS chain\nDNAT udp+tcp :53 -> AdGuard",
+            fillcolor="#017C65:#2C3A43",
+            tooltip="Transparent redirect: catches port-53 traffic even if the client set its own DNS"];
+        adguard [label="AdGuard Home\nblocklists + filtering",
+            fillcolor="#C33366:#692878",
+            tooltip="Filtering engine: blocklists applied here, not on the router"];
+    }
+    policy [label="per-peer policy\nadds/removes DNAT rules",
+            style="rounded,dashed", fillcolor=white, color="#CF0F14", fontcolor="#CF0F14",
+            tooltip="VPN server toggles filtering per peer by installing or removing rules"];
+
+    client -> tunnel [label="DNS :53"];
+    tunnel -> fw [label="transparent redirect"];
+    fw -> adguard;
+    adguard -> upstream [label="filtered queries"];
+    policy -> fw [style=dashed, color="#CF0F14", penwidth=1.5];
+}

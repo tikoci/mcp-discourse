@@ -605,7 +605,15 @@ mcp-discourse/
 │   ├── backfill.test.ts # Anchor tests: backfill planning + accounting
 │   ├── thread.test.ts   # Anchor tests: thread shaping + author resolution
 │   ├── import.test.ts   # Anchor tests: CSV ingest idempotency, BOM, per-user keys
-│   └── posts.test.ts    # Anchor tests: post identity across renames, CSV/live merge
+│   ├── posts.test.ts    # Anchor tests: post identity across renames, CSV/live merge
+│   ├── annals.ts        # 3rd Party Tools index: render post, enforce caps, sweep, signals
+│   ├── annals.test.ts   # Anchor tests: visible length, caps, signals, sweep, triage.json
+│   ├── tracked.ts       # Amm0Bot's maintained threads: unread replies + npm releases
+│   └── tracked.test.ts  # Anchor tests: tracked report, tracked.json shape
+├── .agents/skills/     # @Amm0Bot posting skills (.claude/skills → here)
+├── forum/              # Amm0Bot forum work, one folder per thread or series
+│   ├── tracked.json    # threads Amm0Bot maintains (bun run tracked)
+│   └── annals/         # 3rd Party Tools index: annals.json, triage.json, rendered 274902-1.md, drafts
 ├── package.json        # Dependencies: @modelcontextprotocol/sdk, csv-parse, zod
 ├── tsconfig.json       # TypeScript config
 ├── DESIGN.md           # This file — architecture for AI agents
