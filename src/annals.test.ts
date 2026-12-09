@@ -9,7 +9,7 @@ import { describe, expect, test } from "bun:test";
 import path from "node:path";
 import {
   type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals,
-  type SweepTopic, sweep, TRIAGE_DECISIONS, type TriageEntry, visibleLength,
+  type SweepTopic, sweep, TRIAGE_DECISIONS, type TriageEntry, topicLink, visibleLength,
 } from "./annals.ts";
 
 describe("visibleLength", () => {
@@ -45,6 +45,18 @@ describe("visibleLength", () => {
   test("links cell joins labels with a middle dot, or a dash when empty", () => {
     expect(visibleLength(linksCell([{ label: "Site", url: "u" }, { label: "Repo", url: "v" }]))).toBe(11);
     expect(linksCell([])).toBe("—");
+  });
+});
+
+describe("topicLink", () => {
+  const row = (r: Partial<AnnalsRow>): AnnalsRow => ({
+    tool: "T", topic_url: "https://forum.mikrotik.com/t/slug/7/3", runs_as: "r", license: "l", main_use: "m", links: [], topic_id: 7, checked: "2026-12-08", ...r,
+  });
+
+  test("short topic link, with the post number when the tool has no thread of its own", () => {
+    expect(topicLink(row({}))).toBe("https://forum.mikrotik.com/t/7");
+    expect(topicLink(row({ post_number: 3 }))).toBe("https://forum.mikrotik.com/t/7/3");
+    expect(topicLink(row({ topic_id: null }))).toBe("https://forum.mikrotik.com/t/slug/7/3");
   });
 });
 

@@ -19,7 +19,9 @@ Amm0's approval of the exact text.
 - `signals_as_of` — date of the popularity snapshot; when set, the post says what the counts are.
 - `sections[].rows[]` — one row per **product**:
   `tool`, `topic_url`, `runs_as`, `license`, `main_use`, `links[{label,url}]`, plus
-  unrendered metadata: `topic_id`, `checked` (ISO date the row was verified),
+  unrendered metadata: `topic_id`, `post_number` (only when the tool has no thread of
+  its own and Amm0 accepts a post in another thread instead — the Tool link and
+  reactions then come from that post, not #1), `checked` (ISO date the row was verified),
   `evidence` (URL backing the last price/license/availability/feature change),
   `thread_read` (ISO date the thread was read through with nothing to change — quiets
   the sweep without claiming a re-check). `signals` is written by `--signals`, never by hand.
@@ -87,9 +89,12 @@ Sections are by **who uses the tool** (Amm0, Dec 2026 — replaced nine topic bu
 Most of the category qualifies. What stays out: questions, hardware, script snippets,
 events, deleted or withdrawn posts, archived/retired projects, patched or
 redistributed MikroTik binaries, tools that aren't RouterOS-specific, and posts with
-no product page, repo, or price anywhere. Tools that predate category 24 qualify when requested with a link to their
-forum thread; if there is none, ask the submitter to open one — the forum topic is
-where the tool gets discussed and corrected. Announced-but-unavailable projects go
+no product page, repo, or price anywhere. Tools outside category 24 qualify when
+requested with a forum link. A 3rd Party Tools thread of its own is preferred, but
+a post about the tool in another thread is fine (Amm0, Dec 2026: My Mate, linked to
+a post in "The Dude Officially Retired") — set `post_number`, and don't ask anyone
+to open a new thread. A real following (GitHub stars, an active repo) counts in a
+tool's favour when deciding. Announced-but-unavailable projects go
 in the footer's **Missing** note, not the tables.
 
 ## Corrections

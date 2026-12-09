@@ -33,6 +33,8 @@ export type AnnalsRow = {
   links: Link[];
   /** Maintenance metadata — never rendered. */
   topic_id: number | null;
+  /** Set when the tool has no thread of its own: the row links to, and takes reactions from, this post instead of #1. */
+  post_number?: number;
   checked: string;
   evidence?: string;
   /** ISO date the row's forum thread was read through with nothing to change; quiets the sweep without claiming a re-check. */
@@ -63,7 +65,8 @@ export const MAX_POST_LENGTH = 32000;
 
 /** Short topic link (redirects to the slug URL); slugs alone would push the post past MAX_POST_LENGTH. */
 export function topicLink(row: AnnalsRow): string {
-  return row.topic_id == null ? row.topic_url : `https://forum.mikrotik.com/t/${row.topic_id}`;
+  if (row.topic_id == null) return row.topic_url;
+  return `https://forum.mikrotik.com/t/${row.topic_id}${row.post_number ? `/${row.post_number}` : ""}`;
 }
 
 const HEADER = "| Tool / forum thread | Runs as | License and cost | Main use | Project links |\n| --- | --- | --- | --- | --- |";
@@ -247,14 +250,15 @@ export async function collectSignals(a: Annals, today: string): Promise<string[]
   const { db } = await import("./db.ts");
   const { fetchTopic } = await import("./discourse.ts");
   const warnings: string[] = [];
-  const firstPost = db.prepare("SELECT json_extract(other_json, '$.reactions') AS reactions FROM posts WHERE topic_id = ? AND post_number = 1");
+  const toolPost = db.prepare("SELECT json_extract(other_json, '$.reactions') AS reactions FROM posts WHERE topic_id = ? AND post_number = ?");
   for (const row of a.sections.flatMap((s) => s.rows)) {
     const signals: Signals = {};
     if (row.topic_id != null) {
       const fetched = await fetchTopic({ topicId: row.topic_id });
       warnings.push(...fetched.warnings.map((w) => `${row.tool}: ${w}`));
-      const json = (firstPost.get(row.topic_id) as { reactions: string | null } | null)?.reactions;
-      if (json == null) warnings.push(`${row.tool}: first post has no archived reactions`);
+      const postNumber = row.post_number ?? 1;
+      const json = (toolPost.get(row.topic_id, postNumber) as { reactions: string | null } | null)?.reactions;
+      if (json == null) warnings.push(`${row.tool}: post #${postNumber} has no archived reactions`);
       const list = JSON.parse(json ?? "[]") as Array<{ id: string; count: number }>;
       const reactions = Object.fromEntries(list.filter((r) => r.count > 0).map((r) => [r.id, r.count]));
       if (Object.keys(reactions).length) signals.reactions = reactions;

@@ -64,7 +64,7 @@
               "-1": 2
             },
             "stars": {
-              "SecOps-7/MikroDash": 691
+              "SecOps-7/MikroDash": 692
             }
           }
         },
@@ -589,6 +589,32 @@
           }
         },
         {
+          "tool": "My Mate",
+          "topic_url": "https://forum.mikrotik.com/t/the-dude-officially-retired/269426/26",
+          "runs_as": "Self-hosted web, Debian/Ubuntu .deb, Proxmox LXC, or Docker",
+          "license": "Free OSS, MIT. No device limits",
+          "main_use": "The Dude replacement: live topology map with link utilisation colouring, alerting, and SSH config backups. Imports dude.db",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://mymate.network/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/AthenaNetworks/mymate"
+            }
+          ],
+          "topic_id": 269426,
+          "post_number": 26,
+          "checked": "2026-12-08",
+          "evidence": "https://github.com/AthenaNetworks/mymate",
+          "signals": {
+            "stars": {
+              "AthenaNetworks/mymate": 41
+            }
+          }
+        },
+        {
           "tool": "WISPMap",
           "topic_url": "https://forum.mikrotik.com/t/wispmap-a-map-first-monitoring-tool-for-mikrotik-wisps-feedback-wanted/274224",
           "runs_as": "Hosted web with a local collector",
@@ -690,7 +716,7 @@
           "checked": "2026-12-05",
           "signals": {
             "stars": {
-              "eduardogsilva/routerfleet": 154
+              "eduardogsilva/routerfleet": 155
             }
           }
         },
@@ -745,7 +771,7 @@
               "+1": 1
             },
             "stars": {
-              "telesphera/flowsphera": 15
+              "telesphera/flowsphera": 16
             }
           }
         },
@@ -1220,7 +1246,7 @@
               "heart": 1
             },
             "stars": {
-              "jmrplens/cs-routeros-bouncer": 32
+              "jmrplens/cs-routeros-bouncer": 33
             }
           }
         },
@@ -1351,7 +1377,7 @@
               "heart": 3
             },
             "stars": {
-              "pavel-odintsov/fastnetmon": 3739
+              "pavel-odintsov/fastnetmon": 3740
             }
           }
         },
@@ -1773,7 +1799,7 @@
               "+1": 1
             },
             "stars": {
-              "miguelangel-nubla/ipv6ddns": 17
+              "miguelangel-nubla/ipv6ddns": 18
             }
           }
         },
@@ -1950,7 +1976,7 @@
           "signals": {
             "stars": {
               "tikoci/app-t3code": 1,
-              "pingdotgg/t3code": 93140
+              "pingdotgg/t3code": 93617
             }
           }
         },
@@ -2033,7 +2059,7 @@
               "-1": 2
             },
             "stars": {
-              "wiresage/mikrotik-mcp": 373
+              "wiresage/mikrotik-mcp": 374
             }
           }
         },
@@ -2115,5 +2141,5 @@
     }
   ],
   "footer": "> **Missing** [RouterOS Studio](https://forum.mikrotik.com/t/routeros-studio/272181) was announced as an open-source web app. Its linked GitHub and Docker Hub listings returned 404 when checked. [Tik View](https://forum.mikrotik.com/t/tik-view-a-customiezed-webfig-page/264534) is a customized WebFig project whose linked site did not resolve when checked.",
-  "signals_as_of": "2026-12-08"
+  "signals_as_of": "2026-12-09"
 }
