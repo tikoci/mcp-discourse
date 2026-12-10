@@ -16,8 +16,10 @@ MCP server: Discourse forum CSV exports → SQLite FTS5 archive, searchable by L
 
 A reference implementation for two forum.mikrotik.com accounts — **@Amm0** (personal)
 and **@Amm0Bot** (agents post to the forum as it) — not a clone-and-go product. The
-handles belong in code and docs. Not yet published; it will eventually go to
-`tikoci/mcp-discourse` (only the DB, exports and `.env` are private, all gitignored).
+handles belong in code and docs. Public at
+[`tikoci/mcp-discourse`](https://github.com/tikoci/mcp-discourse) so anyone can audit
+the @Amm0Bot skills; only the DB, exports and `.env` are private (all gitignored).
+Work locally and push straight to `main`; no CI workflows.
 Planned: skills for posting as @Amm0Bot, with this archive as the read side.
 
 ## Runtime
