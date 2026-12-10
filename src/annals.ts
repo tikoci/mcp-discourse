@@ -48,6 +48,26 @@ export type Signals = { reactions?: Record<string, number>; stars?: Record<strin
 
 export type AnnalsSection = { title: string; note?: string; rows: AnnalsRow[] };
 
+export const UNLISTED_REASONS = { request: "At the author’s request", unavailable: "Unavailable when checked" } as const;
+
+/**
+ * A category-24 tool with no row, named in the Unlisted note with its forum thread only
+ * (no project links — listed in full or not at all). `request`: the author opted out;
+ * `unavailable`: announced, but its links failed when checked. Dropped once its thread
+ * leaves the category.
+ */
+export type UnlistedEntry = {
+  tool: string;
+  topic_id: number;
+  topic_url: string;
+  reason: keyof typeof UNLISTED_REASONS;
+  /** What failed, for `unavailable` (e.g. "site did not resolve"). */
+  note?: string;
+  date: string;
+  /** The request post, or the page that failed. */
+  evidence?: string;
+};
+
 export type Annals = {
   topic_id: number;
   post_number: number;
@@ -55,9 +75,11 @@ export type Annals = {
   intro: string;
   last_checked: string;
   checked_note: string;
+  /** The rubric: who sets the rules, what is ours, how links and opt-outs work. */
+  rules?: string;
   signals_as_of?: string;
   sections: AnnalsSection[];
-  footer: string;
+  unlisted: UnlistedEntry[];
 };
 
 /** forum.mikrotik.com site setting `max_post_length` (site/settings.json, Dec 2026). */
@@ -137,8 +159,22 @@ export function formatCheckedDate(iso: string): string {
   });
 }
 
+/** Blockquote naming every unlisted tool by its thread, grouped by reason; "" when there are none. */
+export function renderUnlisted(entries: UnlistedEntry[]): string {
+  if (entries.length === 0) return "";
+  const lines = ["> **Unlisted** — 3rd party tools threads not in the table.", ">"];
+  for (const [reason, label] of Object.entries(UNLISTED_REASONS)) {
+    const named = entries
+      .filter((e) => e.reason === reason)
+      .map((e) => `[${e.tool}](https://forum.mikrotik.com/t/${e.topic_id})${e.note ? ` (${e.note})` : ""}`);
+    if (named.length) lines.push(`> - ${label}: ${named.join(", ")}`);
+  }
+  return lines.join("\n");
+}
+
 export function renderAnnals(a: Annals): string {
   const parts = [a.intro, `Last checked ${formatCheckedDate(a.last_checked)}. ${a.checked_note}`];
+  if (a.rules) parts.push(a.rules);
   if (a.signals_as_of) {
     parts.push(`👍 ❤️ 👎 are reactions on each thread’s first post and ★ is GitHub stars, as of ${formatCheckedDate(a.signals_as_of)}. Threads carried over from the old forum show no reactions. Neither count sets row order.`);
   }
@@ -151,7 +187,8 @@ export function renderAnnals(a: Annals): string {
     });
     parts.push([HEADER, ...rows].join("\n"));
   }
-  if (a.footer) parts.push(a.footer);
+  const unlisted = renderUnlisted(a.unlisted);
+  if (unlisted) parts.push(unlisted);
   return parts.join("\n\n");
 }
 
@@ -185,14 +222,14 @@ export function bodyDigest(body: string): string {
   return new Bun.CryptoHasher("sha256").update(body).digest("hex");
 }
 
-export const TRIAGE_DECISIONS = ["add", "scope", "watch", "missing", "dup", "out"] as const;
+export const TRIAGE_DECISIONS = ["add", "scope", "watch", "dup", "out"] as const;
 
 /**
- * One reviewed category-24 topic that has no row (yet). forum/annals/triage.json holds
- * these so a sweep only surfaces what nobody has looked at.
+ * One reviewed category-24 topic that has no row (yet) and isn't in `unlisted`.
+ * forum/annals/triage.json holds these so a sweep only surfaces what nobody has looked at.
  *   add     in scope; row not written yet          scope   needs Amm0's call on the kind of tool
- *   watch   in scope but not ready (WIP, interest) missing listed in the footer's Missing note
- *   dup     another thread of a product (`of`)     out     not a tool for the Annals
+ *   watch   in scope but not ready (WIP, interest) dup     another thread of a product (`of`)
+ *   out     not a tool for the Annals
  */
 export type TriageEntry = {
   topic_id: number;
@@ -209,13 +246,14 @@ export type SweepTopic = { topic_id: number; title: string | null; created_at: s
 const OPEN_DECISIONS = new Set(["add", "scope", "watch"]);
 
 /**
- * Pure: classify category-24 topics against the rows and the triage ledger.
- * fresh — neither indexed nor triaged; open — triaged add/scope/watch;
- * changed — rows whose thread has a post after the later of `checked` and `thread_read`.
+ * Pure: classify category-24 topics against the rows, the unlisted note, and the triage ledger.
+ * fresh — neither indexed, unlisted, nor triaged; open — triaged add/scope/watch;
+ * changed — rows whose thread has a post after the later of `checked` and `thread_read`;
+ * gone — unlisted entries whose thread is no longer in the category (drop them).
  */
 export function sweep(a: Annals, triage: TriageEntry[], topics: SweepTopic[]) {
   const rows = a.sections.flatMap((s) => s.rows);
-  const indexed = new Set<number | null>([a.topic_id, ...rows.map((r) => r.topic_id)]);
+  const indexed = new Set<number | null>([a.topic_id, ...rows.map((r) => r.topic_id), ...a.unlisted.map((u) => u.topic_id)]);
   const triaged = new Set(triage.map((t) => t.topic_id));
   const byId = new Map(topics.map((t) => [t.topic_id, t]));
   return {
@@ -226,6 +264,7 @@ export function sweep(a: Annals, triage: TriageEntry[], topics: SweepTopic[]) {
       const seen = r.thread_read != null && r.thread_read > r.checked ? r.thread_read : r.checked;
       return last != null && last.slice(0, 10) > seen;
     }),
+    gone: a.unlisted.filter((u) => !byId.has(u.topic_id)),
   };
 }
 
@@ -280,7 +319,7 @@ if (import.meta.main) {
   const annals = (await Bun.file(path.join(dir, "annals.json")).json()) as Annals;
   if (process.argv.includes("--sweep")) {
     const triage = (await Bun.file(path.join(dir, "triage.json")).json()) as TriageEntry[];
-    const { fresh, open, changed } = sweep(annals, triage, await categoryTopics());
+    const { fresh, open, changed, gone } = sweep(annals, triage, await categoryTopics());
     console.log(`## New: ${fresh.length} category-24 topics neither indexed nor triaged (? = first post not archived)`);
     for (const t of fresh) {
       const likes = t.likes == null ? "  ?" : String(t.likes).padStart(3);
@@ -290,6 +329,8 @@ if (import.meta.main) {
     for (const t of open) console.log(`${t.decision.padEnd(5)}  ${t.topic_id}  ${t.note}`);
     console.log(`\n## Changed: ${changed.length} rows with thread posts after their checked/thread_read date`);
     for (const r of changed) console.log(`${r.checked}  ${r.topic_id}  ${r.tool}`);
+    console.log(`\n## Gone: ${gone.length} unlisted entries whose thread is no longer in category 24`);
+    for (const u of gone) console.log(`${u.reason.padEnd(11)}  ${u.topic_id}  ${u.tool}`);
     process.exit(0);
   }
   if (process.argv.includes("--signals")) {

@@ -11,6 +11,8 @@
   "intro": "An index of third-party RouterOS tools (administration, monitoring and security, hotspot and billing, utilities, and AI and developer tools), mostly posted in the [MikroTik 3rd party tools category](https://forum.mikrotik.com/c/3rd-party-tools/24). Each tool name links to its forum thread. The project links go to websites, repositories, or downloads.",
   "last_checked": "2026-12-05",
   "checked_note": "Licensing, pricing, and features come from the linked project pages, listings, and announcements. If a project has changed or there’s a tool I missed, reply with the forum thread and a project link. Cells are capped at 64 visible characters, except License and cost (96) and Main use (128).",
+  "rules": "Amm0 sets these rules and Amm0Bot applies them. Factual errors are corrected on request; the summaries are ours. Project links come from each tool’s forum thread, which its author controls by editing it. A tool is listed in full or not at all: its author can ask to be unlisted, and it moves to the Unlisted note for as long as its thread stays in the 3rd party tools category. MikroTik staff can overrule any of this. [Full rules](https://github.com/tikoci/mcp-discourse/blob/main/.agents/skills/amm0bot-annals/SKILL.md).",
+  "signals_as_of": "2026-12-09",
   "sections": [
     {
       "title": "Router and fleet administration",
@@ -1552,33 +1554,6 @@
       "note": "Browser-based generators, desktop and lab helpers, and host-side automation. Tools that predate the category can be requested with a link to their forum thread.",
       "rows": [
         {
-          "tool": "eXtreme Hosting Configurator",
-          "topic_url": "https://forum.mikrotik.com/t/free-routeros-configuration-generator-browser-based-no-account/272545",
-          "runs_as": "Browser-only web app",
-          "license": "Free, no signup or ads. Not open source; the author does not allow copies",
-          "main_use": "RouterOS v7 starting configs for 136 models and 11 roles, with output checks and .rsc export. Can edit a pasted /export",
-          "links": [
-            {
-              "label": "Site",
-              "url": "https://extremehosting.nl/configurator/mikrotik/"
-            },
-            {
-              "label": "Roadmap",
-              "url": "https://extremehosting.nl/configurator/en/roadmap/"
-            }
-          ],
-          "topic_id": 272545,
-          "checked": "2026-12-08",
-          "evidence": "https://forum.mikrotik.com/t/free-routeros-configuration-generator-browser-based-no-account/272545",
-          "signals": {
-            "reactions": {
-              "+1": 14,
-              "heart": 8,
-              "-1": 1
-            }
-          }
-        },
-        {
           "tool": "rsc-sanitize",
           "topic_url": "https://forum.mikrotik.com/t/client-side-routeros-config-sanitizer/274864",
           "runs_as": "Browser-only web page, or one JS file",
@@ -1714,31 +1689,6 @@
           "signals": {
             "stars": {
               "dko-strd/winbox4-cdb-editor": 5
-            }
-          }
-        },
-        {
-          "tool": "Mikread",
-          "topic_url": "https://forum.mikrotik.com/t/simple-android-app-for-reading-sms-messages/266614",
-          "runs_as": "Android app",
-          "license": "Free OSS, Apache-2.0",
-          "main_use": "Reads and deletes LTE modem SMS over the API or REST, decoding UCS2 and GSM 7-bit and joining multipart messages",
-          "links": [
-            {
-              "label": "Google Play",
-              "url": "https://play.google.com/store/apps/details?id=com.safelogj.mikread"
-            },
-            {
-              "label": "Repo and APK",
-              "url": "https://github.com/safelogJ/mikread"
-            }
-          ],
-          "topic_id": 266614,
-          "checked": "2026-12-08",
-          "evidence": "https://github.com/safelogJ/mikread/blob/main/LICENSE",
-          "signals": {
-            "stars": {
-              "safelogJ/mikread": 3
             }
           }
         },
@@ -2139,6 +2089,38 @@
       ]
     }
   ],
-  "footer": "> **Missing** [RouterOS Studio](https://forum.mikrotik.com/t/routeros-studio/272181) was announced as an open-source web app. Its linked GitHub and Docker Hub listings returned 404 when checked. [Tik View](https://forum.mikrotik.com/t/tik-view-a-customiezed-webfig-page/264534) is a customized WebFig project whose linked site did not resolve when checked.",
-  "signals_as_of": "2026-12-09"
+  "unlisted": [
+    {
+      "tool": "eXtreme Hosting Configurator",
+      "topic_id": 272545,
+      "topic_url": "https://forum.mikrotik.com/t/free-routeros-configuration-generator-browser-based-no-account/272545",
+      "reason": "request",
+      "date": "2026-12-10",
+      "evidence": "https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/15"
+    },
+    {
+      "tool": "Mikread",
+      "topic_id": 266614,
+      "topic_url": "https://forum.mikrotik.com/t/simple-android-app-for-reading-sms-messages/266614",
+      "reason": "request",
+      "date": "2026-12-10",
+      "evidence": "https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/13"
+    },
+    {
+      "tool": "RouterOS Studio",
+      "topic_id": 272181,
+      "topic_url": "https://forum.mikrotik.com/t/routeros-studio/272181",
+      "reason": "unavailable",
+      "note": "GitHub and Docker Hub links 404",
+      "date": "2026-12-08"
+    },
+    {
+      "tool": "Tik View",
+      "topic_id": 264534,
+      "topic_url": "https://forum.mikrotik.com/t/tik-view-a-customiezed-webfig-page/264534",
+      "reason": "unavailable",
+      "note": "site did not resolve",
+      "date": "2026-12-08"
+    }
+  ]
 }

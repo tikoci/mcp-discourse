@@ -15,7 +15,7 @@ Amm0's approval of the exact text.
 `forum/annals/annals.json` — never hand-edit the forum post or the rendered file.
 
 - `caps` — per-column maximums in **visible** characters.
-- `intro`, `last_checked` (ISO date), `checked_note`, `footer` — the post's prose.
+- `intro`, `last_checked` (ISO date), `checked_note`, `rules` (the rubric, see below) — the post's prose.
 - `signals_as_of` — date of the popularity snapshot; when set, the post says what the counts are.
 - `sections[].rows[]` — one row per **product**:
   `tool`, `topic_url`, `runs_as`, `license`, `main_use`, `links[{label,url}]`, plus
@@ -25,9 +25,14 @@ Amm0's approval of the exact text.
   `evidence` (URL backing the last price/license/availability/feature change),
   `thread_read` (ISO date the thread was read through with nothing to change — quiets
   the sweep without claiming a re-check). `signals` is written by `--signals`, never by hand.
+- `unlisted[]` — category-24 tools with no row, rendered as the **Unlisted** note at the
+  bottom with their forum thread link only: `tool`, `topic_id`, `topic_url`, `reason`
+  (`request` — the author opted out; `unavailable` — announced, but its links failed
+  when checked), `note` (what failed, for `unavailable`), `date`, `evidence` (the request
+  post or the failing page).
 
 `forum/annals/triage.json` — the ledger of category-24 topics that were looked at and
-have **no row**, so each sweep only surfaces what nobody has reviewed:
+have **no row** and aren't unlisted, so each sweep only surfaces what nobody has reviewed:
 `{topic_id, title, decision, note, of?, date}`.
 
 | Decision | Meaning | Sweep |
@@ -35,16 +40,16 @@ have **no row**, so each sweep only surfaces what nobody has reviewed:
 | `add` | In scope; row not written yet. Delete the entry when the row lands. | listed until done |
 | `scope` | A kind of tool Amm0 hasn't ruled on; `note` starts with its bucket. | listed until ruled |
 | `watch` | In scope but not ready: WIP, interest check, unreleased. | listed every sweep |
-| `missing` | In the footer's **Missing** note. | — |
 | `dup` | Another thread of the same product; `of` = the primary topic. | — |
 | `out` | Not a tool for the Annals: question, hardware, script snippet, event, deleted, withdrawn, not RouterOS-specific. | — |
 
-`bun test` fails if a triage entry shadows a row, repeats a topic, or a `dup` points nowhere.
+`bun test` fails if a triage or unlisted entry shadows a row, either repeats a topic, or a
+`dup` points nowhere.
 
 ```bash
 bun run annals                 # render forum/annals/274902-1.md + check caps (exit 1 if over)
 bun run annals -- --check      # check only
-bun run annals -- --sweep      # new (untriaged) topics, open add/scope/watch, rows with new thread posts
+bun run annals -- --sweep      # new (untriaged) topics, open add/scope/watch, rows with new thread posts, gone unlisted
 bun run annals -- --signals    # snapshot reactions + GitHub stars into annals.json, then re-render
 bun test                       # includes: annals.json within caps, every row has topic + date
 diff <(curl -s https://forum.mikrotik.com/raw/274902/1; echo) forum/annals/274902-1.md  # vs live (raw has no final newline)
@@ -97,8 +102,34 @@ to open a new thread. Moderators may split such a post into its own topic (My Ma
 became 274976 a day later); the old post number then holds a "split to a new topic"
 notice, and the sweep only notices once the new topic is in the archive. Point the
 row at the new topic and drop `post_number`. A real following (GitHub stars, an active repo) counts in a
-tool's favour when deciding. Announced-but-unavailable projects go
-in the footer's **Missing** note, not the tables.
+tool's favour when deciding. Announced-but-unavailable projects go in `unlisted` with
+`reason: "unavailable"`, not the tables.
+
+## The rubric
+
+Amm0 set these in Dec 2026, after two authors asked to be removed (#13–#28). The post's
+`rules` paragraph states them. **Disputes get pointed at the rubric, not relitigated
+case by case** — a reply quotes the rule; it doesn't re-argue it.
+
+1. **Amm0 owns the rubric; Amm0Bot applies it.** The index is for the forum's readers,
+   not a promotion channel for the tools.
+2. **Facts are corrected; the summary is ours.** A verified factual error (price,
+   license, availability, a feature) gets fixed (see Corrections). Wording of the
+   summary is not negotiated.
+3. **Project links come from the author's thread.** The author controls them by editing
+   that thread; the next sweep picks the change up.
+4. **Listed in full or not at all.** No partial opt-outs — no dropping links, signals,
+   or cells for one tool. An author who wants any of that removed is asking to be unlisted.
+5. **Opt-out moves a tool to Unlisted.** On the author's request, the row comes out of
+   the table and the tool goes in `unlisted` with `reason: "request"`, named with its
+   forum thread link only. It stays there while the thread is in the 3rd party tools
+   category; when the thread is deleted or moved out, the sweep lists it under **Gone**
+   and the entry is dropped. A request has to come from the tool's author (the
+   thread's poster or someone they name there).
+6. **Signals stay.** Reactions and stars are forum and GitHub data, shown as a dated
+   snapshot that never sets order. Amm0 accepts that reactions skew (old-forum threads
+   have none); the post says so.
+7. **MikroTik staff can overrule any of this.** A MikroTik employee's request is honored.
 
 ## Corrections
 

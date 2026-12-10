@@ -8,8 +8,8 @@
 import { describe, expect, test } from "bun:test";
 import path from "node:path";
 import {
-  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals,
-  type SweepTopic, sweep, TRIAGE_DECISIONS, type TriageEntry, topicLink, visibleLength,
+  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals, renderUnlisted,
+  type SweepTopic, sweep, TRIAGE_DECISIONS, type TriageEntry, topicLink, UNLISTED_REASONS, type UnlistedEntry, visibleLength,
 } from "./annals.ts";
 
 describe("visibleLength", () => {
@@ -66,7 +66,7 @@ describe("checkCaps", () => {
     main_use: "Ok", links: [], topic_id: 1, checked: "2026-12-08",
   };
   const annals = (r: Partial<AnnalsRow>, caps: Partial<Annals["caps"]> = {}): Annals => ({
-    topic_id: 1, post_number: 1, intro: "", last_checked: "2026-12-08", checked_note: "", footer: "",
+    topic_id: 1, post_number: 1, intro: "", last_checked: "2026-12-08", checked_note: "", unlisted: [],
     caps: { tool: 64, runs_as: 64, license: 96, main_use: 128, links: 64, ...caps },
     sections: [{ title: "S", rows: [{ ...row, ...r }] }],
   });
@@ -113,7 +113,7 @@ describe("signals", () => {
 
   test("the snapshot sentence appears only with signals_as_of", () => {
     const a: Annals = {
-      topic_id: 1, post_number: 1, intro: "I", last_checked: "2026-12-08", checked_note: "N", footer: "",
+      topic_id: 1, post_number: 1, intro: "I", last_checked: "2026-12-08", checked_note: "N", unlisted: [],
       caps: { tool: 64, runs_as: 64, license: 96, main_use: 128, links: 64 }, sections: [],
     };
     expect(renderAnnals(a)).not.toContain("GitHub stars");
@@ -126,7 +126,7 @@ describe("sweep", () => {
     tool: `T${topic_id}`, topic_url: "u", runs_as: "r", license: "l", main_use: "m", links: [], topic_id, checked: "2026-12-05", ...extra,
   });
   const a: Annals = {
-    topic_id: 1, post_number: 1, intro: "", last_checked: "2026-12-05", checked_note: "", footer: "",
+    topic_id: 1, post_number: 1, intro: "", last_checked: "2026-12-05", checked_note: "", unlisted: [],
     caps: { tool: 64, runs_as: 64, license: 96, main_use: 128, links: 64 },
     sections: [{ title: "S", rows: [row(10), row(11), row(12, { thread_read: "2026-12-08" })] }],
   };
@@ -140,6 +140,32 @@ describe("sweep", () => {
     expect(r.fresh.map((t) => t.topic_id)).toEqual([20]); // the Annals topic itself and rows are never new
     expect(r.open.map((t) => t.topic_id)).toEqual([22]);
     expect(r.changed.map((t) => t.topic_id)).toEqual([10]); // 11 is same-day; 12 was read through a later date
+  });
+
+  test("unlisted topics are never new, and are gone once their thread leaves the category", () => {
+    const unlisted: UnlistedEntry[] = [
+      { tool: "U30", topic_id: 30, topic_url: "u", reason: "request", date: "2026-12-10" },
+      { tool: "U31", topic_id: 31, topic_url: "u", reason: "unavailable", date: "2026-12-10" },
+    ];
+    const r = sweep({ ...a, unlisted }, [], [topic(30, "2026-12-01")]);
+    expect(r.fresh).toEqual([]);
+    expect(r.gone.map((u) => u.topic_id)).toEqual([31]);
+  });
+});
+
+describe("renderUnlisted", () => {
+  test("groups by reason, links the thread only, and is empty with no entries", () => {
+    expect(renderUnlisted([])).toBe("");
+    const out = renderUnlisted([
+      { tool: "Gone", topic_id: 2, topic_url: "u", reason: "unavailable", note: "site 404", date: "2026-12-08" },
+      { tool: "Mine", topic_id: 1, topic_url: "u", reason: "request", date: "2026-12-10" },
+    ]);
+    expect(out).toBe([
+      "> **Unlisted** — 3rd party tools threads not in the table.",
+      ">",
+      "> - At the author’s request: [Mine](https://forum.mikrotik.com/t/1)",
+      "> - Unavailable when checked: [Gone](https://forum.mikrotik.com/t/2) (site 404)",
+    ].join("\n"));
   });
 });
 
@@ -186,6 +212,16 @@ describe("triage.json", async () => {
       expect(t.date, String(t.topic_id)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(t.note.length, String(t.topic_id)).toBeGreaterThan(0);
       expect(rows.has(t.topic_id), `${t.topic_id} has a row — drop its triage entry`).toBe(false);
+    }
+  });
+
+  test("unlisted entries are unique, dated, use a known reason, and shadow no row or triage entry", () => {
+    const taken = new Set([...annals.sections.flatMap((s) => s.rows.map((r) => r.topic_id)), ...triage.map((t) => t.topic_id)]);
+    expect(new Set(annals.unlisted.map((u) => u.topic_id)).size).toBe(annals.unlisted.length);
+    for (const u of annals.unlisted) {
+      expect(Object.keys(UNLISTED_REASONS), u.tool).toContain(u.reason);
+      expect(u.date, u.tool).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(taken.has(u.topic_id), `${u.tool} also has a row or triage entry`).toBe(false);
     }
   });
 
