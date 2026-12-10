@@ -29,8 +29,19 @@ edge [fontname=Helvetica, fontsize=10, fontcolor="#0E0E10",
       color="#2C3A43", penwidth=1.8, arrowsize=0.9];
 ```
 
-Helvetica is the safe font for the forum renderer. `tooltip="…"` attributes are
-harmless; whether the forum's SVG keeps them as hover text is unverified.
+Use Helvetica. The forum loads JetBrains Mono (400 and 700) for code, and the
+diagram SVG sits inline in the page, so `fontname="JetBrains Mono"` *draws* in that
+font. Layout is the problem. The forum's Viz.js 3.0.1 (Graphviz 8.0.5) has no real
+fonts and sizes boxes from built-in width tables. Any name not in those tables gets
+Times widths, about 30% narrower than a monospace font, and only an exact name
+matches, so a fallback list like `"Courier,JetBrains Mono"` gets Times widths too.
+The result is text running out of its boxes and a clipped title, and adding margin
+only rescues short labels. Tested Dec 2026 by rendering `example-cloud-dns.dot` with
+`@viz-js/viz@3.0.1` and the forum's own woff2. `fontname=Courier` sizes correctly,
+but it renders as Courier, not JetBrains Mono.
+
+`tooltip="…"` attributes are harmless; whether the forum's SVG keeps them as hover
+text is unverified.
 
 ## Palette (mikrotik.com/logo brand guidelines)
 
