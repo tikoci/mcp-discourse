@@ -15,10 +15,10 @@ import { type BookmarkRow, fetchTopic, getCachedTopic, type LiveTopicFetchResult
 export type SortMode = "flags" | "likes" | "recent" | "relevance" | "visits";
 
 export type QueryPlan = {
-  author?: string;
-  endDate?: string;
+  author?: string | undefined;
+  endDate?: string | undefined;
   extractedTerms: string[];
-  ftsQuery?: string;
+  ftsQuery?: string | undefined;
   limit: number;
   mode: "list" | "search";
   bookmarked: boolean;
@@ -26,7 +26,7 @@ export type QueryPlan = {
   recognizedSignals: string[];
   requireRouterOsScript: boolean;
   sort: SortMode;
-  startDate?: string;
+  startDate?: string | undefined;
 };
 
 export type QueryPost = {
@@ -59,7 +59,7 @@ export type QueryResult = {
 };
 
 export type QueryOptions = {
-  bookmarked?: boolean;
+  bookmarked?: boolean | undefined;
 };
 
 export type TopicSummary = {
@@ -174,8 +174,8 @@ export function extractCodeBlocks(raw: string): Array<{ language: string; code: 
   let match: RegExpExecArray | null;
   // biome-ignore lint/suspicious/noAssignInExpressions: standard regex loop
   while ((match = re.exec(raw)) !== null) {
-    const language = match[1].trim() || "text";
-    const code = match[2].trimEnd();
+    const language = match[1]?.trim() || "text";
+    const code = match[2]?.trimEnd() ?? "";
     if (code.trim()) blocks.push({ language, code });
   }
   return blocks;
@@ -238,7 +238,7 @@ function extractAuthor(question: string) {
     || question.match(/\b(?:by|from|authored by)\s+([A-Za-z0-9_.-]+)\b/i);
 
   if (match) {
-    const author = normalizeWS(match[1]).replace(/^@/, "");
+    const author = normalizeWS(match[1] ?? "").replace(/^@/, "");
     return { author: author || undefined, residue: question.replace(match[0], " ") };
   }
 
@@ -347,7 +347,7 @@ export function planQuestion(question: string, explicitLimit?: number, options: 
     limit = explicitLimit;
   } else {
     const topM = normalized.match(/\b(?:top|show)\s+(\d{1,2})\b/i);
-    limit = topM ? Math.max(1, Number.parseInt(topM[1], 10)) : DEFAULT_LIMIT;
+    limit = topM?.[1] ? Math.max(1, Number.parseInt(topM[1], 10)) : DEFAULT_LIMIT;
   }
 
   const extractedTerms = extractTerms(normalized);
@@ -833,12 +833,12 @@ function fetchTopicBookmarks(topicId: number, postIds: number[], discoursePostId
 }
 
 export async function getTopicThread(options: {
-  topicId?: number;
-  postId?: number;
-  url?: string;
-  fetchLive?: boolean;
-  refresh?: boolean;
-  detail?: "full" | "compact" | "raw";
+  topicId?: number | undefined;
+  postId?: number | undefined;
+  url?: string | undefined;
+  fetchLive?: boolean | undefined;
+  refresh?: boolean | undefined;
+  detail?: "full" | "compact" | "raw" | undefined;
 }): Promise<TopicThreadResult> {
   const warnings: string[] = [];
   const target = resolveTarget({ topicId: options.topicId, postId: options.postId, url: options.url });
@@ -1037,12 +1037,12 @@ function findBookmarkLocalPost(bookmark: BookmarkRow, target: ReturnType<typeof 
 }
 
 export async function getBookmarks(options: {
-  query?: string;
-  limit?: number;
-  fetchMissing?: boolean;
-  refresh?: boolean;
-  includeThread?: boolean;
-  type?: "all" | "post" | "topic";
+  query?: string | undefined;
+  limit?: number | undefined;
+  fetchMissing?: boolean | undefined;
+  refresh?: boolean | undefined;
+  includeThread?: boolean | undefined;
+  type?: "all" | "post" | "topic" | undefined;
 }): Promise<BookmarkDiscoveryResult> {
   const limit = Math.min(Math.max(options.limit ?? 20, 1), 200);
   const type = options.type ?? "all";
@@ -1126,10 +1126,10 @@ export type CodeExampleResult = {
  * Returns each block with its source post context so agents can cite them.
  */
 export function getCodeExamples(options: {
-  query?: string;
-  topicId?: number;
-  language?: string;
-  limit?: number;
+  query?: string | undefined;
+  topicId?: number | undefined;
+  language?: string | undefined;
+  limit?: number | undefined;
 }): CodeExampleResult {
   const { query, topicId, language, limit = 10 } = options;
   const warnings: string[] = [];
@@ -1215,14 +1215,12 @@ if (import.meta.main) {
   const topicIdx = args.indexOf("--topic");
 
   let limit: number | undefined;
-  if (limitIdx !== -1 && args[limitIdx + 1]) {
-    limit = Number.parseInt(args[limitIdx + 1], 10);
-  }
+  const limitArg = limitIdx !== -1 ? args[limitIdx + 1] : undefined;
+  if (limitArg) limit = Number.parseInt(limitArg, 10);
 
   let topicId: number | undefined;
-  if (topicIdx !== -1 && args[topicIdx + 1]) {
-    topicId = Number.parseInt(args[topicIdx + 1], 10);
-  }
+  const topicArg = topicIdx !== -1 ? args[topicIdx + 1] : undefined;
+  if (topicArg) topicId = Number.parseInt(topicArg, 10);
 
   // Filter out flags to get the question text
   const skip = new Set<number>();
@@ -1283,7 +1281,7 @@ export function exportTopicMarkdown(topicId: number): string {
 
   if (!rows.length) return `No posts found for topic_id ${topicId}.`;
 
-  const title = rows[0].topic_title ?? `Topic ${topicId}`;
+  const title = rows[0]?.topic_title ?? `Topic ${topicId}`;
   const lines = [`# ${title}\n`];
   for (const r of rows) {
     lines.push(`---\n**Post #${r.post_number}** by ${resolvePostAuthor(r.author_username, r.source_name)} at ${r.created_at ?? ""}`);

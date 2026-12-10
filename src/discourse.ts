@@ -82,13 +82,13 @@ type DiscoursePost = {
 };
 
 type DiscourseTopic = {
-  id?: number;
-  title?: string;
-  slug?: string;
-  posts_count?: number;
+  id?: number | undefined;
+  title?: string | undefined;
+  slug?: string | undefined;
+  posts_count?: number | undefined;
   post_stream?: {
-    stream?: number[];
-    posts?: DiscoursePost[];
+    stream?: number[] | undefined;
+    posts?: DiscoursePost[] | undefined;
   };
   category_id?: number;
   [key: string]: unknown;
@@ -120,25 +120,25 @@ export function parseDiscourseUrl(value: string | null | undefined): ParsedDisco
   const postUrlMatch = pathname.match(/^\/t\/([^/]+)\/(\d+)(?:\.json)?(?:\/(\d+))?\/?$/);
   if (postUrlMatch) {
     return {
-      slug: postUrlMatch[1],
-      topicId: Number.parseInt(postUrlMatch[2], 10),
+      slug: postUrlMatch[1] ?? null,
+      topicId: Number.parseInt(postUrlMatch[2] ?? "", 10),
       postNumber: postUrlMatch[3] ? Number.parseInt(postUrlMatch[3], 10) : null,
     };
   }
 
   const topicJsonMatch = pathname.match(/^\/t\/(\d+)(?:\.json|\/posts\.json)?\/?$/);
   if (topicJsonMatch) {
-    return { slug: null, topicId: Number.parseInt(topicJsonMatch[1], 10), postNumber: null };
+    return { slug: null, topicId: Number.parseInt(topicJsonMatch[1] ?? "", 10), postNumber: null };
   }
 
   return { topicId: null, postNumber: null, slug: null };
 }
 
 export function resolveTarget(options: {
-  topicId?: number | null;
-  postId?: number | null;
-  url?: string | null;
-  bookmark?: BookmarkRow | null;
+  topicId?: number | null | undefined;
+  postId?: number | null | undefined;
+  url?: string | null | undefined;
+  bookmark?: BookmarkRow | null | undefined;
 }): ResolvedTarget {
   const warnings: string[] = [];
   const parsed = parseDiscourseUrl(options.url ?? options.bookmark?.link);
@@ -197,7 +197,7 @@ function isCacheFresh(row: TopicFetchCacheRow | null, ttlMs: number): boolean {
 function responseCookies(res: Response): string[] {
   const getSetCookie = (res.headers as unknown as { getSetCookie?: () => string[] }).getSetCookie;
   if (typeof getSetCookie !== "function") return [];
-  return getSetCookie.call(res.headers).map((c) => c.split(";")[0]).filter(Boolean);
+  return getSetCookie.call(res.headers).map((c) => c.split(";")[0] ?? "").filter(Boolean);
 }
 
 // ---------------------------------------------------------------------------
@@ -369,11 +369,11 @@ export async function resolvePostTarget(postId: number): Promise<ResolvedTarget>
 }
 
 export async function fetchTopic(options: {
-  topicId?: number | null;
-  postId?: number | null;
-  url?: string | null;
-  refresh?: boolean;
-  cacheTtlMs?: number;
+  topicId?: number | null | undefined;
+  postId?: number | null | undefined;
+  url?: string | null | undefined;
+  refresh?: boolean | undefined;
+  cacheTtlMs?: number | undefined;
 }): Promise<LiveTopicFetchResult> {
   let target = resolveTarget(options);
   const warnings = [...target.warnings];
@@ -562,7 +562,7 @@ export function parseCategorySpec(spec: string): Array<{ id: number; since?: str
   const out: Array<{ id: number; since?: string | null }> = [];
   for (const part of spec.split(",")) {
     const [idText, sinceText] = part.trim().split(":", 2).map((s) => s.trim());
-    const id = Number.parseInt(idText, 10);
+    const id = Number.parseInt(idText ?? "", 10);
     if (!Number.isFinite(id) || id <= 0) continue;
     const since = sinceText?.trim() || null;
     out.push(since ? { id, since } : { id });
@@ -649,8 +649,7 @@ export async function backfillCategories(options: CategoryBackfillOptions): Prom
   result.cacheHits = refresh ? 0 : fresh.length;
   result.attempted = fetchQueue.length;
 
-  for (let i = 0; i < fetchQueue.length; i++) {
-    const { topicId, categoryId } = fetchQueue[i];
+  for (const [i, { topicId, categoryId }] of fetchQueue.entries()) {
     try {
       const r = await fetchFn({ topicId, refresh, cacheTtlMs: ttlMs });
       if (r.fetched) result.fetched++;
@@ -711,8 +710,7 @@ export async function backfillThreads(options: ThreadBackfillOptions = {}): Prom
     failed: 0,
     warnings: [],
   };
-  for (let i = 0; i < limited.length; i++) {
-    const topicId = limited[i];
+  for (const [i, topicId] of limited.entries()) {
     try {
       const r = await fetchFn({ topicId, refresh, cacheTtlMs: ttlMs });
       if (r.fetched) result.fetched++;

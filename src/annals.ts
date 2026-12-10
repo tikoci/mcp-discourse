@@ -90,7 +90,7 @@ export function visibleText(markdown: string): string {
     .replace(STRONG, "$2")
     .replace(EM_STAR, "$1")
     .replace(EM_UNDERSCORE, "$1")
-    .replace(/\uE000(\d+)\uE000/g, (_, i: string) => spans[Number(i)])
+    .replace(/\uE000(\d+)\uE000/g, (_, i: string) => spans[Number(i)] ?? "")
     .trim();
 }
 
@@ -102,7 +102,7 @@ export function visibleLength(markdown: string): number {
 /** "owner/repo" for a github.com repository URL (any deeper path or #anchor ignored), else null. */
 export function githubRepo(url: string): string | null {
   const m = url.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)/);
-  return m ? `${m[1]}/${m[2].replace(/\.git$/, "")}` : null;
+  return m?.[1] && m[2] ? `${m[1]}/${m[2].replace(/\.git$/, "")}` : null;
 }
 
 export function linksCell(links: Link[], stars: Record<string, number> = {}): string {

@@ -21,12 +21,12 @@ export type TrackedThread = {
   /** Why Amm0Bot watches it — what a reply or release would mean. */
   why: string;
   /** Draft folder for this thread, if any. */
-  folder?: string;
+  folder?: string | undefined;
   /** Last post number already read and handled. */
   read_through: number;
   /** npm package the post documents, and the version it names. */
-  package?: string;
-  posted_version?: string;
+  package?: string | undefined;
+  posted_version?: string | undefined;
 };
 
 export type ThreadPost = { post_number: number; author_username: string | null; created_at: string; raw: string | null };

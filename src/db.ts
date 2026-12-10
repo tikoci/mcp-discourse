@@ -452,25 +452,25 @@ function ensureColumn(table: string, column: string, definition: string) {
 // ---------------------------------------------------------------------------
 
 export type PostRow = {
-  id?: number | null;
-  user_id?: number | null;
-  topic_id?: number | null;
-  post_number?: number | null;
-  topic_title?: string | null;
-  categories?: string | null;
-  url?: string | null;
-  raw?: string | null;
-  cooked?: string | null;
-  created_at?: string | null;
-  updated_at?: string | null;
-  is_pm?: boolean | null;
-  post_like_count?: number | null;
-  reply_count?: number | null;
-  queued?: boolean | null;
-  discourse_post_id?: number | null;
-  author_username?: string | null;
-  live_fetch?: boolean | null;
-  other_json?: string | null;
+  id?: number | null | undefined;
+  user_id?: number | null | undefined;
+  topic_id?: number | null | undefined;
+  post_number?: number | null | undefined;
+  topic_title?: string | null | undefined;
+  categories?: string | null | undefined;
+  url?: string | null | undefined;
+  raw?: string | null | undefined;
+  cooked?: string | null | undefined;
+  created_at?: string | null | undefined;
+  updated_at?: string | null | undefined;
+  is_pm?: boolean | null | undefined;
+  post_like_count?: number | null | undefined;
+  reply_count?: number | null | undefined;
+  queued?: boolean | null | undefined;
+  discourse_post_id?: number | null | undefined;
+  author_username?: string | null | undefined;
+  live_fetch?: boolean | null | undefined;
+  other_json?: string | null | undefined;
 };
 
 /** Upsert a post row; returns the `id` actually stored (may differ from input id). */

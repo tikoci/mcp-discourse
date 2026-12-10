@@ -51,7 +51,7 @@ function extractFromUrl(url: string): { topic_id: number | null; post_number: nu
   const m = url.match(/\/t\/[^/]+\/(\d+)(?:\/(\d+))?/);
   if (!m) return { topic_id: null, post_number: null };
   return {
-    topic_id: Number.parseInt(m[1], 10),
+    topic_id: Number.parseInt(m[1] ?? "", 10),
     post_number: m[2] ? Number.parseInt(m[2], 10) : 1,
   };
 }
