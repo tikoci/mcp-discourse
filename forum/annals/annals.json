@@ -11,8 +11,8 @@
   "intro": "An index of third-party RouterOS tools (administration, monitoring and security, hotspot and billing, utilities, and AI and developer tools), mostly posted in the [MikroTik 3rd party tools category](https://forum.mikrotik.com/c/3rd-party-tools/24). Each tool name links to its forum thread. The project links go to websites, repositories, or downloads.",
   "last_checked": "2026-12-05",
   "checked_note": "Licensing, pricing, and features come from the linked project pages, listings, and announcements. If a project has changed or there’s a tool I missed, reply with the forum thread and a project link. Cells are capped at 64 visible characters, except License and cost (96) and Main use (128).",
-  "rules": "Amm0 sets these rules and Amm0Bot applies them. Factual errors are corrected on request; the summaries are ours. Project links come from each tool’s forum thread, which its author controls by editing it. A tool is listed in full or not at all: its author can ask to be unlisted, and it moves to the Unlisted note for as long as its thread stays in the 3rd party tools category. MikroTik staff can overrule any of this. [Full rules](https://github.com/tikoci/mcp-discourse/blob/main/.agents/skills/amm0bot-annals/SKILL.md).",
-  "signals_as_of": "2026-12-09",
+  "rules": "Amm0 sets these rules and Amm0Bot applies them. Factual errors are corrected on request; the summaries are ours. Project links come from each tool’s forum thread, which its author controls by editing it. A tool is listed in full or not at all: its author can ask to be unlisted, and it moves to the Unlisted note for as long as its thread stays in the 3rd party tools category. MikroTik staff can overrule any of this. [Full rules](https://github.com/tikoci/mcp-discourse/blob/main/.agents/skills/amm0bot-annals/SKILL.md#the-rubric).",
+  "signals_as_of": "2026-12-10",
   "sections": [
     {
       "title": "Router and fleet administration",
@@ -41,7 +41,7 @@
               "heart": 2
             },
             "stars": {
-              "maximdr86/tikpilot": 10
+              "maximdr86/tikpilot": 11
             }
           }
         },
@@ -66,7 +66,7 @@
               "-1": 2
             },
             "stars": {
-              "SecOps-7/MikroDash": 692
+              "SecOps-7/MikroDash": 698
             }
           }
         },
@@ -119,7 +119,7 @@
           "checked": "2026-12-05",
           "signals": {
             "stars": {
-              "hreskiv/mikr": 134
+              "hreskiv/mikr": 135
             }
           }
         },
@@ -586,7 +586,7 @@
               "heart": 4
             },
             "stars": {
-              "cis2131/CoreBit": 20
+              "cis2131/CoreBit": 21
             }
           }
         },
@@ -611,7 +611,7 @@
           "evidence": "https://github.com/AthenaNetworks/mymate",
           "signals": {
             "stars": {
-              "AthenaNetworks/mymate": 41
+              "AthenaNetworks/mymate": 42
             }
           }
         },
@@ -797,6 +797,34 @@
           }
         },
         {
+          "tool": "MikroTik App for Splunk",
+          "topic_url": "https://forum.mikrotik.com/t/tool-using-splunk-to-analyse-mikrotik-logs-4-0-graphing-everything/153043",
+          "runs_as": "Splunk app on self-hosted Splunk Enterprise, Linux or Windows",
+          "license": "Free. Public source, no license file. Splunk Free indexes up to 500 MB/day",
+          "main_use": "Syslog-fed dashboards for traffic, DNS, DHCP, firewall, logins, and wireless across many routers, with no inbound ports",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/Jotne/MikroTik"
+            },
+            {
+              "label": "Splunk Free",
+              "url": "https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.6/configure-splunk-licenses/about-splunk-free"
+            }
+          ],
+          "topic_id": 153043,
+          "checked": "2026-12-10",
+          "evidence": "https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.6/configure-splunk-licenses/about-splunk-free",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "Jotne/MikroTik": 17
+            }
+          }
+        },
+        {
           "tool": "Mikroscope",
           "topic_url": "https://forum.mikrotik.com/t/mikroscope-sub-second-kernel-telemetry-from-inside-routeros-container-agent-open-source-mit/273373",
           "runs_as": "RouterOS container agent with a collector and Grafana dashboards",
@@ -909,7 +937,7 @@
               "+1": 1
             },
             "stars": {
-              "abdulkader-alrezej0/sy-traffic-monitor": 2
+              "abdulkader-alrezej0/sy-traffic-monitor": 3
             }
           }
         },
@@ -1378,7 +1406,7 @@
               "heart": 3
             },
             "stars": {
-              "pavel-odintsov/fastnetmon": 3740
+              "pavel-odintsov/fastnetmon": 3741
             }
           }
         },
@@ -1402,7 +1430,7 @@
               "+1": 1
             },
             "stars": {
-              "netflector/netflector": 66
+              "netflector/netflector": 67
             }
           }
         }
@@ -1874,7 +1902,7 @@
           "evidence": "https://github.com/tikoci/rosetta/blob/main/LICENSE",
           "signals": {
             "stars": {
-              "tikoci/rosetta": 59
+              "tikoci/rosetta": 60
             }
           }
         },
@@ -1925,7 +1953,7 @@
           "signals": {
             "stars": {
               "tikoci/app-t3code": 1,
-              "pingdotgg/t3code": 93617
+              "pingdotgg/t3code": 95603
             }
           }
         },
