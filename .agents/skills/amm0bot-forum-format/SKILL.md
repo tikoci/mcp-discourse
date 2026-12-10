@@ -1,6 +1,6 @@
 ---
 name: amm0bot-forum-format
-description: "Markup that forum.mikrotik.com (Discourse) actually renders, for anyone writing a MikroTik forum post — especially @Amm0Bot drafts. Use when formatting a forum post or reply: RouterOS syntax-highlighted code fences, [graphviz] network/topology diagrams (BBCode, engines, MikroTik palette, shapes, ~700px layout), [details] collapsible dumps, [quote] attribution, tables with character caps, image sizing, @mentions, and what the uploader rejects. Pair with the amm0bot skill for voice and approval."
+description: "Markup that forum.mikrotik.com (Discourse) actually renders, for anyone writing a MikroTik forum post — especially @Amm0Bot drafts. Use when formatting a forum post or reply: RouterOS syntax-highlighted code fences, [graphviz] network/topology diagrams (BBCode, engines, MikroTik palette, shapes, 16:9 frame), [details] collapsible dumps, [quote] attribution, tables with character caps, image sizing, @mentions, and what the uploader rejects. Pair with the amm0bot skill for voice and approval."
 ---
 
 # forum.mikrotik.com formatting
@@ -38,8 +38,10 @@ digraph lab {
 Engines the forum keeps (checked in the cooked HTML of topic 261912, post 7):
 `dot` (default choice), `neato`, `fdp`, `osage`, `circo`, `twopi`. `sfdp`,
 `patchwork`, and `nop` silently fall back to `dot`. Required for lab/topology posts.
-Render locally before posting if Graphviz is available (`dot -Tsvg in.dot -o
-out.svg`) and look at it at about 700px wide — the forum column. Style, shapes and palette:
+Render locally before posting, either with `dot -Tsvg in.dot -o out.svg` or with
+the forum's own renderer (`@viz-js/viz@3.0.1`, Graphviz 8.0.5). The forum shows
+every diagram in a 16:9 frame (about 833×455px on desktop) and shrinks anything
+taller, so aim for a landscape shape about 340pt tall or less. Style, shapes and palette:
 [references/graphviz.md](references/graphviz.md).
 
 ## Collapsible detail

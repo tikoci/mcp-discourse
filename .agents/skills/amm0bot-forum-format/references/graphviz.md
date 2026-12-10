@@ -1,15 +1,30 @@
 # Graphviz for forum.mikrotik.com
 
 Conventions so diagrams across posts look like one family and fit the forum's
-~700px column. Canonical example: [example-cloud-dns.dot](example-cloud-dns.dot)
+diagram frame. Canonical example: [example-cloud-dns.dot](example-cloud-dns.dot)
 (rendered and posted as Amm0Bot in topic 273777, #114).
 
 ## Layout
 
-- `rankdir=TB` by default — top-down reads naturally in a scrolling page. Use `LR`
-  only for short chains (≤4 nodes).
-- **At most 4 nodes per rank.** A long single left-to-right chain overflows the
-  column; fold it with `TB` or group with clusters.
+The forum draws every diagram in a **16:9 frame** as wide as the post, with 1em
+padding, and shrinks the SVG to fit both ways (`discourse-graphviz` CSS:
+`.graphviz-wrapper{aspect-ratio:16/9}`, `svg{max-width:100%;max-height:100%}`). In a
+desktop post that leaves about **833×455px**. Height is the usual limit: the #114
+example is 377×564px natural (283×423pt), so it shows at about 80% in a narrow
+column with empty sides (confirmed in Safari, Dec 2026). A long `LR` chain hits the
+width instead and shrinks further (63% for the same graph).
+
+- Aim for a **landscape shape, roughly 1.3–2.5 wide per 1 high**, and a natural
+  height **at or under ~340pt** (455px), so it renders at full size. The SVG's
+  `width`/`height` are in pt; check them after rendering.
+- `rankdir=TB` with **at most 4 ranks**, spreading sideways (clusters or side
+  branches next to each other) rather than stacking deeper. `LR` for chains of 3–5
+  nodes.
+- **At most 4 nodes per rank.** Fold a long single chain into clusters instead of
+  one long row or column.
+- The graph canvas stays white (Graphviz's default `bgcolor`), and it shows as a
+  white card in the forum's dark theme too. Keep it white, because the palette's
+  dark text needs it.
 - Clusters (`subgraph cluster_x { label=...; style="rounded,dashed"; }`) for
   containment: a VPS, a host running QEMU, a router's containers.
 - Put interfaces and addresses **inside the node label**, and make them match the
