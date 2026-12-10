@@ -3,7 +3,7 @@ digraph {
     // sequence steps in order, so this uses neato with every position pinned (pos="x,y!",
     // inches): one column per participant, one row per step, dashed lifelines, and each
     // message label as its own plaintext node just above its arrow. Post it with
-    // [graphviz engine=neato]; layout=neato below makes the engine explicit either way.
+    // [graphviz engine=neato] or plain [graphviz]: layout=neato below selects the engine.
     // Paired hops (client->relay, relay->server) share a row to keep it short.
     layout=neato; splines=false;
     labelloc=t; label="DHCP via relay: each step crosses both hops";

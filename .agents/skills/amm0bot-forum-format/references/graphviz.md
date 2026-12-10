@@ -18,8 +18,9 @@ Start from the example that matches the need. Each one fits the frame at full si
 | Logic or rule order | [example-firewall-input.dot](example-firewall-input.dot) | `LR` decision flow: diamonds for tests, green accept and red drop as end states, edges labelled with the value that took them |
 
 - **Sequence diagrams need `neato`.** `dot` reorders same-rank steps and bends the
-  lifelines, so pin positions instead (`pos="x,y!"`, inches) and post it with
-  `[graphviz engine=neato]`. The DHCP example was generated from a list of messages,
+  lifelines, so pin positions instead (`pos="x,y!"`, inches). `layout=neato` in the
+  source is enough: plain `[graphviz]` and `[graphviz engine=neato]` rendered the same
+  on topic 261912 #16 (Dec 2026). The DHCP example was generated from a list of messages,
   so copy its coordinates scheme: columns ~3.3in apart, rows 0.5in, about 4 rows.
 - **Keep it to one idea.** Four to eight nodes, or four sequence rows. A second idea
   is a second diagram.
@@ -40,7 +41,9 @@ warning. Run it from a checkout of
 The forum draws every diagram in a **16:9 frame** as wide as the post, with 1em
 padding, and shrinks the SVG to fit both ways (`discourse-graphviz` CSS:
 `.graphviz-wrapper{aspect-ratio:16/9}`, `svg{max-width:100%;max-height:100%}`). In a
-desktop post that leaves about **833×455px**. Height is the usual limit: the #114
+desktop post that leaves about **833×455px** (measured live in a 1280px-wide window: an
+876×493 frame, 848×465 inside; all four examples showed at 96–100% on topic
+261912 #16). Height is the usual limit: the #114
 example is 377×564px natural (283×423pt), so it shows at about 80% in a narrow
 column with empty sides (confirmed in Safari, Dec 2026). A long `LR` chain hits the
 width instead and shrinks further (63% for the same graph). The reworked example
