@@ -93,7 +93,10 @@ no product page, repo, or price anywhere. Tools outside category 24 qualify when
 requested with a forum link. A 3rd Party Tools thread of its own is preferred, but
 a post about the tool in another thread is fine (Amm0, Dec 2026: My Mate, linked to
 a post in "The Dude Officially Retired") — set `post_number`, and don't ask anyone
-to open a new thread. A real following (GitHub stars, an active repo) counts in a
+to open a new thread. Moderators may split such a post into its own topic (My Mate
+became 274976 a day later); the old post number then holds a "split to a new topic"
+notice, and the sweep only notices once the new topic is in the archive. Point the
+row at the new topic and drop `post_number`. A real following (GitHub stars, an active repo) counts in a
 tool's favour when deciding. Announced-but-unavailable projects go
 in the footer's **Missing** note, not the tables.
 

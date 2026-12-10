@@ -590,7 +590,7 @@
         },
         {
           "tool": "My Mate",
-          "topic_url": "https://forum.mikrotik.com/t/the-dude-officially-retired/269426/26",
+          "topic_url": "https://forum.mikrotik.com/t/my-mate-application/274976",
           "runs_as": "Self-hosted web, Debian/Ubuntu .deb, Proxmox LXC, or Docker",
           "license": "Free OSS, MIT. No device limits",
           "main_use": "The Dude replacement: live topology map with link utilisation colouring, alerting, and SSH config backups. Imports dude.db",
@@ -604,8 +604,7 @@
               "url": "https://github.com/AthenaNetworks/mymate"
             }
           ],
-          "topic_id": 269426,
-          "post_number": 26,
+          "topic_id": 274976,
           "checked": "2026-12-08",
           "evidence": "https://github.com/AthenaNetworks/mymate",
           "signals": {
