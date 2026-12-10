@@ -1,0 +1,42 @@
+digraph {
+    // Protocol exchange: DHCP through a relay, as a sequence diagram. dot will not keep
+    // sequence steps in order, so this uses neato with every position pinned (pos="x,y!",
+    // inches): one column per participant, one row per step, dashed lifelines, and each
+    // message label as its own plaintext node just above its arrow. Post it with
+    // [graphviz engine=neato]; layout=neato below makes the engine explicit either way.
+    // Paired hops (client->relay, relay->server) share a row to keep it short.
+    layout=neato; splines=false;
+    labelloc=t; label="DHCP via relay: each step crosses both hops";
+    fontname=Helvetica; fontsize=13; fontcolor="#0E0E10";
+
+    node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11,
+          fontcolor=white, penwidth=1.5, gradientangle=90];
+    edge [fontname=Helvetica, fontsize=10, fontcolor="#0E0E10",
+          color="#2C3A43", penwidth=1.6, arrowsize=0.8];
+
+    c [pos="0,0!", label="client\n(no address yet)", fillcolor="#707372:#2C3A43"];
+    r [pos="3.3,0!", label="router: dhcp-relay\nvlan20 192.168.20.1", shape=hexagon, fillcolor="#015EA4:#012D4E"];
+    s [pos="6.6,0!", label="DHCP server\n10.0.0.5", fillcolor="#1F417A:#012D4E"];
+
+    // lifelines
+    node [shape=point, width=0.03, label="", color="#C8C8C7", style=filled];
+    edge [arrowhead=none, style=dashed, color="#C8C8C7", penwidth=1];
+    c0 [pos="0,-0.70!"]; c1 [pos="0,-1.20!"]; c2 [pos="0,-1.70!"]; c3 [pos="0,-2.20!"]; c_end [pos="0,-2.55!"];
+    c -> c0 -> c1 -> c2 -> c3 -> c_end;
+    r0 [pos="3.3,-0.70!"]; r1 [pos="3.3,-1.20!"]; r2 [pos="3.3,-1.70!"]; r3 [pos="3.3,-2.20!"]; r_end [pos="3.3,-2.55!"];
+    r -> r0 -> r1 -> r2 -> r3 -> r_end;
+    s0 [pos="6.6,-0.70!"]; s1 [pos="6.6,-1.20!"]; s2 [pos="6.6,-1.70!"]; s3 [pos="6.6,-2.20!"]; s_end [pos="6.6,-2.55!"];
+    s -> s0 -> s1 -> s2 -> s3 -> s_end;
+
+    // messages
+    edge [arrowhead=normal, style=solid, color="#2C3A43", penwidth=1.6];
+    node [shape=plaintext, width=0, height=0, margin=0, style="", fontcolor="#0E0E10", fontsize=10];
+    c0 -> r0; m0 [pos="1.65,-0.56!", label="DISCOVER (broadcast)"];
+    r0 -> s0; m1 [pos="4.95,-0.56!", label="DISCOVER (unicast, giaddr 192.168.20.1)"];
+    s1 -> r1; m2 [pos="4.95,-1.06!", label="OFFER 192.168.20.50"];
+    r1 -> c1; m3 [pos="1.65,-1.06!", label="OFFER"];
+    c2 -> r2; m4 [pos="1.65,-1.56!", label="REQUEST (broadcast)"];
+    r2 -> s2; m5 [pos="4.95,-1.56!", label="REQUEST (unicast)"];
+    s3 -> r3; m6 [pos="4.95,-2.06!", label="ACK, lease 1d"];
+    r3 -> c3; m7 [pos="1.65,-2.06!", label="ACK"];
+}

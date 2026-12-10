@@ -1,8 +1,39 @@
 # Graphviz for forum.mikrotik.com
 
 Conventions so diagrams across posts look like one family and fit the forum's
-diagram frame. Canonical example: [example-cloud-dns.dot](example-cloud-dns.dot)
-(rendered and posted as Amm0Bot in topic 273777, #114).
+diagram frame. The forum crowd reads a diagram faster than a page of prose: when a
+post explains a path, a topology, an exchange or a rule set, draw it and keep the text
+to what the picture can't say.
+
+## Patterns
+
+Start from the example that matches the need. Each one fits the frame at full size
+(`bun test` checks this).
+
+| Need | Example | Shape of it |
+|------|---------|-------------|
+| Packet or data path | [example-cloud-dns.dot](example-cloud-dns.dot) | `LR` flow. Steps inside one box go in a `rank=same` column inside its cluster, so the row stays short |
+| Device topology | [example-topology.dot](example-topology.dot) | `TB`, 4 ranks: upstream, router, switch, hosts side by side. Hexagons for MikroTik devices, one edge colour per VLAN, thick trunks |
+| Protocol exchange | [example-dhcp-relay.dot](example-dhcp-relay.dot) | Sequence diagram via `layout=neato` with every `pos` pinned: columns are participants, rows are steps, dashed lifelines, labels as plaintext nodes above the arrows |
+| Logic or rule order | [example-firewall-input.dot](example-firewall-input.dot) | `LR` decision flow: diamonds for tests, green accept and red drop as end states, edges labelled with the value that took them |
+
+- **Sequence diagrams need `neato`.** `dot` reorders same-rank steps and bends the
+  lifelines, so pin positions instead (`pos="x,y!"`, inches) and post it with
+  `[graphviz engine=neato]`. The DHCP example was generated from a list of messages,
+  so copy its coordinates scheme: columns ~3.3in apart, rows 0.5in, about 4 rows.
+- **Keep it to one idea.** Four to eight nodes, or four sequence rows. A second idea
+  is a second diagram.
+
+Check a diagram before it goes in a draft:
+
+```bash
+bun run diagram my.dot                    # size, shape, % shown, font warnings
+bun run diagram my.dot --html preview.html  # plus a forum-sized 16:9 preview
+```
+
+It renders with `@viz-js/viz@3.0.1`, the forum's own build, and exits 1 on any
+warning. Run it from a checkout of
+[tikoci/mcp-discourse](https://github.com/tikoci/mcp-discourse).
 
 ## Layout
 
@@ -12,14 +43,13 @@ padding, and shrinks the SVG to fit both ways (`discourse-graphviz` CSS:
 desktop post that leaves about **833×455px**. Height is the usual limit: the #114
 example is 377×564px natural (283×423pt), so it shows at about 80% in a narrow
 column with empty sides (confirmed in Safari, Dec 2026). A long `LR` chain hits the
-width instead and shrinks further (63% for the same graph).
+width instead and shrinks further (63% for the same graph). The reworked example
+shows at 97%.
 
-- Aim for a **landscape shape, roughly 1.3–2.5 wide per 1 high**, and a natural
-  height **at or under ~340pt** (455px), so it renders at full size. The SVG's
-  `width`/`height` are in pt; check them after rendering.
-- `rankdir=TB` with **at most 4 ranks**, spreading sideways (clusters or side
-  branches next to each other) rather than stacking deeper. `LR` for chains of 3–5
-  nodes.
+- Fit **both limits**: natural width ≤ ~833px (625pt) and height ≤ ~455px (340pt).
+  `bun run diagram` reports the percentage; 90% or more is fine.
+- `TB` with **at most 4 ranks**, spreading sideways rather than stacking deeper.
+  `LR` for chains of 3–5 nodes, with ranksep around 0.3–0.4.
 - **At most 4 nodes per rank.** Fold a long single chain into clusters instead of
   one long row or column.
 - The graph canvas stays white (Graphviz's default `bgcolor`), and it shows as a
@@ -32,7 +62,6 @@ width instead and shrinks further (63% for the same graph).
   `label="borealis | CHR 7.26rc1\nether2 192.0.2.1/30\nloopback 10.255.0.1/32"`.
 - Edge labels for the protocol/port or link (`"DNS :53"`, `"OSPF area 0"`).
   `dir=both` when traffic flows both ways and you tested both.
-- Render locally and check, if Graphviz is available: `dot -Tpng x.dot -o x.png`.
 
 ## Base style
 
@@ -87,9 +116,11 @@ for semantic accents.
 | Container | `box3d` |
 | Tunnel (WireGuard, IPsec, EoIP, ZeroTier) | `ellipse` |
 | Internet / upstream / cloud | `ellipse` — **`shape=cloud` does not exist** (Graphviz warns and draws a box) |
-| Firewall accept / drop | edge or node accent `LawnGreen` / `Firebrick` |
+| Accept / drop | node fill `#2E8B57` / `Firebrick` with white text (`LawnGreen` only as an edge colour: white text on it is unreadable) |
+| Decision / test | `diamond`, pine → slate fill |
 | Policy, control plane, management | dashed edge, `#CF0F14` or `Maroon` |
-| Client / user | `box` with a neutral fill |
+| Client / user / end host | `box` with a neutral fill (`#707372:#2C3A43`) |
+| Sequence lifeline | `point` nodes joined by a dashed `#C8C8C7` edge |
 
 ## Don'ts
 

@@ -1,0 +1,29 @@
+digraph {
+    // Device topology: one router, one switch, VLANs on a trunk. Addresses are
+    // documentation ranges; in a real post they come from /ip/address, not memory.
+    // Pattern: TB with 4 ranks, devices as hexagons, end hosts side by side in the last
+    // rank, one edge colour per VLAN, thick edges for trunks.
+    rankdir=TB; ranksep=0.35; nodesep=0.5;
+    labelloc=t; label="Home lab: VLAN 10 (LAN) and VLAN 20 (guest) on one trunk";
+    fontname=Helvetica; fontsize=13; fontcolor="#0E0E10";
+
+    node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11,
+          fontcolor=white, penwidth=1.5, gradientangle=90];
+    edge [fontname=Helvetica, fontsize=10, fontcolor="#0E0E10",
+          color="#2C3A43", penwidth=1.8, arrowsize=0.9, dir=none];
+
+    isp [label="ISP", shape=ellipse, fillcolor="#1F417A:#012D4E"];
+    router [label="hEX router\nvlan10 192.168.10.1/24\nvlan20 192.168.20.1/24",
+            shape=hexagon, fillcolor="#015EA4:#012D4E"];
+    switch [label="CRS switch\nbridge vlan-filtering", shape=hexagon, fillcolor="#015EA4:#012D4E"];
+
+    ap [label="cAP\nSSIDs home, guest", fillcolor="#707372:#2C3A43"];
+    nas [label="NAS\n192.168.10.20", fillcolor="#707372:#2C3A43"];
+    tv [label="guest TV\nDHCP 192.168.20.x", fillcolor="#707372:#2C3A43"];
+
+    isp -> router [label=" ether1 WAN, DHCP client"];
+    router -> switch [label=" ether2 trunk: VLAN 10, 20", penwidth=3];
+    switch -> ap [label="trunk 10, 20", penwidth=3];
+    switch -> nas [label="access 10", color="#015EA4", fontcolor="#015EA4"];
+    switch -> tv [label="access 20", color="#C33366", fontcolor="#C33366"];
+}

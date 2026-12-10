@@ -1,0 +1,30 @@
+digraph {
+    // Decision flow: the defconf input chain, simplified (no ICMP, CAPsMAN loopback or
+    // untracked rules). Pattern: LR, diamonds for tests, accept/drop as end states in
+    // green/red, the "fall through" edge labelled with what did not match.
+    rankdir=LR; ranksep=0.3; nodesep=0.3;
+    labelloc=t; label="defconf input chain, simplified: first match wins";
+    fontname=Helvetica; fontsize=13; fontcolor="#0E0E10";
+
+    node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11,
+          fontcolor=white, penwidth=1.5, gradientangle=90];
+    edge [fontname=Helvetica, fontsize=10, fontcolor="#0E0E10",
+          color="#2C3A43", penwidth=1.8, arrowsize=0.9];
+
+    pkt [label="packet\nto router", shape=ellipse, fillcolor="#1F417A:#012D4E"];
+    state [label="connection-state?", shape=diamond, fillcolor="#017C65:#2C3A43"];
+    lan [label="in-interface-list\n= LAN?", shape=diamond, fillcolor="#017C65:#2C3A43"];
+
+    node [style="rounded,filled", fontcolor=white];
+    acc1 [label="accept", fillcolor="#2E8B57"];
+    drop1 [label="drop", fillcolor="Firebrick"];
+    acc2 [label="accept", fillcolor="#2E8B57"];
+    drop2 [label="drop", fillcolor="Firebrick"];
+
+    pkt -> state;
+    state -> acc1 [label="established,\nrelated"];
+    state -> drop1 [label="invalid"];
+    state -> lan [label="new"];
+    lan -> acc2 [label="yes"];
+    lan -> drop2 [label="no (WAN)"];
+}

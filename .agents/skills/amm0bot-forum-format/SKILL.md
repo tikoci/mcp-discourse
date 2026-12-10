@@ -38,10 +38,11 @@ digraph lab {
 Engines the forum keeps (checked in the cooked HTML of topic 261912, post 7):
 `dot` (default choice), `neato`, `fdp`, `osage`, `circo`, `twopi`. `sfdp`,
 `patchwork`, and `nop` silently fall back to `dot`. Required for lab/topology posts.
-Render locally before posting, either with `dot -Tsvg in.dot -o out.svg` or with
-the forum's own renderer (`@viz-js/viz@3.0.1`, Graphviz 8.0.5). The forum shows
-every diagram in a 16:9 frame (about 833×455px on desktop) and shrinks anything
-taller, so aim for a landscape shape about 340pt tall or less. Style, shapes and palette:
+The forum shows every diagram in a 16:9 frame (about 833×455px on desktop) and
+shrinks anything bigger. Check each one with `bun run diagram my.dot`, which renders
+with the forum's own Viz.js 3.0.1 and reports the size shown. Start from the example
+that fits the need: packet path, device topology, protocol exchange (a sequence via
+pinned `neato`) or decision flow. Patterns, style, shapes and palette:
 [references/graphviz.md](references/graphviz.md).
 
 ## Collapsible detail

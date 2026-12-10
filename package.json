@@ -18,7 +18,8 @@
     "lint": "biome check",
     "format": "biome format",
     "annals": "bun run src/annals.ts",
-    "tracked": "bun run src/tracked.ts"
+    "tracked": "bun run src/tracked.ts",
+    "diagram": "bun run src/diagram.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
@@ -28,6 +29,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.4.7",
     "@types/bun": "^1.3.10",
+    "@viz-js/viz": "3.0.1",
     "typescript": "^5.9.3"
   }
 }
