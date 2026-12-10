@@ -2,9 +2,9 @@
 action: reply
 target: https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/11
 post_as: Amm0
-status: pending
+status: superseded
 written_by: Claude
-posted_url:
+note: Amm0 posted a reworded version as #12, https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/12
 ---
 
 @Buckeye thanks, fixed. My Mate now links to its own topic, [My Mate application](https://forum.mikrotik.com/t/274976), since it was split out of The Dude thread.

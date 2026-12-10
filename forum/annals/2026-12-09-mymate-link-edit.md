@@ -4,9 +4,9 @@ target: https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/1
 body_file: forum/annals/274902-1.md
 body_sha256: ac4dc1580cc3dced41f6b987560aac0ba00fb36dc54334736e3608d751d6601b
 edit_reason: My Mate link moved to its own topic (reported in #11)
-status: pending
+status: posted
 written_by: Claude
-posted_url:
+posted_url: https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/1
 ---
 
 Paste source: replace the whole body of post #1 with `forum/annals/274902-1.md`
