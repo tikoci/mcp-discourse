@@ -4,9 +4,9 @@ target: https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/1
 body_file: forum/annals/274902-1.md
 body_sha256: b45f73a2a48568e3e36fa37835e3e80855fad96119942f8d1630ba6dad4bfd37
 edit_reason: Add Networka, MikroTik Manager (2GT), Squire's Live Traffic Monitor, and Winbox CSV to CDB importer; shorter intro; signals as of Dec 11; date line now 'Updated'
-status: pending
+status: posted
 written_by: Claude
-posted_url:
+posted_url: https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/1
 ---
 
 Paste source: replace the whole body of post #1 with `forum/annals/274902-1.md`
