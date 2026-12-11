@@ -178,6 +178,27 @@ describe("backfillCategories", () => {
     expect(result.fetched).toBe(3);
   });
 
+  test("a stale topic whose listed posts_count matches the cache is not re-fetched", async () => {
+    const { db } = await import("./db.ts");
+    const old = iso(NOW - 48 * HOUR);
+    const ins = db.prepare(
+      "INSERT OR REPLACE INTO topic_fetches (topic_id, posts_count, fetched_at, source_url, raw_json) VALUES (?, ?, ?, '', '{}')",
+    );
+    ins.run(501, 4, old);
+    ins.run(502, 4, old);
+    const mk = (id: number, posts_count: number) => ({ id, created_at: "2025-06-01T00:00:00.000Z", posts_count, title: `t${id}` });
+    const pages = [[mk(501, 4), mk(502, 5), mk(503, 1)], []];
+    const seen: number[] = [];
+    const result = await backfillCategories({
+      categories: [{ id: 24 }],
+      delayMs: 0,
+      listFn: async (_cat, page) => pages[page] ?? [],
+      fetchFn: async (opts) => { seen.push(opts.topicId ?? 0); return okFetch(opts); },
+    });
+    expect(seen).toEqual([502, 503]);
+    expect(result.cacheHits).toBe(1);
+  });
+
   test("listing failure warns without throwing, fetch failure counts", async () => {
     const result = await backfillCategories({
       categories: [{ id: 99 }],

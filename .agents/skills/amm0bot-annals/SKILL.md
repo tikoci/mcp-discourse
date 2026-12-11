@@ -94,7 +94,8 @@ Sections are by **who uses the tool** (Amm0, Dec 2026 — replaced nine topic bu
    libraries. Amm0's own tikoci projects are listed (named in this section's note),
    each needing its own forum thread like anyone else's.
 
-Most of the category qualifies. What stays out: questions, hardware, script snippets,
+Most of the category qualifies. What stays out: questions, hardware, RouterOS scripts
+(snippets or packaged in a repo — Amm0, Dec 2026: scripts would be a separate index),
 events, deleted or withdrawn posts, archived/retired projects, patched or
 redistributed MikroTik binaries, tools that aren't RouterOS-specific, and posts with
 no product page, repo, or price anywhere. Tools outside category 24 qualify when
@@ -162,9 +163,12 @@ re-verifies every row.
 
 ## A maintenance pass
 
-1. Refresh the archive: re-run the import against the most recent export
-   (`bun run import -- --root <latest user_archive-Amm0-* dir> --user Amm0`;
-   unchanged CSVs are skipped, and the category-24 backfill picks up new topics).
+1. Refresh category 24 in the archive (about 10 s):
+   `bun run import -- --root <latest user_archive-Amm0-* dir> --user Amm0 --no-fetch-threads --fetch-categories 24`.
+   Unchanged CSVs are skipped, and the category backfill re-fetches only topics that
+   are new or whose post count changed. Leave out `--no-fetch-threads` only for a full
+   archive refresh: it re-fetches every thread Amm0/Amm0Bot posted in (~3,000) whose
+   cache is over 24h old, which takes an hour or more.
    Then `discourse_get_thread` topic 274902 with `refresh: true` and handle every
    reply since the last pass.
 2. `bun run annals -- --sweep` and work its three lists:
@@ -182,8 +186,10 @@ re-verifies every row.
    `annals.json`, run `bun run annals`, and diff against the baseline.
 5. Draft in `forum/annals/` (see `amm0bot`): an `edit` draft with
    `body_file: forum/annals/274902-1.md`, `edit_reason`, and the `body_sha256` that
-   `bun run annals` printed, plus a `reply` draft summarizing
-   what changed and thanking whoever asked (@-mention them).
+   `bun run annals` printed. A `reply` draft only when someone in the thread asked for
+   the change (thank and @-mention them). Rows the sweep found get no announcement
+   (Amm0, Dec 2026): a reply listing new tools reads as promotion for them, and
+   `annals.json` with its git history is the full record for anyone digging deeper.
 6. Just before posting, re-fetch the raw post and compare with the baseline: any
    difference is a forum edit made during the pass — fold it in and re-approve.
    After posting, confirm the raw post matches `forum/annals/274902-1.md`
@@ -207,14 +213,22 @@ forum.mikrotik.com's `max_post_length` is 32,000 characters; `bun run annals` pr
 the length and fails over it (a test checks too). Tool links render as
 `https://forum.mikrotik.com/t/<id>` (redirects to the slug URL) to save space —
 `topic_url` stays in the JSON. When the table outgrows one post, split by section
-into a second Amm0Bot post rather than trimming rows. As of Dec 11, 2026 (90 rows,
-fresh signals) the post is at 31,885 — the next row or two will need that split, or
-the Extended List below; ask Amm0 which.
+into a second Amm0Bot post rather than trimming rows.
+
+As of Dec 11, 2026 (90 rows, fresh signals) the post is at 31,885. Amm0's plan (Dec
+2026, loose — likely in the next round or two): keep 32,000 as the post's limit and
+make room by **curation**, not a second post. Tighter acceptance rules, applied
+fairly, leave trivial or unready projects out of the post; `annals.json` (perhaps
+rendered as a GitHub page) stays the full list and is linked from the thread. The
+rules aren't settled — the Extended List criteria below are a starting point. Bring
+a proposal to Amm0 before the next addition that would go over.
 
 ## Open ideas (not built)
 
-- **Extended List** (proposed Dec 2026, not yet adopted by Amm0) — when post #1 nears
-  `max_post_length`, rows move to a second Amm0Bot post by these rules, any one of:
+- **Extended List** (proposed Dec 2026, not adopted; Amm0 prefers curation with the
+  JSON as the full list — see Post length, but these criteria may seed the acceptance
+  rules) — when post #1 nears `max_post_length`, rows move to a second Amm0Bot post by
+  these rules, any one of:
   1. *Can't get it* — unreleased, no download/site/repo link, or available only on request.
   2. *Terms unknown* — neither license nor price confirmed.
   3. *No license* — public source with no license file or stated license (closed

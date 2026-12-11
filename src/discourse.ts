@@ -625,7 +625,7 @@ export async function backfillCategories(options: CategoryBackfillOptions): Prom
   const result: CategoryBackfillResult = { attempted: 0, fetched: 0, cacheHits: 0, failed: 0, warnings: [] };
 
   // List phase first so progress totals are known up front.
-  const queue: Array<{ topicId: number; categoryId: number }> = [];
+  const queue: Array<{ topicId: number; categoryId: number; postsCount: number | null }> = [];
   for (const { id: categoryId, since } of categories) {
     try {
       const listed: CategoryTopic[] = [];
@@ -636,17 +636,25 @@ export async function backfillCategories(options: CategoryBackfillOptions): Prom
         if (delayMs > 0) await delay(delayMs);
       }
       const selected = selectCategoryTopics(listed, { since: since ?? globalSince, limit });
-      for (const t of selected) queue.push({ topicId: t.id, categoryId });
+      for (const t of selected) queue.push({ topicId: t.id, categoryId, postsCount: t.posts_count });
     } catch (err) {
       result.warnings.push(`category ${categoryId}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
-  const { fresh, stale } = planThreadBackfill(
+  const { stale } = planThreadBackfill(
     queue.map((q) => q.topicId), loadFetchTimes(queue.map((q) => q.topicId)), ttlMs);
-  const staleSet = new Set(stale);
-  const fetchQueue = refresh ? queue : queue.filter((q) => staleSet.has(q.topicId));
-  result.cacheHits = refresh ? 0 : fresh.length;
+  // A stale topic whose listed posts_count matches the cached one has no new posts:
+  // keep the cache instead of re-fetching it. (Edits don't change posts_count; the
+  // 24h TTL path — fetchTopic, discourse_get_thread, `annals --signals` — still sees them.)
+  const cachedCounts = loadCachedPostCounts(stale);
+  const listedCounts = new Map(queue.map((q) => [q.topicId, q.postsCount]));
+  const changed = new Set(stale.filter((id) => {
+    const listed = listedCounts.get(id);
+    return listed == null || cachedCounts.get(id) !== listed;
+  }));
+  const fetchQueue = refresh ? queue : queue.filter((q) => changed.has(q.topicId));
+  result.cacheHits = refresh ? 0 : queue.length - fetchQueue.length;
   result.attempted = fetchQueue.length;
 
   for (const [i, { topicId, categoryId }] of fetchQueue.entries()) {
@@ -686,6 +694,16 @@ function loadFetchTimes(topicIds: number[]): Map<number, string | null> {
   for (const id of topicIds) {
     const row = stmt.get(id) as { topic_id: number; fetched_at: string } | null;
     map.set(id, row?.fetched_at ?? null);
+  }
+  return map;
+}
+
+function loadCachedPostCounts(topicIds: number[]): Map<number, number | null> {
+  const map = new Map<number, number | null>();
+  const stmt = db.prepare("SELECT posts_count FROM topic_fetches WHERE topic_id = ?");
+  for (const id of topicIds) {
+    const row = stmt.get(id) as { posts_count: number | null } | null;
+    if (row) map.set(id, row.posts_count);
   }
   return map;
 }

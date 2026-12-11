@@ -149,6 +149,9 @@ automatically on every import, so release notes, commentary, and community
 tools stay searchable even with no posts of your own there. Trim with a
 per-category date (`--fetch-categories "5:2025-10-22,24"`), a global
 `--category-since`, or `--category-limit`; `--no-fetch-categories` skips.
+A listed topic is re-fetched only when it is new or its post count differs from
+the cached copy, so a category refresh is quick
+(`--no-fetch-threads --fetch-categories 24` takes seconds).
 
 After the CSV ingest, the importer backfills the **full thread for every topic
 you've posted in** (live `forum.mikrotik.com` fetch, cached 24h in

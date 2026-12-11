@@ -33,5 +33,7 @@ The live post (fetched 2026-12-11) matched the previous render. Changes:
   - Utilities, after winbox4-cdb-editor: **Winbox CSV to CDB importer** (275023) —
     single Python file, repo has no license file (same wording as the Splunk row).
 - **Triage:** 275022 (wifi-qcom-ac VLAN reconcile — RouterOS scripts run from
-  CAPsMAN, MIT repo) marked `scope` for Amm0 to rule on; not added.
+  CAPsMAN, MIT repo) marked `out`: scripts belong in a separate index (Amm0).
+- **No announcement reply** (Amm0): new rows aren't announced in the thread; the
+  JSON diff on GitHub is the record.
 - **Signals** re-snapshotted as of December 11.

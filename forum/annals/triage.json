@@ -448,8 +448,8 @@
   {
     "topic_id": 275022,
     "title": "Keeping SSIDs on the right VLAN with CAPsMAN and wifi-qcom-ac",
-    "decision": "scope",
-    "note": "RouterOS script packages: CAPsMAN controller scripts that reconcile wifi-qcom-ac CAP bridge-port VLANs over SSH; MIT repo dko-strd/wifi-qcom-ac-reconciliation",
+    "decision": "out",
+    "note": "RouterOS scripts (CAPsMAN wifi-qcom-ac VLAN reconcile, MIT repo dko-strd/wifi-qcom-ac-reconciliation); scripts belong in a separate index, per Amm0",
     "date": "2026-12-11"
   }
 ]
