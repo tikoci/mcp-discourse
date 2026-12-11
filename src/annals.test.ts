@@ -8,7 +8,7 @@
 import { describe, expect, test } from "bun:test";
 import path from "node:path";
 import {
-  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals,
+  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals, lastUpdated,
   type SweepTopic, sweep, TRIAGE_DECISIONS, type TriageEntry, topicLink, UNLISTED_REASONS, type UnlistedEntry, visibleLength,
 } from "./annals.ts";
 
@@ -188,9 +188,10 @@ describe("annals.json", async () => {
     }
   });
 
-  test("renders the post-wide checked date in long form", () => {
+  test("renders the Updated date in long form, from the latest date in the data", () => {
     expect(formatCheckedDate("2026-12-05")).toBe("December 5, 2026");
-    expect(renderAnnals(annals)).toContain(`Last checked ${formatCheckedDate(annals.last_checked)}.`);
+    expect(renderAnnals(annals)).toContain(`Updated ${formatCheckedDate(lastUpdated(annals))}.`);
+    expect(lastUpdated(annals) >= annals.last_checked).toBe(true);
   });
 });
 

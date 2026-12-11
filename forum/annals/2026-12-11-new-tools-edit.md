@@ -2,15 +2,15 @@
 action: edit
 target: https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/1
 body_file: forum/annals/274902-1.md
-body_sha256: c07294c741ee0a84a247cc4b63152b0995db3b61ba0574efb0e8fd65e4a69153
-edit_reason: Add Networka, MikroTik Manager (2GT), Squire's Live Traffic Monitor, and Winbox CSV to CDB importer; shorter intro; signals as of Dec 11
+body_sha256: b45f73a2a48568e3e36fa37835e3e80855fad96119942f8d1630ba6dad4bfd37
+edit_reason: Add Networka, MikroTik Manager (2GT), Squire's Live Traffic Monitor, and Winbox CSV to CDB importer; shorter intro; signals as of Dec 11; date line now 'Updated'
 status: pending
 written_by: Claude
 posted_url:
 ---
 
 Paste source: replace the whole body of post #1 with `forum/annals/274902-1.md`
-(90 rows, 0 problems, 31,885 of 32,000 characters). Approval covers the
+(90 rows, 0 problems, 31,881 of 32,000 characters). Approval covers the
 `body_sha256` above.
 
 The live post (fetched 2026-12-11) matched the previous render. Changes:
@@ -37,3 +37,6 @@ The live post (fetched 2026-12-11) matched the previous render. Changes:
 - **No announcement reply** (Amm0): new rows aren't announced in the thread; the
   JSON diff on GitHub is the record.
 - **Signals** re-snapshotted as of December 11.
+- **Date line:** "Last checked December 5, 2026" → "Updated December 11, 2026", computed
+  from the latest date in the data. The full re-verify date (`last_checked`, Dec 5)
+  stays in the JSON.

@@ -15,7 +15,10 @@ Amm0's approval of the exact text.
 `forum/annals/annals.json` — never hand-edit the forum post or the rendered file.
 
 - `caps` — per-column maximums in **visible** characters.
-- `intro`, `last_checked` (ISO date), `checked_note`, `rules` — the post's prose. `rules` is
+- `intro`, `checked_note`, `rules` — the post's prose. The post's "Updated" date is
+  computed at render (`lastUpdated()`): the latest of any row's `checked`/`thread_read`,
+  `signals_as_of`, an `unlisted` date, and `last_checked` — never set by hand.
+- `last_checked` (ISO date) — the last pass that re-verified **every** row. JSON only. `rules` is
   now just an invitation to reply with suggestions, corrections, and requests; the rubric
   below is not restated in the post (see Post prose).
 - `signals_as_of` — date of the popularity snapshot; when set, the post says what the counts are.
@@ -158,8 +161,9 @@ For each changed fact (price, license, availability, features):
 2. Set the row's `checked` to today and `evidence` to the URL that shows it.
 3. Wording-only trims change neither `checked` nor `evidence`.
 
-`last_checked` (the post-wide "Last checked" line) moves **only** after a pass that
-re-verifies every row.
+`last_checked` moves **only** after a pass that re-verifies every row. It is no longer
+rendered (Dec 11, 2026: a "Last checked December 5" line read as stale after a week of
+additions); the post shows the computed "Updated" date instead.
 
 ## A maintenance pass
 

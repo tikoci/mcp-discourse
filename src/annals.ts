@@ -73,6 +73,7 @@ export type Annals = {
   post_number: number;
   caps: { tool: number; runs_as: number; license: number; main_use: number; links: number };
   intro: string;
+  /** ISO date of the last pass that re-verified every row; not rendered (see lastUpdated). */
   last_checked: string;
   checked_note: string;
   /** Short invitation to reply with suggestions, corrections, and requests (the rubric itself lives in the skill). */
@@ -159,8 +160,19 @@ export function formatCheckedDate(iso: string): string {
   });
 }
 
+/**
+ * The post's "Updated" date: the latest date anywhere in the data (full re-check, a row's
+ * checked/thread_read, the signals snapshot, an unlisted entry), so it moves with every
+ * pass without anyone remembering to set it. ISO dates compare as strings.
+ */
+export function lastUpdated(a: Annals): string {
+  const dates = [a.last_checked, a.signals_as_of, ...a.unlisted.map((u) => u.date)];
+  for (const s of a.sections) for (const r of s.rows) dates.push(r.checked, r.thread_read);
+  return dates.filter((d): d is string => Boolean(d)).sort().at(-1) ?? a.last_checked;
+}
+
 export function renderAnnals(a: Annals): string {
-  const parts = [a.intro, `Last checked ${formatCheckedDate(a.last_checked)}. ${a.checked_note}`];
+  const parts = [a.intro, `Updated ${formatCheckedDate(lastUpdated(a))}. ${a.checked_note}`];
   if (a.rules) parts.push(a.rules);
   if (a.signals_as_of) {
     parts.push(`👍 ❤️ 👎 are reactions on each thread’s first post and ★ is GitHub stars, as of ${formatCheckedDate(a.signals_as_of)}. Threads carried over from the old forum show no reactions. Neither count sets row order.`);
