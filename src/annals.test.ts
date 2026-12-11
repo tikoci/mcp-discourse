@@ -8,7 +8,7 @@
 import { describe, expect, test } from "bun:test";
 import path from "node:path";
 import {
-  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals, renderUnlisted,
+  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals,
   type SweepTopic, sweep, TRIAGE_DECISIONS, type TriageEntry, topicLink, UNLISTED_REASONS, type UnlistedEntry, visibleLength,
 } from "./annals.ts";
 
@@ -153,20 +153,15 @@ describe("sweep", () => {
   });
 });
 
-describe("renderUnlisted", () => {
-  test("groups by reason, links the thread only, and is empty with no entries", () => {
-    expect(renderUnlisted([])).toBe("");
-    const out = renderUnlisted([
-      { tool: "Gone", topic_id: 2, topic_url: "u", reason: "unavailable", note: "site 404", date: "2026-12-08" },
-      { tool: "Mine", topic_id: 1, topic_url: "u", reason: "request", date: "2026-12-10" },
-    ]);
-    expect(out).toBe([
-      "> **Unlisted** — 3rd party tools threads not in the table.",
-      ">",
-      "> - At the author’s request: [Mine](https://forum.mikrotik.com/t/1)",
-      "> - Unavailable when checked: [Gone](https://forum.mikrotik.com/t/2) (site 404)",
-    ].join("\n"));
-  });
+test("unlisted entries are never rendered", () => {
+  const a: Annals = {
+    topic_id: 1, post_number: 1, intro: "I", last_checked: "2026-12-08", checked_note: "N",
+    caps: { tool: 64, runs_as: 64, license: 96, main_use: 128, links: 64 }, sections: [],
+    unlisted: [{ tool: "OptedOut", topic_id: 7, topic_url: "u", reason: "request", date: "2026-12-10" }],
+  };
+  const out = renderAnnals(a);
+  expect(out).not.toContain("OptedOut");
+  expect(out).not.toContain("/t/7");
 });
 
 describe("annals.json", async () => {

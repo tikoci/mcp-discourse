@@ -15,7 +15,9 @@ Amm0's approval of the exact text.
 `forum/annals/annals.json` — never hand-edit the forum post or the rendered file.
 
 - `caps` — per-column maximums in **visible** characters.
-- `intro`, `last_checked` (ISO date), `checked_note`, `rules` (the rubric, see below) — the post's prose.
+- `intro`, `last_checked` (ISO date), `checked_note`, `rules` — the post's prose. `rules` is
+  now just an invitation to reply with suggestions, corrections, and requests; the rubric
+  below is not restated in the post (see Post prose).
 - `signals_as_of` — date of the popularity snapshot; when set, the post says what the counts are.
 - `sections[].rows[]` — one row per **product**:
   `tool`, `topic_url`, `runs_as`, `license`, `main_use`, `links[{label,url}]`, plus
@@ -25,8 +27,9 @@ Amm0's approval of the exact text.
   `evidence` (URL backing the last price/license/availability/feature change),
   `thread_read` (ISO date the thread was read through with nothing to change — quiets
   the sweep without claiming a re-check). `signals` is written by `--signals`, never by hand.
-- `unlisted[]` — category-24 tools with no row, rendered as the **Unlisted** note at the
-  bottom with their forum thread link only: `tool`, `topic_id`, `topic_url`, `reason`
+- `unlisted[]` — category-24 tools deliberately left out of the table. **Not rendered**:
+  the post never names them; the entry only keeps the sweep from offering the topic
+  again. `tool`, `topic_id`, `topic_url`, `reason`
   (`request` — the author opted out; `unavailable` — announced, but its links failed
   when checked), `note` (what failed, for `unavailable`), `date`, `evidence` (the request
   post or the failing page).
@@ -72,8 +75,8 @@ Counting: Unicode grapheme clusters as rendered, link labels not URLs, `**`/`` `
 excluded (`visibleLength()` in `src/annals.ts`). A cap is a ceiling, not a target.
 Caps were set in Dec 2026 from Amm0's proposal (#4) and a Codex review: 96 keeps
 commercial terms intact, 128 stops vendor feature lists from making one row eight
-lines tall. Change them only with Amm0, in `caps`, and update the sentence in
-`checked_note` that announces them.
+lines tall. Change them only with Amm0, in `caps`. The post stopped announcing the caps
+on Dec 11, 2026 to save room under `max_post_length`.
 
 ## Scope and sections
 
@@ -107,9 +110,11 @@ tool's favour when deciding. Announced-but-unavailable projects go in `unlisted`
 
 ## The rubric
 
-Amm0 set these in Dec 2026, after two authors asked to be removed (#13–#28). The post's
-`rules` paragraph states them. **Disputes get pointed at the rubric, not relitigated
-case by case** — a reply quotes the rule; it doesn't re-argue it.
+Amm0 set these in Dec 2026, after two authors asked to be removed (#13–#28). They live
+here, not in the post: on Dec 11, 2026 Amm0 took the rules paragraph and the Unlisted
+note out of post #1 to end the back-and-forth (#28 and #33 objected that a list of
+removed tools still names them). **Disputes get pointed at the rubric, not relitigated
+case by case** — a reply links it if needed; it doesn't re-argue it.
 
 1. **Amm0 owns the rubric; Amm0Bot applies it.** The index is for the forum's readers,
    not a promotion channel for the tools.
@@ -120,16 +125,24 @@ case by case** — a reply quotes the rule; it doesn't re-argue it.
    that thread; the next sweep picks the change up.
 4. **Listed in full or not at all.** No partial opt-outs — no dropping links, signals,
    or cells for one tool. An author who wants any of that removed is asking to be unlisted.
-5. **Opt-out moves a tool to Unlisted.** On the author's request, the row comes out of
-   the table and the tool goes in `unlisted` with `reason: "request"`, named with its
-   forum thread link only. It stays there while the thread is in the 3rd party tools
-   category; when the thread is deleted or moved out, the sweep lists it under **Gone**
-   and the entry is dropped. A request has to come from the tool's author (the
-   thread's poster or someone they name there).
+5. **Opt-out removes the tool entirely.** On the author's request, the row comes out of
+   the table and the tool goes in `unlisted` with `reason: "request"` — a JSON-only
+   record that keeps it from being re-added; the post doesn't name it anywhere. It stays
+   there while the thread is in the 3rd party tools category; when the thread is deleted
+   or moved out, the sweep lists it under **Gone** and the entry is dropped. A request
+   has to come from the tool's author (the thread's poster or someone they name there).
+   The reply confirming it is one line; don't explain the process in the thread.
 6. **Signals stay.** Reactions and stars are forum and GitHub data, shown as a dated
    snapshot that never sets order. Amm0 accepts that reactions skew (old-forum threads
    have none); the post says so.
 7. **MikroTik staff can overrule any of this.** A MikroTik employee's request is honored.
+
+## Post prose
+
+The prose above the tables stays short and open: what the list is, where the facts
+come from, "suggestions, corrections, and requests are welcome as replies below", and
+the signals sentence. Process (opt-outs, rules, who overrules whom) stays in this skill
+and in replies to the person asking — not in post #1.
 
 ## Corrections
 
@@ -194,7 +207,9 @@ forum.mikrotik.com's `max_post_length` is 32,000 characters; `bun run annals` pr
 the length and fails over it (a test checks too). Tool links render as
 `https://forum.mikrotik.com/t/<id>` (redirects to the slug URL) to save space —
 `topic_url` stays in the JSON. When the table outgrows one post, split by section
-into a second Amm0Bot post rather than trimming rows.
+into a second Amm0Bot post rather than trimming rows. As of Dec 11, 2026 (90 rows,
+fresh signals) the post is at 31,885 — the next row or two will need that split, or
+the Extended List below; ask Amm0 which.
 
 ## Open ideas (not built)
 

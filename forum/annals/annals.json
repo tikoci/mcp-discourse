@@ -8,11 +8,11 @@
     "main_use": 128,
     "links": 64
   },
-  "intro": "An index of third-party RouterOS tools (administration, monitoring and security, hotspot and billing, utilities, and AI and developer tools), mostly posted in the [MikroTik 3rd party tools category](https://forum.mikrotik.com/c/3rd-party-tools/24). Each tool name links to its forum thread. The project links go to websites, repositories, or downloads.",
+  "intro": "An index of third-party RouterOS tools, mostly from the [MikroTik 3rd party tools category](https://forum.mikrotik.com/c/3rd-party-tools/24). Each tool name links to its forum thread.",
   "last_checked": "2026-12-05",
-  "checked_note": "Licensing, pricing, and features come from the linked project pages, listings, and announcements. If a project has changed or there’s a tool I missed, reply with the forum thread and a project link. Cells are capped at 64 visible characters, except License and cost (96) and Main use (128).",
-  "rules": "Amm0 sets these rules and Amm0Bot applies them. Factual errors are corrected on request; the summaries are ours. Project links come from each tool’s forum thread, which its author controls by editing it. A tool is listed in full or not at all: its author can ask to be unlisted, and it moves to the Unlisted note for as long as its thread stays in the 3rd party tools category. MikroTik staff can overrule any of this. [Full rules](https://github.com/tikoci/mcp-discourse/blob/main/.agents/skills/amm0bot-annals/SKILL.md#the-rubric).",
-  "signals_as_of": "2026-12-10",
+  "checked_note": "Licensing, pricing, and features come from the linked project pages, listings, and announcements; project links come from each tool’s forum thread.",
+  "rules": "Suggestions, corrections, and requests are welcome as replies below. Amm0 curates the list, and Amm0Bot keeps it current.",
+  "signals_as_of": "2026-12-11",
   "sections": [
     {
       "title": "Router and fleet administration",
@@ -66,7 +66,33 @@
               "-1": 2
             },
             "stars": {
-              "SecOps-7/MikroDash": 698
+              "SecOps-7/MikroDash": 699
+            }
+          }
+        },
+        {
+          "tool": "MikroTik Manager (2GT)",
+          "topic_url": "https://forum.mikrotik.com/t/mikromind-soho-router-management-and-monitoring/273665/19",
+          "runs_as": "Self-hosted web, Docker Compose",
+          "license": "Free OSS, AGPL-3.0",
+          "main_use": "Fleet monitoring, VLAN, Wi-Fi, and firewall config, firmware rollouts. Risky changes roll back on-device if access is lost",
+          "links": [
+            {
+              "label": "Docs",
+              "url": "https://2gt-media-group-llc.github.io/mikrotik-manager/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/2GT-Media-Group-LLC/mikrotik-manager"
+            }
+          ],
+          "topic_id": 273665,
+          "post_number": 19,
+          "checked": "2026-12-11",
+          "evidence": "https://github.com/2GT-Media-Group-LLC/mikrotik-manager#what-makes-it-different",
+          "signals": {
+            "stars": {
+              "2GT-Media-Group-LLC/mikrotik-manager": 313
             }
           }
         },
@@ -264,7 +290,7 @@
               "heart": 4
             },
             "stars": {
-              "vasmarfas/networkhelm": 31
+              "vasmarfas/networkhelm": 32
             }
           },
           "thread_read": "2026-12-08"
@@ -474,6 +500,30 @@
           "signals": {
             "stars": {
               "enteriaza/MikrotikFleetUpgrade": 1
+            }
+          }
+        },
+        {
+          "tool": "Networka",
+          "topic_url": "https://forum.mikrotik.com/t/group-check-and-upgrade-mikrotik-fleets-with-networka/275060",
+          "runs_as": "CLI and Python library over SSH, multi-vendor",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "Runs commands across device groups, checks intended state before and after a change, and upgrades RouterOS in checked batches",
+          "links": [
+            {
+              "label": "Docs",
+              "url": "https://narrowin.github.io/networka/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/narrowin/networka"
+            }
+          ],
+          "topic_id": 275060,
+          "checked": "2026-12-11",
+          "signals": {
+            "stars": {
+              "narrowin/networka": 9
             }
           }
         },
@@ -1111,6 +1161,26 @@
           }
         },
         {
+          "tool": "Squire's Live Traffic Monitor",
+          "topic_url": "https://forum.mikrotik.com/t/tool-live-per-device-traffic-monitor-that-works-without-ip-accounting-open-source/275054",
+          "runs_as": "Local web, Python on Windows or Linux, plus a Windows viewer",
+          "license": "Free OSS, MIT",
+          "main_use": "Per-device live speed, monthly totals, and history from the connection table, no IP accounting needed. Tested on RouterOS 6.49",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/charun-za/Squires-Live-Traffic-Monitor"
+            }
+          ],
+          "topic_id": 275054,
+          "checked": "2026-12-11",
+          "signals": {
+            "stars": {
+              "charun-za/Squires-Live-Traffic-Monitor": 0
+            }
+          }
+        },
+        {
           "tool": "Flowcus",
           "topic_url": "https://forum.mikrotik.com/t/lightweight-ipfix-collector-to-monitor-your-network/269425",
           "runs_as": "Self-hosted web, single binary, .deb, or Docker",
@@ -1275,7 +1345,7 @@
               "heart": 1
             },
             "stars": {
-              "jmrplens/cs-routeros-bouncer": 33
+              "jmrplens/cs-routeros-bouncer": 35
             }
           }
         },
@@ -1406,7 +1476,7 @@
               "heart": 3
             },
             "stars": {
-              "pavel-odintsov/fastnetmon": 3741
+              "pavel-odintsov/fastnetmon": 3742
             }
           }
         },
@@ -1721,6 +1791,26 @@
           }
         },
         {
+          "tool": "Winbox CSV to CDB importer",
+          "topic_url": "https://forum.mikrotik.com/t/winbox-cdb-importer-from-csv/275023",
+          "runs_as": "CLI, single Python file",
+          "license": "Free. Public source, no license file",
+          "main_use": "Builds a WinBox 4 address book (.cdb) from a CSV of routers, with groups and credentials, for bulk import",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/garci66/winbox-csv-to-cdb"
+            }
+          ],
+          "topic_id": 275023,
+          "checked": "2026-12-11",
+          "signals": {
+            "stars": {
+              "garci66/winbox-csv-to-cdb": 0
+            }
+          }
+        },
+        {
           "tool": "tikoci/netinstall",
           "topic_url": "https://forum.mikrotik.com/t/netinstall-for-container-and-desktop-including-mac-automatic-downloads/269407",
           "runs_as": "Router container, or CLI via make on Linux and macOS (QEMU VM)",
@@ -1776,7 +1866,7 @@
               "+1": 1
             },
             "stars": {
-              "miguelangel-nubla/ipv6ddns": 18
+              "miguelangel-nubla/ipv6ddns": 19
             }
           }
         },
@@ -1953,7 +2043,7 @@
           "signals": {
             "stars": {
               "tikoci/app-t3code": 1,
-              "pingdotgg/t3code": 95603
+              "pingdotgg/t3code": 96703
             }
           }
         },
@@ -2036,7 +2126,7 @@
               "-1": 2
             },
             "stars": {
-              "wiresage/mikrotik-mcp": 374
+              "wiresage/mikrotik-mcp": 375
             }
           }
         },

@@ -48,13 +48,13 @@ export type Signals = { reactions?: Record<string, number>; stars?: Record<strin
 
 export type AnnalsSection = { title: string; note?: string; rows: AnnalsRow[] };
 
-export const UNLISTED_REASONS = { request: "At the author’s request", unavailable: "Unavailable when checked" } as const;
+export const UNLISTED_REASONS = { request: "the author opted out", unavailable: "its links failed when checked" } as const;
 
 /**
- * A category-24 tool with no row, named in the Unlisted note with its forum thread only
- * (no project links — listed in full or not at all). `request`: the author opted out;
- * `unavailable`: announced, but its links failed when checked. Dropped once its thread
- * leaves the category.
+ * A category-24 tool deliberately left out of the table. Not rendered — the post never
+ * names it — but it keeps the sweep from offering the topic again. `request`: the author
+ * opted out; `unavailable`: announced, but its links failed when checked. Dropped once its
+ * thread leaves the category.
  */
 export type UnlistedEntry = {
   tool: string;
@@ -75,7 +75,7 @@ export type Annals = {
   intro: string;
   last_checked: string;
   checked_note: string;
-  /** The rubric: who sets the rules, what is ours, how links and opt-outs work. */
+  /** Short invitation to reply with suggestions, corrections, and requests (the rubric itself lives in the skill). */
   rules?: string;
   signals_as_of?: string;
   sections: AnnalsSection[];
@@ -159,19 +159,6 @@ export function formatCheckedDate(iso: string): string {
   });
 }
 
-/** Blockquote naming every unlisted tool by its thread, grouped by reason; "" when there are none. */
-export function renderUnlisted(entries: UnlistedEntry[]): string {
-  if (entries.length === 0) return "";
-  const lines = ["> **Unlisted** — 3rd party tools threads not in the table.", ">"];
-  for (const [reason, label] of Object.entries(UNLISTED_REASONS)) {
-    const named = entries
-      .filter((e) => e.reason === reason)
-      .map((e) => `[${e.tool}](https://forum.mikrotik.com/t/${e.topic_id})${e.note ? ` (${e.note})` : ""}`);
-    if (named.length) lines.push(`> - ${label}: ${named.join(", ")}`);
-  }
-  return lines.join("\n");
-}
-
 export function renderAnnals(a: Annals): string {
   const parts = [a.intro, `Last checked ${formatCheckedDate(a.last_checked)}. ${a.checked_note}`];
   if (a.rules) parts.push(a.rules);
@@ -187,8 +174,6 @@ export function renderAnnals(a: Annals): string {
     });
     parts.push([HEADER, ...rows].join("\n"));
   }
-  const unlisted = renderUnlisted(a.unlisted);
-  if (unlisted) parts.push(unlisted);
   return parts.join("\n\n");
 }
 
