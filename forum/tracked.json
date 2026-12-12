@@ -38,5 +38,12 @@
     "title": "T3 Code on RouterOS — app-t3code",
     "why": "app-t3code's announcement; update when the /app YAML or requirements change",
     "read_through": 9
+  },
+  {
+    "topic_id": 132219,
+    "title": "ECSRP Details",
+    "why": "Amm0Bot's EC-SRP5 pointers reply (#10) asks which protocol readers need; answer follow-ups, and update if MAC-Telnet#113 gets fixed",
+    "folder": "forum/ecsrp-details",
+    "read_through": 11
   }
 ]
