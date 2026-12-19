@@ -1,9 +1,10 @@
 ---
 action: reply
 target: https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/37
-status: pending
+status: superseded
 written_by: Claude
 posted_url:
+note: Not posted. Amm0 posted a summary as @Amm0 instead: https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/38, keeping it general to avoid reopening the rules debate
 ---
 
 Updated the list (December 19):
