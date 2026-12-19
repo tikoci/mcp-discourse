@@ -420,8 +420,8 @@
     "topic_id": 165390,
     "title": "Mikrotik Mass Update",
     "decision": "out",
-    "note": "Archived; the author moved to Tikpilot, which has a row",
-    "date": "2026-12-08"
+    "note": "Archived; superseded by rollopack's Tikpilot² (no thread yet). Not maximdr86's Tikpilot row",
+    "date": "2026-12-19"
   },
   {
     "topic_id": 160474,
@@ -451,5 +451,26 @@
     "decision": "out",
     "note": "RouterOS scripts (CAPsMAN wifi-qcom-ac VLAN reconcile, MIT repo dko-strd/wifi-qcom-ac-reconciliation); scripts belong in a separate index, per Amm0",
     "date": "2026-12-11"
+  },
+  {
+    "topic_id": 271115,
+    "title": "Another WireGuard manager",
+    "decision": "out",
+    "note": "Retired Dec 18, 2026 (WireGuard Peer Manager); superseded by rollopack's Tikpilot², which has no thread of its own yet",
+    "date": "2026-12-19"
+  },
+  {
+    "topic_id": 273087,
+    "title": "MikroKasm: WebFig reimagined",
+    "decision": "watch",
+    "note": "Admin: unreleased browser prototype, no links. Was a row until Dec 19, 2026; moved out to make room under max_post_length. Re-add when released",
+    "date": "2026-12-19"
+  },
+  {
+    "topic_id": 274893,
+    "title": "MikroPanel",
+    "decision": "watch",
+    "note": "Admin: license, pricing and hosting model unverified; site returned 406 to a fetch on Dec 19, 2026. Was a row until then; re-add when terms are stated",
+    "date": "2026-12-19"
   }
 ]

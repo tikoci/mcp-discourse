@@ -12,7 +12,7 @@
   "last_checked": "2026-12-05",
   "checked_note": "Licensing, pricing, and features come from the linked project pages, listings, and announcements; project links come from each tool’s forum thread.",
   "rules": "Suggestions, corrections, and requests are welcome as replies below. Amm0 curates the list, and Amm0Bot keeps it current.",
-  "signals_as_of": "2026-12-11",
+  "signals_as_of": "2026-12-19",
   "sections": [
     {
       "title": "Router and fleet administration",
@@ -66,7 +66,7 @@
               "-1": 2
             },
             "stars": {
-              "SecOps-7/MikroDash": 699
+              "SecOps-7/MikroDash": 711
             }
           }
         },
@@ -92,7 +92,7 @@
           "evidence": "https://github.com/2GT-Media-Group-LLC/mikrotik-manager#what-makes-it-different",
           "signals": {
             "stars": {
-              "2GT-Media-Group-LLC/mikrotik-manager": 313
+              "2GT-Media-Group-LLC/mikrotik-manager": 397
             }
           }
         },
@@ -145,7 +145,7 @@
           "checked": "2026-12-05",
           "signals": {
             "stars": {
-              "hreskiv/mikr": 135
+              "hreskiv/mikr": 140
             }
           }
         },
@@ -242,30 +242,9 @@
               "heart": 1
             },
             "stars": {
-              "CiprianiJacopo/ROS-Manager": 5
+              "CiprianiJacopo/ROS-Manager": 6
             }
           }
-        },
-        {
-          "tool": "MikroPanel",
-          "topic_url": "https://forum.mikrotik.com/t/mikropanel-web-based-mikrotik-routeros-management-monitoring-windows-server-administration/274893",
-          "runs_as": "Web, hosting model unverified",
-          "license": "License and pricing unverified",
-          "main_use": "RouterOS configuration and monitoring, plus Windows Server administration",
-          "links": [
-            {
-              "label": "Site",
-              "url": "https://mikropanel.pro/"
-            }
-          ],
-          "topic_id": 274893,
-          "checked": "2026-12-05",
-          "signals": {
-            "reactions": {
-              "-1": 2
-            }
-          },
-          "thread_read": "2026-12-08"
         },
         {
           "tool": "NetworkHelm",
@@ -290,10 +269,10 @@
               "heart": 4
             },
             "stars": {
-              "vasmarfas/networkhelm": 32
+              "vasmarfas/networkhelm": 35
             }
           },
-          "thread_read": "2026-12-08"
+          "thread_read": "2026-12-19"
         },
         {
           "tool": "MikroTik Ops",
@@ -467,22 +446,6 @@
           "checked": "2026-12-05"
         },
         {
-          "tool": "MikroKasm",
-          "topic_url": "https://forum.mikrotik.com/t/mikrokasm-webfig-reimagined-what-a-network-engineer-needs/273087",
-          "runs_as": "Browser prototype with a local server",
-          "license": "**Unreleased**",
-          "main_use": "Router faceplate with live port status, VLAN views, routing tables, and logs",
-          "links": [],
-          "topic_id": 273087,
-          "checked": "2026-12-05",
-          "signals": {
-            "reactions": {
-              "heart": 5,
-              "+1": 1
-            }
-          }
-        },
-        {
           "tool": "MikroTik FleetUpgrade",
           "topic_url": "https://forum.mikrotik.com/t/mikrotik-fleetupgrade/274116",
           "runs_as": "RouterOS scripts on each router, with an internal HTTP server",
@@ -522,10 +485,14 @@
           "topic_id": 275060,
           "checked": "2026-12-11",
           "signals": {
+            "reactions": {
+              "+1": 1
+            },
             "stars": {
-              "narrowin/networka": 9
+              "narrowin/networka": 11
             }
-          }
+          },
+          "thread_read": "2026-12-19"
         },
         {
           "tool": "MikroTik Shared API Console",
@@ -544,7 +511,7 @@
           "evidence": "https://github.com/Archi23-GIT/MikroTik-Console",
           "signals": {
             "stars": {
-              "Archi23-GIT/MikroTik-Console": 1
+              "Archi23-GIT/MikroTik-Console": 2
             }
           }
         },
@@ -638,7 +605,8 @@
             "stars": {
               "cis2131/CoreBit": 21
             }
-          }
+          },
+          "thread_read": "2026-12-19"
         },
         {
           "tool": "My Mate",
@@ -661,9 +629,10 @@
           "evidence": "https://github.com/AthenaNetworks/mymate",
           "signals": {
             "stars": {
-              "AthenaNetworks/mymate": 42
+              "AthenaNetworks/mymate": 43
             }
-          }
+          },
+          "thread_read": "2026-12-19"
         },
         {
           "tool": "WISPMap",
@@ -688,7 +657,7 @@
               "+1": 1
             },
             "stars": {
-              "gigahost-za/wispmap-collector": 0
+              "gigahost-za/wispmap-collector": 1
             }
           }
         },
@@ -752,6 +721,26 @@
           "checked": "2026-12-05"
         },
         {
+          "tool": "dhsPinger",
+          "topic_url": "https://forum.mikrotik.com/t/dhspinger-network-map-and-ping-monitor-as-a-plain-windows-program-free-edition/275142",
+          "runs_as": "Windows desktop; paid Business edition runs as a Windows service",
+          "license": "Freeware, closed source: up to 5,000 devices, commercial use OK. Business $19/month per service",
+          "main_use": "Subnet discovery and continuous ping monitoring on a map you draw, with SNMP Get/Walk and email alerts",
+          "links": [
+            {
+              "label": "Download",
+              "url": "https://www.dhs.com.br/product.php?p=dhsPinger&ref=mtforum"
+            },
+            {
+              "label": "Pricing",
+              "url": "https://www.dhs.com.br/product.php?p=dhsPingerBusiness&ref=mtforum"
+            }
+          ],
+          "topic_id": 275142,
+          "checked": "2026-12-19",
+          "evidence": "https://www.dhs.com.br/product.php?p=dhsPingerBusiness"
+        },
+        {
           "tool": "RouterFleet",
           "topic_url": "https://forum.mikrotik.com/t/routerfleet-centralized-backup-and-management-opensource/174994",
           "runs_as": "Self-hosted web, Docker",
@@ -767,7 +756,7 @@
           "checked": "2026-12-05",
           "signals": {
             "stars": {
-              "eduardogsilva/routerfleet": 155
+              "eduardogsilva/routerfleet": 156
             }
           }
         },
@@ -822,9 +811,10 @@
               "+1": 1
             },
             "stars": {
-              "telesphera/flowsphera": 16
+              "telesphera/flowsphera": 17
             }
-          }
+          },
+          "thread_read": "2026-12-19"
         },
         {
           "tool": "FlowPro NG",
@@ -844,7 +834,8 @@
             "reactions": {
               "+1": 2
             }
-          }
+          },
+          "thread_read": "2026-12-19"
         },
         {
           "tool": "MikroTik App for Splunk",
@@ -987,7 +978,7 @@
               "+1": 1
             },
             "stars": {
-              "abdulkader-alrezej0/sy-traffic-monitor": 3
+              "abdulkader-alrezej0/sy-traffic-monitor": 5
             }
           }
         },
@@ -1008,7 +999,7 @@
           "evidence": "https://github.com/mcsaba87/tzsp-monitor/blob/main/LICENSE",
           "signals": {
             "stars": {
-              "mcsaba87/tzsp-monitor": 0
+              "mcsaba87/tzsp-monitor": 1
             }
           }
         },
@@ -1115,31 +1106,6 @@
           }
         },
         {
-          "tool": "WireGuard Peer Manager",
-          "topic_url": "https://forum.mikrotik.com/t/another-wireguard-manager/271115",
-          "runs_as": "Self-hosted web, PHP, Docker, or Helm",
-          "license": "Free OSS, GPL-3.0",
-          "main_use": "Add, edit, and export WireGuard peers on one or more routers, with automatic IP allocation and QR codes",
-          "links": [
-            {
-              "label": "Repo",
-              "url": "https://github.com/rollopack/mikrotik-wireguard"
-            }
-          ],
-          "topic_id": 271115,
-          "checked": "2026-12-08",
-          "evidence": "https://github.com/rollopack/mikrotik-wireguard",
-          "signals": {
-            "reactions": {
-              "+1": 2,
-              "heart": 2
-            },
-            "stars": {
-              "rollopack/mikrotik-wireguard": 44
-            }
-          }
-        },
-        {
           "tool": "mt-trafmon",
           "topic_url": "https://forum.mikrotik.com/t/mt-trafmon-a-per-second-rate-sampler-with-graphing-and-zooming-in-do-you-need-your-high-speed-internet-subscription/270821",
           "runs_as": "Self-hosted web, Python script on Linux",
@@ -1176,7 +1142,7 @@
           "checked": "2026-12-11",
           "signals": {
             "stars": {
-              "charun-za/Squires-Live-Traffic-Monitor": 0
+              "charun-za/Squires-Live-Traffic-Monitor": 1
             }
           }
         },
@@ -1201,7 +1167,7 @@
           "evidence": "https://github.com/consi/flowcus",
           "signals": {
             "stars": {
-              "consi/flowcus": 32
+              "consi/flowcus": 31
             }
           }
         },
@@ -1222,7 +1188,7 @@
           "evidence": "https://github.com/wildstray/ROS-Tesseract",
           "signals": {
             "stars": {
-              "wildstray/ROS-Tesseract": 3
+              "wildstray/ROS-Tesseract": 4
             }
           }
         },
@@ -1345,7 +1311,7 @@
               "heart": 1
             },
             "stars": {
-              "jmrplens/cs-routeros-bouncer": 35
+              "jmrplens/cs-routeros-bouncer": 36
             }
           }
         },
@@ -1476,7 +1442,7 @@
               "heart": 3
             },
             "stars": {
-              "pavel-odintsov/fastnetmon": 3742
+              "pavel-odintsov/fastnetmon": 3743
             }
           }
         },
@@ -1500,7 +1466,7 @@
               "+1": 1
             },
             "stars": {
-              "netflector/netflector": 67
+              "netflector/netflector": 70
             }
           }
         }
@@ -1532,7 +1498,8 @@
             "stars": {
               "helmi1987/guest-portal-helminet": 5
             }
-          }
+          },
+          "thread_read": "2026-12-19"
         },
         {
           "tool": "IWAS",
@@ -1571,6 +1538,22 @@
               "-1": 1
             }
           }
+        },
+        {
+          "tool": "RadiusFlow",
+          "topic_url": "https://forum.mikrotik.com/t/radiusflow-self-hosted-radius-and-billing-panel-for-mikrotik-pppoe-isps-commercial-30-day-trial/275159",
+          "runs_as": "Self-hosted web, FreeRADIUS 3.2 in Docker on Ubuntu or Debian",
+          "license": "Commercial per server, unlimited subscribers: €10/month, €69/year, €199 lifetime. 30-day trial",
+          "main_use": "PPPoE RADIUS and billing for ISPs: rate-limit plans changed over CoA, FUP quotas, PDF bills, and hotspot vouchers",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://radiusflow.net"
+            }
+          ],
+          "topic_id": 275159,
+          "checked": "2026-12-19",
+          "evidence": "https://radiusflow.net"
         },
         {
           "tool": "RaBind",
@@ -1700,7 +1683,7 @@
           "evidence": "https://github.com/flavioGonz/wg",
           "signals": {
             "stars": {
-              "flavioGonz/wg": 9
+              "flavioGonz/wg": 10
             }
           }
         },
@@ -1838,7 +1821,7 @@
               "heart": 1
             },
             "stars": {
-              "tikoci/netinstall": 20
+              "tikoci/netinstall": 21
             }
           }
         },
@@ -1866,7 +1849,7 @@
               "+1": 1
             },
             "stars": {
-              "miguelangel-nubla/ipv6ddns": 19
+              "miguelangel-nubla/ipv6ddns": 25
             }
           }
         },
@@ -1992,7 +1975,7 @@
           "evidence": "https://github.com/tikoci/rosetta/blob/main/LICENSE",
           "signals": {
             "stars": {
-              "tikoci/rosetta": 60
+              "tikoci/rosetta": 62
             }
           }
         },
@@ -2043,7 +2026,7 @@
           "signals": {
             "stars": {
               "tikoci/app-t3code": 1,
-              "pingdotgg/t3code": 96703
+              "pingdotgg/t3code": 105440
             }
           }
         },
@@ -2126,7 +2109,7 @@
               "-1": 2
             },
             "stars": {
-              "wiresage/mikrotik-mcp": 375
+              "wiresage/mikrotik-mcp": 386
             }
           }
         },
@@ -2157,7 +2140,8 @@
             "stars": {
               "Zilleali/mikrotik-laravel": 18
             }
-          }
+          },
+          "thread_read": "2026-12-19"
         },
         {
           "tool": "KC.Tik4Net",

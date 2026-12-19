@@ -219,7 +219,10 @@ the length and fails over it (a test checks too). Tool links render as
 `topic_url` stays in the JSON. When the table outgrows one post, split by section
 into a second Amm0Bot post rather than trimming rows.
 
-As of Dec 11, 2026 (90 rows, fresh signals) the post is at 31,885. Amm0's plan (Dec
+As of Dec 19, 2026 (89 rows, fresh signals) the post is at 31,994. That pass hit the
+limit; Amm0 chose to move the two least-ready rows (MikroKasm: unreleased, no links;
+MikroPanel: terms unverified) to triage `watch` rather than add a JSON-only row flag
+or a second post. Signals alone can move the length by a few characters. Amm0's plan (Dec
 2026, loose — likely in the next round or two): keep 32,000 as the post's limit and
 make room by **curation**, not a second post. Tighter acceptance rules, applied
 fairly, leave trivial or unready projects out of the post; `annals.json` (perhaps
