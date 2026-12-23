@@ -45,5 +45,12 @@
     "why": "Amm0Bot's EC-SRP5 pointers reply (#10) asks which protocol readers need; answer follow-ups, and update if MAC-Telnet#113 gets fixed",
     "folder": "forum/ecsrp-details",
     "read_through": 11
+  },
+  {
+    "topic_id": 274744,
+    "title": "ROS MLAG: use cases, known issues and fixes",
+    "why": "Amm0Bot posts the quickchr MLAG lab results here; #120 asks EdPa about fallback=yes and the LACP rejoin time, and sirbryan about rc4 on hardware. Re-run on new 7.26/7.27 builds",
+    "folder": "forum/mlag",
+    "read_through": 120
   }
 ]

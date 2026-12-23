@@ -1,0 +1,23 @@
+digraph rstp_lab {
+    label="RSTP lab: one MLAG pair, one access switch (all CHR)"; labelloc=t;
+    fontname=Helvetica; fontsize=13; fontcolor="#0E0E10";
+    rankdir=TB; ranksep=0.35; nodesep=1.3;
+    node [shape=box, style="rounded,filled", fontname=Helvetica, fontsize=11,
+          fontcolor=white, penwidth=1.5, gradientangle=90];
+    edge [fontname=Helvetica, fontsize=10, fontcolor="#0E0E10",
+          color="#2C3A43", penwidth=1.8, dir=none];
+
+    host1  [label="host1\nLACP bond to both switches", fillcolor="#707372:#2C3A43"];
+    sw1    [label="switch1\nMLAG primary", fillcolor="#015EA4:#012D4E"];
+    sw2    [label="switch2\nMLAG secondary", fillcolor="#015EA4:#012D4E"];
+    access [label="access switch\nLACP uplink to both, edge=no", fillcolor="#017C65:#2C3A43"];
+    host2  [label="host2\n4 pings to host1, every 100 ms each", fillcolor="#707372:#2C3A43"];
+    {rank=same; sw1; sw2;}
+
+    host1 -> sw1;
+    host1 -> sw2;
+    sw1 -> sw2 [label="peer link", penwidth=3];
+    sw1 -> access [label="BPDUs captured  "];
+    sw2 -> access [label="  BPDUs captured"];
+    access -> host2;
+}
