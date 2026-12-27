@@ -215,12 +215,13 @@ signal, and Amm0Bot casts no reactions itself.
 
 forum.mikrotik.com's `max_post_length` is 32,000 characters; `bun run annals` prints
 the length and fails over it (a test checks too). Tool links render as
-`https://forum.mikrotik.com/t/<id>` (redirects to the slug URL) to save space —
-`topic_url` stays in the JSON. When the table outgrows one post, split by section
+site-relative `/t/<id>` (Discourse resolves it and redirects to the slug URL) to save
+space — `topic_url` stays in the JSON. When the table outgrows one post, split by section
 into a second Amm0Bot post rather than trimming rows.
 
-As of Dec 19, 2026 (89 rows, fresh signals) the post is at 31,994. That pass hit the
-limit; Amm0 chose to move the two least-ready rows (MikroKasm: unreleased, no links;
+As of Dec 27, 2026 (94 rows) the post is at about 31,600, after relative tool links saved
+26 characters a row; that saving is spent, so the curation question below is still open.
+The Dec 19 pass (89 rows, 31,994) hit the limit; Amm0 chose to move the two least-ready rows (MikroKasm: unreleased, no links;
 MikroPanel: terms unverified) to triage `watch` rather than add a JSON-only row flag
 or a second post. Signals alone can move the length by a few characters. In #38 Amm0
 asked the thread for suggestions, floating a shorter listing for "less finished"

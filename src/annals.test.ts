@@ -8,7 +8,7 @@
 import { describe, expect, test } from "bun:test";
 import path from "node:path";
 import {
-  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals, lastUpdated,
+  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, lastUpdated, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals,
   type SweepTopic, sweep, TRIAGE_DECISIONS, type TriageEntry, topicLink, UNLISTED_REASONS, type UnlistedEntry, visibleLength,
 } from "./annals.ts";
 
@@ -54,8 +54,8 @@ describe("topicLink", () => {
   });
 
   test("short topic link, with the post number when the tool has no thread of its own", () => {
-    expect(topicLink(row({}))).toBe("https://forum.mikrotik.com/t/7");
-    expect(topicLink(row({ post_number: 3 }))).toBe("https://forum.mikrotik.com/t/7/3");
+    expect(topicLink(row({}))).toBe("/t/7");
+    expect(topicLink(row({ post_number: 3 }))).toBe("/t/7/3");
     expect(topicLink(row({ topic_id: null }))).toBe("https://forum.mikrotik.com/t/slug/7/3");
   });
 });

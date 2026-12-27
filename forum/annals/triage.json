@@ -49,13 +49,6 @@
     "date": "2026-12-08"
   },
   {
-    "topic_id": 274421,
-    "title": "100% Free Linux (GPL) based Billing Server - For Mikrotik RouterOS",
-    "decision": "watch",
-    "note": "hotspot/RADIUS/billing: JZ Billing Central; public GPL release pending. Don't link the user-posted Drive tarball (server image with secrets)",
-    "date": "2026-12-08"
-  },
-  {
     "topic_id": 274407,
     "title": "SwitchOS for Virtualization",
     "decision": "watch",
@@ -420,7 +413,7 @@
     "topic_id": 165390,
     "title": "Mikrotik Mass Update",
     "decision": "out",
-    "note": "Archived; superseded by rollopack's Tikpilot² (no thread yet). Not maximdr86's Tikpilot row",
+    "note": "Archived; superseded by rollopack's Tikpilot² (row, topic 275249). Not maximdr86's Tikpilot row",
     "date": "2026-12-19"
   },
   {
@@ -456,7 +449,7 @@
     "topic_id": 271115,
     "title": "Another WireGuard manager",
     "decision": "out",
-    "note": "Retired Dec 18, 2026 (WireGuard Peer Manager); superseded by rollopack's Tikpilot², which has no thread of its own yet",
+    "note": "Retired Dec 18, 2026 (WireGuard Peer Manager); superseded by rollopack's Tikpilot² (row, topic 275249)",
     "date": "2026-12-19"
   },
   {
@@ -472,5 +465,12 @@
     "decision": "watch",
     "note": "Admin: license, pricing and hosting model unverified; site returned 406 to a fetch on Dec 19, 2026. Was a row until then; re-add when terms are stated",
     "date": "2026-12-19"
+  },
+  {
+    "topic_id": 275207,
+    "title": "MagdaLink – Remote MikroTik Management via WireGuard (WinBox, WebFig, Monitoring)",
+    "decision": "watch",
+    "note": "Admin: hosted remote access over WireGuard, beta. 30-day trial for 4 routers, but no price after the trial on its site (checked Dec 27, 2026). Add when pricing is stated",
+    "date": "2026-12-27"
   }
 ]

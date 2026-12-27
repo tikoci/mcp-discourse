@@ -12,7 +12,7 @@
   "last_checked": "2026-12-05",
   "checked_note": "Licensing, pricing, and features come from the linked project pages, listings, and announcements; project links come from each tool’s forum thread.",
   "rules": "Suggestions, corrections, and requests are welcome as replies below. Amm0 curates the list, and Amm0Bot keeps it current.",
-  "signals_as_of": "2026-12-19",
+  "signals_as_of": "2026-12-27",
   "sections": [
     {
       "title": "Router and fleet administration",
@@ -46,6 +46,27 @@
           }
         },
         {
+          "tool": "Tikpilot²",
+          "topic_url": "https://forum.mikrotik.com/t/tikpilot-open-source-self-hosted-panel-for-mikrotik-monitoring-backups-and-bulk-operations/275249",
+          "runs_as": "Self-hosted web, Docker or Ubuntu service",
+          "license": "Free OSS, GPL-3.0",
+          "main_use": "Independent Tikpilot fork: monitoring, bulk scripts and upgrades, backup diffs, and WireGuard site links and client peers",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/rollopack/tikpilot2"
+            }
+          ],
+          "topic_id": 275249,
+          "checked": "2026-12-27",
+          "evidence": "https://github.com/rollopack/tikpilot2",
+          "signals": {
+            "stars": {
+              "rollopack/tikpilot2": 6
+            }
+          }
+        },
+        {
           "tool": "MikroDash",
           "topic_url": "https://forum.mikrotik.com/t/ultimate-mikrotik-dashboard/269112",
           "runs_as": "Self-hosted web, binary or Docker",
@@ -66,7 +87,7 @@
               "-1": 2
             },
             "stars": {
-              "SecOps-7/MikroDash": 711
+              "SecOps-7/MikroDash": 740
             }
           }
         },
@@ -92,7 +113,7 @@
           "evidence": "https://github.com/2GT-Media-Group-LLC/mikrotik-manager#what-makes-it-different",
           "signals": {
             "stars": {
-              "2GT-Media-Group-LLC/mikrotik-manager": 397
+              "2GT-Media-Group-LLC/mikrotik-manager": 438
             }
           }
         },
@@ -117,7 +138,7 @@
           "evidence": "https://forum.mikrotik.com/t/amm0s-annals-of-3rd-party-tools/274902/2",
           "signals": {
             "stars": {
-              "MikroWizard/mikroman": 71
+              "MikroWizard/mikroman": 72
             }
           }
         },
@@ -145,7 +166,7 @@
           "checked": "2026-12-05",
           "signals": {
             "stars": {
-              "hreskiv/mikr": 140
+              "hreskiv/mikr": 143
             }
           }
         },
@@ -157,12 +178,16 @@
           "main_use": "Router management, IP address management, UniFi/UISP discovery, ConnectWise integration",
           "links": [
             {
+              "label": "Site",
+              "url": "https://tikmanager.app/"
+            },
+            {
               "label": "Repo",
               "url": "https://github.com/astukestarr/tikmanager"
             }
           ],
           "topic_id": 273878,
-          "checked": "2026-12-05",
+          "checked": "2026-12-27",
           "signals": {
             "reactions": {
               "-1": 1,
@@ -171,7 +196,8 @@
             "stars": {
               "astukestarr/tikmanager": 8
             }
-          }
+          },
+          "evidence": "https://tikmanager.app/"
         },
         {
           "tool": "MikroTik Controller (Mikrotik-UI)",
@@ -192,7 +218,7 @@
               "-1": 1
             },
             "stars": {
-              "UJBenda/Mikrotik-UI": 1
+              "UJBenda/Mikrotik-UI": 2
             }
           }
         },
@@ -248,10 +274,10 @@
         },
         {
           "tool": "NetworkHelm",
-          "topic_url": "https://forum.mikrotik.com/t/update-networkhelm-one-app-for-mikrotik-openwrt-opnsense-vyos-and-linux-with-themes-winbox-3-look-too-and-built-in-network-and-wifi-tools/274767",
+          "topic_url": "https://forum.mikrotik.com/t/v2-1-networkhelm-winbox-style-client-fleet-console-for-mikrotik-routeros-swos-openwrt-linux-opnsense-pfsense-vyos-and-keenetic/274767",
           "runs_as": "Windows, macOS, Linux, iOS, Android, and browser via a gateway",
           "license": "Source-available, PolyForm Noncommercial. Free for noncommercial use; commercial by agreement",
-          "main_use": "WinBox-style client for RouterOS, OpenWrt, OPNsense, pfSense, VyOS, and other platforms",
+          "main_use": "WinBox-style client for RouterOS, SwOS (read-only), OpenWrt, Linux, OPNsense, pfSense, VyOS, and Keenetic, with fleet dashboards",
           "links": [
             {
               "label": "Site",
@@ -263,16 +289,16 @@
             }
           ],
           "topic_id": 274767,
-          "checked": "2026-12-05",
+          "checked": "2026-12-27",
           "signals": {
             "reactions": {
               "heart": 4
             },
             "stars": {
-              "vasmarfas/networkhelm": 35
+              "vasmarfas/networkhelm": 39
             }
           },
-          "thread_read": "2026-12-19"
+          "evidence": "https://github.com/vasmarfas/networkhelm/releases/tag/v2.1.0"
         },
         {
           "tool": "MikroTik Ops",
@@ -606,7 +632,7 @@
               "cis2131/CoreBit": 21
             }
           },
-          "thread_read": "2026-12-19"
+          "thread_read": "2026-12-27"
         },
         {
           "tool": "My Mate",
@@ -629,10 +655,30 @@
           "evidence": "https://github.com/AthenaNetworks/mymate",
           "signals": {
             "stars": {
-              "AthenaNetworks/mymate": 43
+              "AthenaNetworks/mymate": 42
             }
           },
           "thread_read": "2026-12-19"
+        },
+        {
+          "tool": "BBMonitor",
+          "topic_url": "https://forum.mikrotik.com/t/bbmonitor-successor-to-the-dude/275295",
+          "runs_as": "Self-hosted web, .NET 10 on Windows, Linux, or macOS",
+          "license": "Commercial, one-time: €99 private (200 devices), €499 company. Thread has a free company code",
+          "main_use": "The Dude-style maps with thresholds and history, plus RouterOS live views and updates, and UniFi and Zabbix-agent checks",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://shop.bbasic.de/app/bbmonitor"
+            },
+            {
+              "label": "Docs",
+              "url": "https://docs.bbasic.de/project/cf0ff51d-1480-4a29-8f29-7719cc6e24a8"
+            }
+          ],
+          "topic_id": 275295,
+          "checked": "2026-12-27",
+          "evidence": "https://shop.bbasic.de/app/bbmonitor"
         },
         {
           "tool": "WISPMap",
@@ -811,10 +857,10 @@
               "+1": 1
             },
             "stars": {
-              "telesphera/flowsphera": 17
+              "telesphera/flowsphera": 18
             }
           },
-          "thread_read": "2026-12-19"
+          "thread_read": "2026-12-27"
         },
         {
           "tool": "FlowPro NG",
@@ -864,7 +910,7 @@
               "Jotne/MikroTik": 17
             }
           },
-          "thread_read": "2026-12-19"
+          "thread_read": "2026-12-27"
         },
         {
           "tool": "Mikroscope",
@@ -890,6 +936,27 @@
           }
         },
         {
+          "tool": "StatFerry",
+          "topic_url": "https://forum.mikrotik.com/t/statferry-mikrotik-rb5009-telemetry-in-unifi-network/275288",
+          "runs_as": "Self-hosted service, Docker",
+          "license": "Free OSS, MIT",
+          "main_use": "Shows a MikroTik (tested on RB5009) in UniFi Network as a virtual switch, or experimental gateway, with clients, ports, and PoE",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/Stealth-ip/statferry"
+            }
+          ],
+          "topic_id": 275288,
+          "checked": "2026-12-27",
+          "evidence": "https://github.com/Stealth-ip/statferry",
+          "signals": {
+            "stars": {
+              "Stealth-ip/statferry": 13
+            }
+          }
+        },
+        {
           "tool": "routeros-acme",
           "topic_url": "https://forum.mikrotik.com/t/new-open-source-tool-automatic-lets-encrypt-certificates-for-routeros-7-with-a-web-ui/274487",
           "runs_as": "Self-hosted web, container",
@@ -909,7 +976,7 @@
           "checked": "2026-12-05",
           "signals": {
             "stars": {
-              "HenrikValstedt/routeros-acme": 1
+              "HenrikValstedt/routeros-acme": 2
             }
           }
         },
@@ -939,9 +1006,9 @@
         {
           "tool": "MikroTik OpenVPN GUI",
           "topic_url": "https://forum.mikrotik.com/t/mikrotik-openvpn-gui-secure-self-hosted-openvpn-management-in-a-routeros-container/273489",
-          "runs_as": "Web UI in a RouterOS container",
-          "license": "Free OSS, Apache-2.0",
-          "main_use": "Manage OpenVPN users, certificates, profiles, and sessions",
+          "runs_as": "Router container app, ARM64, with a private Redis container",
+          "license": "Free OSS. Post and Cargo.toml say MIT, but the repo has no LICENSE file",
+          "main_use": "Manage OpenVPN password users on one router: ready-to-import profiles, expiry, live sessions, usage, and audit history",
           "links": [
             {
               "label": "Repo",
@@ -949,7 +1016,7 @@
             }
           ],
           "topic_id": 273489,
-          "checked": "2026-12-05",
+          "checked": "2026-12-27",
           "signals": {
             "reactions": {
               "+1": 1
@@ -957,7 +1024,8 @@
             "stars": {
               "aivanov2-godaddy/mikrotik-openvpn-gui": 6
             }
-          }
+          },
+          "evidence": "https://forum.mikrotik.com/t/273489"
         },
         {
           "tool": "SyTrafficMonitor",
@@ -1102,7 +1170,7 @@
               "heart": 1
             },
             "stars": {
-              "BerkSMBL/AirScope": 6
+              "BerkSMBL/AirScope": 5
             }
           }
         },
@@ -1168,7 +1236,7 @@
           "evidence": "https://github.com/consi/flowcus",
           "signals": {
             "stars": {
-              "consi/flowcus": 31
+              "consi/flowcus": 32
             }
           }
         },
@@ -1262,7 +1330,7 @@
               "-1": 2
             },
             "stars": {
-              "lyss-project/lyss": 2
+              "lyss-project/lyss": 3
             }
           }
         },
@@ -1333,7 +1401,7 @@
           "evidence": "https://github.com/bobdenaut/FastAdHunter",
           "signals": {
             "stars": {
-              "bobdenaut/FastAdHunter": 0
+              "bobdenaut/FastAdHunter": 1
             }
           }
         },
@@ -1443,7 +1511,7 @@
               "heart": 3
             },
             "stars": {
-              "pavel-odintsov/fastnetmon": 3743
+              "pavel-odintsov/fastnetmon": 3745
             }
           }
         },
@@ -1467,7 +1535,7 @@
               "+1": 1
             },
             "stars": {
-              "netflector/netflector": 70
+              "netflector/netflector": 72
             }
           }
         }
@@ -1577,6 +1645,28 @@
             },
             "stars": {
               "giorgioladu/Rabind": 10
+            }
+          }
+        },
+        {
+          "tool": "JZ Billing Central",
+          "topic_url": "https://forum.mikrotik.com/t/100-free-linux-gpl-based-billing-server-for-mikrotik-routeros/274421",
+          "runs_as": "Self-hosted web, FreeRADIUS 3.2 on Ubuntu 22.04 or 24.04",
+          "license": "Free, GNU GPL as stated by the author",
+          "main_use": "PPPoE billing for small ISPs: prepaid dealer wallets, speed and FUP packages, CoA disconnect, and a customer portal",
+          "links": [
+            {
+              "label": "Site and download",
+              "url": "https://aacable.wordpress.com/2026/11/09/jz-billing-central-free-open-source-isp-billing-freeradius-mikrotik/"
+            }
+          ],
+          "topic_id": 274421,
+          "checked": "2026-12-27",
+          "evidence": "https://aacable.wordpress.com/2026/11/09/jz-billing-central-free-open-source-isp-billing-freeradius-mikrotik/",
+          "signals": {
+            "reactions": {
+              "+1": 3,
+              "heart": 2
             }
           }
         },
@@ -1920,7 +2010,7 @@
           "evidence": "https://github.com/gerolf-vent/mikrolb/blob/main/LICENSE",
           "signals": {
             "stars": {
-              "gerolf-vent/mikrolb": 11
+              "gerolf-vent/mikrolb": 12
             }
           }
         }
@@ -2026,8 +2116,8 @@
           "evidence": "https://github.com/tikoci/app-t3code/blob/main/LICENSE",
           "signals": {
             "stars": {
-              "tikoci/app-t3code": 1,
-              "pingdotgg/t3code": 105440
+              "tikoci/app-t3code": 2,
+              "pingdotgg/t3code": 114239
             }
           }
         },
@@ -2110,7 +2200,32 @@
               "-1": 2
             },
             "stars": {
-              "wiresage/mikrotik-mcp": 386
+              "wiresage/mikrotik-mcp": 397
+            }
+          }
+        },
+        {
+          "tool": "MikroTik MCP (Bun)",
+          "topic_url": "https://forum.mikrotik.com/t/mikrotik-mcp-for-routeros-testing-new-and-established-ssh-traffic-against-an-export/275234",
+          "runs_as": "MCP server on Bun, with a local web dashboard",
+          "license": "Free OSS, MIT",
+          "main_use": "Lets AI assistants inspect routers and preview changes over SSH, plus offline firewall traces against an .rsc export",
+          "links": [
+            {
+              "label": "Docs",
+              "url": "https://mikrotik-mcp.usestrict.dev/docs"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/mikrotik-mcp/mikrotik-mcp"
+            }
+          ],
+          "topic_id": 275234,
+          "checked": "2026-12-27",
+          "evidence": "https://github.com/mikrotik-mcp/mikrotik-mcp",
+          "signals": {
+            "stars": {
+              "mikrotik-mcp/mikrotik-mcp": 52
             }
           }
         },

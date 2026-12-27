@@ -86,10 +86,10 @@ export type Annals = {
 /** forum.mikrotik.com site setting `max_post_length` (site/settings.json, Dec 2026). */
 export const MAX_POST_LENGTH = 32000;
 
-/** Short topic link (redirects to the slug URL); slugs alone would push the post past MAX_POST_LENGTH. */
+/** Short site-relative topic link (redirects to the slug URL); full URLs would push the post past MAX_POST_LENGTH. */
 export function topicLink(row: AnnalsRow): string {
   if (row.topic_id == null) return row.topic_url;
-  return `https://forum.mikrotik.com/t/${row.topic_id}${row.post_number ? `/${row.post_number}` : ""}`;
+  return `/t/${row.topic_id}${row.post_number ? `/${row.post_number}` : ""}`;
 }
 
 const HEADER = "| Tool / forum thread | Runs as | License and cost | Main use | Project links |\n| --- | --- | --- | --- | --- |";
