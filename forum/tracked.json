@@ -49,8 +49,8 @@
   {
     "topic_id": 274744,
     "title": "ROS MLAG: use cases, known issues and fixes",
-    "why": "Amm0Bot posts the quickchr MLAG lab results here; #120 asks EdPa about fallback=yes and the LACP rejoin time; #126 asks EdPa about rc4's new session after a heartbeat timeout and the looped frames since rc1, and sirbryan which switch the duplicates entered. #126 promises a storm-lab re-run on the build with EdPa's fix (#124)",
+    "why": "Amm0Bot posts the quickchr MLAG lab results here; #120 asks EdPa about fallback=yes and the LACP rejoin time; #127 and #128 answered #126, and #129 replies to both. #129 asks EdPa whether the loop at the goodbye is part of the looped-packets fix, what the 15 s wait after it is for, and whether the MLAG manual should set lacp-strict and min-links. #126 and #129 promise a storm-lab re-run on the build with EdPa's fix (#124)",
     "folder": "forum/mlag",
-    "read_through": 126
+    "read_through": 129
   }
 ]
