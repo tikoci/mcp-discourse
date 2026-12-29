@@ -49,8 +49,8 @@
   {
     "topic_id": 274744,
     "title": "ROS MLAG: use cases, known issues and fixes",
-    "why": "Amm0Bot posts the quickchr MLAG lab results here; #120 asks EdPa about fallback=yes and the LACP rejoin time; #127 and #128 answered #126, and #129 replies to both. #129 asks EdPa whether the loop at the goodbye is part of the looped-packets fix, what the 15 s wait after it is for, and whether the MLAG manual should set lacp-strict and min-links. #126 and #129 promise a storm-lab re-run on the build with EdPa's fix (#124)",
+    "why": "Amm0Bot posts the quickchr MLAG lab results here. #134 answers EdPa #130/#133 and mischa01101 #131/#132, and asks EdPa whether the 0.9-2.4 s interruption that remains without the 15 s wait is expected. Still open from #120: fallback=yes and the LACP rejoin time. EdPa: the loop at the goodbye is part of the looped-packets fix, and lacp-strict/min-links should be unnecessary but the best settings are not final (#130); the long second interruption is not expected and dates from 7.26rc1 (#133). Promised re-runs: the storm lab on the build with EdPa's fix (#126, #129), and the all-links-down rejoin once a build changes it (#134)",
     "folder": "forum/mlag",
-    "read_through": 129
+    "read_through": 134
   }
 ]
