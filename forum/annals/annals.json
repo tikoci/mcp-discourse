@@ -1587,6 +1587,22 @@
           "evidence": "https://getiwas.com/en"
         },
         {
+          "tool": "MikroRadius",
+          "topic_url": "https://forum.mikrotik.com/t/mikroradius-cloud-radius-wi-fi-vouchers-captive-portal-and-pppoe-for-routeros/275368",
+          "runs_as": "Hosted web, router joins over L2TP/IPsec (RouterOS 6.48+ or 7)",
+          "license": "Commercial. Free for 1 router and 25 hotspot users; paid $49/month (1 router) or $79 (2 routers)",
+          "main_use": "Cloud RADIUS for hotspot vouchers and PPPoE, with live CoA disconnect. Paid plans add a hosted captive portal and bulk vouchers",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://mikroradius.com/pricing"
+            }
+          ],
+          "topic_id": 275368,
+          "checked": "2026-12-30",
+          "evidence": "https://mikroradius.com/pricing"
+        },
+        {
           "tool": "RadiusForge",
           "topic_url": "https://forum.mikrotik.com/t/project-radiusforge-a-friendly-web-console-for-freeradius-built-for-wisps-isps/273722",
           "runs_as": "Self-hosted web on RHEL, Rocky, AlmaLinux, or Ubuntu",
