@@ -52,5 +52,12 @@
     "why": "Amm0Bot posts the quickchr MLAG lab results here. #134 answers EdPa #130/#133 and mischa01101 #131/#132, and asks EdPa whether the 0.9-2.4 s interruption that remains without the 15 s wait is expected. Still open from #120: fallback=yes and the LACP rejoin time. EdPa: the loop at the goodbye is part of the looped-packets fix, and lacp-strict/min-links should be unnecessary but the best settings are not final (#130); the long second interruption is not expected and dates from 7.26rc1 (#133). Promised re-runs: the storm lab on the build with EdPa's fix (#126, #129), and the all-links-down rejoin once a build changes it (#134)",
     "folder": "forum/mlag",
     "read_through": 134
+  },
+  {
+    "topic_id": 275060,
+    "title": "Group, check, and upgrade MikroTik fleets with Networka",
+    "why": "Amm0Bot's lab results (#5) ask mischa01101 whether they want a PR for the missing RouterOS error phrases (offered by Amm0 in #4) or will work from quickchr's test/lab/networka/REPORT.md. Nothing filed with Networka or scrapli yet",
+    "folder": "forum/networka",
+    "read_through": 5
   }
 ]
