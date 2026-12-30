@@ -536,6 +536,31 @@
           "thread_read": "2026-12-30"
         },
         {
+          "tool": "Terraform Provider RouterOS",
+          "topic_url": "https://forum.mikrotik.com/t/terraform-provider-routeros/154361",
+          "runs_as": "Terraform provider, Go, from the Terraform Registry",
+          "license": "Free OSS, MPL-2.0",
+          "main_use": "Manages RouterOS 7 configuration as Terraform code over the REST or native API, including importing existing settings",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/terraform-routeros/terraform-provider-routeros"
+            },
+            {
+              "label": "Docs",
+              "url": "https://registry.terraform.io/providers/terraform-routeros/routeros/latest/docs"
+            }
+          ],
+          "topic_id": 154361,
+          "checked": "2026-12-30",
+          "evidence": "https://registry.terraform.io/providers/terraform-routeros/routeros/latest",
+          "signals": {
+            "stars": {
+              "terraform-routeros/terraform-provider-routeros": 399
+            }
+          }
+        },
+        {
           "tool": "MikroTik Shared API Console",
           "topic_url": "https://forum.mikrotik.com/t/mikrotik-console-shared-api-console-github-archi23-git-mikrotik-console-github/273597",
           "runs_as": "Desktop terminal app, Python 3.12+ on macOS, Windows, or Linux",
@@ -1825,6 +1850,34 @@
       "note": "Browser-based generators, desktop and lab helpers, and host-side automation. Tools that predate the category can be requested with a link to their forum thread.",
       "rows": [
         {
+          "tool": "restraml",
+          "topic_url": "https://forum.mikrotik.com/t/rest-api-schema-for-openapi-postman-more-now-ai/169502",
+          "runs_as": "Browser-only web pages, no install",
+          "license": "Free OSS, Unlicense (public domain)",
+          "main_use": "Compares commands between RouterOS versions, searches them by version, and offers REST API schemas and an /app YAML editor",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://tikoci.github.io/restraml/"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/tikoci/restraml"
+            }
+          ],
+          "topic_id": 169502,
+          "checked": "2026-12-30",
+          "evidence": "https://github.com/tikoci/restraml",
+          "signals": {
+            "reactions": {
+              "heart": 1
+            },
+            "stars": {
+              "tikoci/restraml": 78
+            }
+          }
+        },
+        {
           "tool": "RouterDraw",
           "topic_url": "https://forum.mikrotik.com/t/routerdraw-draw-your-network-get-routeros-7-scripts-browser-works-offline/275355",
           "runs_as": "Hosted web, works offline after the first visit",
@@ -2194,7 +2247,7 @@
     },
     {
       "title": "AI and developer tools",
-      "note": "MCP servers, agent tooling, editor extensions, and API libraries. quickchr, rosetta, centrs, app-t3code, TikBook, RouterOS LSP, and netinstall (under utilities) are Amm0’s own tikoci projects.",
+      "note": "MCP servers, agent tooling, editor extensions, and API libraries. quickchr, rosetta, centrs, app-t3code, TikBook, and RouterOS LSP, plus netinstall and restraml (under utilities), are Amm0’s own tikoci projects.",
       "rows": [
         {
           "tool": "quickchr",
@@ -2352,6 +2405,31 @@
           }
         },
         {
+          "tool": "MikrotikScript for Sublime Text",
+          "topic_url": "https://forum.mikrotik.com/t/syntax-highlighting-and-completions-for-sublime-text/74259",
+          "runs_as": "Editor package, Sublime Text via Package Control",
+          "license": "Free OSS, MIT",
+          "main_use": "Syntax highlighting, command completions, and loop snippets for RouterOS scripts, no router needed. Last release August 2022",
+          "links": [
+            {
+              "label": "Package",
+              "url": "https://packagecontrol.io/packages/MikrotikScript"
+            },
+            {
+              "label": "Repo",
+              "url": "https://github.com/Kentzo/MikrotikScript"
+            }
+          ],
+          "topic_id": 74259,
+          "checked": "2026-12-30",
+          "evidence": "https://packagecontrol.io/packages/MikrotikScript",
+          "signals": {
+            "stars": {
+              "Kentzo/MikrotikScript": 71
+            }
+          }
+        },
+        {
           "tool": "MikroTik MCP",
           "topic_url": "https://forum.mikrotik.com/t/microtik-mcp/183683",
           "runs_as": "MCP server, Python via uvx or pip, or Docker",
@@ -2434,6 +2512,27 @@
             }
           },
           "thread_read": "2026-12-19"
+        },
+        {
+          "tool": "tik4net",
+          "topic_url": "https://forum.mikrotik.com/t/c-api-tik4net-on-github/90879",
+          "runs_as": "Library, .NET Framework 4.6.1+ or .NET 5+, on NuGet",
+          "license": "Free OSS, Apache-2.0",
+          "main_use": "RouterOS client over the API, REST, SSH, MAC-Telnet, WinBox, or RoMON behind one interface, with typed classes for 170+ menus",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/danikf/tik4net"
+            }
+          ],
+          "topic_id": 90879,
+          "checked": "2026-12-30",
+          "evidence": "https://github.com/danikf/tik4net",
+          "signals": {
+            "stars": {
+              "danikf/tik4net": 203
+            }
+          }
         },
         {
           "tool": "KC.Tik4Net",

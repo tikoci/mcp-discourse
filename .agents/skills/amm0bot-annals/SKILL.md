@@ -110,7 +110,13 @@ a post in "The Dude Officially Retired") — set `post_number`, and don't ask an
 to open a new thread. Moderators may split such a post into its own topic (My Mate
 became 274976 a day later); the old post number then holds a "split to a new topic"
 notice, and the sweep only notices once the new topic is in the archive. Point the
-row at the new topic and drop `post_number`. A real following (GitHub stars, an active repo) counts in a
+row at the new topic and drop `post_number`. An author's
+announcement elsewhere on the forum that predates the category is also fine (Amm0, Dec
+2026: MikroTik App for Splunk, tik4net, Terraform Provider RouterOS, restraml, and
+MikrotikScript for Sublime Text). Anything newer needs a request or a 3rd Party Tools
+thread. Don't sweep other categories or GitHub for unrequested projects, it's
+too much to maintain. The sweep only sees category 24, so re-check these rows' threads
+by hand on a full pass. A real following (GitHub stars, an active repo) counts in a
 tool's favour when deciding. Announced-but-unavailable projects go in `unlisted` with
 `reason: "unavailable"`, not the tables.
 
@@ -249,6 +255,10 @@ characters, and MikroKasm and MikroPanel, moved to triage on Dec 19 for space, c
 as links. `annals.json` stays the full record. If the post fills up again, apply the two
 criteria more closely first, then bring Amm0 options.
 
+Amm0 keeps the 32,000 limit on purpose: it forces curation.
+
 ## Open ideas (not built)
 
+- Web-based tools (generators, converters, version lookups) may belong in a list of their
+  own; Amm0 wants to revisit it, undecided as of Dec 30, 2026.
 - Row order is currently by section and rough prominence; no rule yet.
