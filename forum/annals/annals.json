@@ -11,8 +11,8 @@
   "intro": "An index of third-party RouterOS tools, mostly from the [MikroTik 3rd party tools category](https://forum.mikrotik.com/c/3rd-party-tools/24). Each tool name links to its forum thread.",
   "last_checked": "2026-12-05",
   "checked_note": "Licensing, pricing, and features come from the linked project pages, listings, and announcements; project links come from each tool’s forum thread.",
-  "rules": "Suggestions, corrections, and requests are welcome as replies below. Amm0 curates the list, and Amm0Bot keeps it current.",
-  "signals_as_of": "2026-12-27",
+  "rules": "Small single-purpose scripts and projects not yet ready to use are listed by link only, under each table. Suggestions, corrections, and requests are welcome as replies below. Amm0 curates the list, and Amm0Bot keeps it current.",
+  "signals_as_of": "2026-12-30",
   "sections": [
     {
       "title": "Router and fleet administration",
@@ -87,7 +87,7 @@
               "-1": 2
             },
             "stars": {
-              "SecOps-7/MikroDash": 740
+              "SecOps-7/MikroDash": 748
             }
           }
         },
@@ -113,7 +113,7 @@
           "evidence": "https://github.com/2GT-Media-Group-LLC/mikrotik-manager#what-makes-it-different",
           "signals": {
             "stars": {
-              "2GT-Media-Group-LLC/mikrotik-manager": 438
+              "2GT-Media-Group-LLC/mikrotik-manager": 453
             }
           }
         },
@@ -166,7 +166,7 @@
           "checked": "2026-12-05",
           "signals": {
             "stars": {
-              "hreskiv/mikr": 143
+              "hreskiv/mikr": 144
             }
           }
         },
@@ -218,7 +218,7 @@
               "-1": 1
             },
             "stars": {
-              "UJBenda/Mikrotik-UI": 2
+              "UJBenda/Mikrotik-UI": 3
             }
           }
         },
@@ -295,7 +295,7 @@
               "heart": 4
             },
             "stars": {
-              "vasmarfas/networkhelm": 39
+              "vasmarfas/networkhelm": 48
             }
           },
           "evidence": "https://github.com/vasmarfas/networkhelm/releases/tag/v2.1.0"
@@ -363,6 +363,11 @@
             "reactions": {
               "+1": 3
             }
+          },
+          "brief": {
+            "reason": "early",
+            "note": "Public build is a preview with router writes disabled",
+            "date": "2026-12-30"
           }
         },
         {
@@ -387,6 +392,11 @@
             "reactions": {
               "-1": 1
             }
+          },
+          "brief": {
+            "reason": "early",
+            "note": "No public download and no price; site rechecked Dec 30, 2026",
+            "date": "2026-12-30"
           }
         },
         {
@@ -490,6 +500,11 @@
             "stars": {
               "enteriaza/MikrotikFleetUpgrade": 1
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "Three RouterOS .rsc scripts",
+            "date": "2026-12-30"
           }
         },
         {
@@ -515,10 +530,10 @@
               "+1": 1
             },
             "stars": {
-              "narrowin/networka": 11
+              "narrowin/networka": 12
             }
           },
-          "thread_read": "2026-12-19"
+          "thread_read": "2026-12-30"
         },
         {
           "tool": "MikroTik Shared API Console",
@@ -600,6 +615,54 @@
               "TunGuard/tanguard-binary": 10
             }
           }
+        },
+        {
+          "tool": "MikroPanel",
+          "topic_url": "https://forum.mikrotik.com/t/mikropanel-web-based-mikrotik-routeros-management-monitoring-windows-server-administration/274893",
+          "runs_as": "Hosted web, with a hub for router tunnels and an Android app",
+          "license": "Commercial. Free for 1 router; $10–$50/month for 5–20 routers. Terms name no service owner yet",
+          "main_use": "RouterOS monitoring, configuration, and topology over WireGuard, plus Windows Server monitoring with RDP attack blocking",
+          "links": [
+            {
+              "label": "Site and pricing",
+              "url": "https://mikropanel.pro/?lang=en"
+            }
+          ],
+          "topic_id": 274893,
+          "checked": "2026-12-30",
+          "evidence": "https://mikropanel.pro/terms.php?lang=en",
+          "brief": {
+            "reason": "early",
+            "note": "Prices are published, but its terms (dated Nov 2, 2026) say to pay only once seller details are published, and that owner details have not been provided",
+            "date": "2026-12-30"
+          },
+          "signals": {
+            "reactions": {
+              "-1": 2
+            }
+          }
+        },
+        {
+          "tool": "MikroKasm",
+          "topic_url": "https://forum.mikrotik.com/t/mikrokasm-webfig-reimagined-what-a-network-engineer-needs/273087",
+          "runs_as": "Browser prototype with a local server",
+          "license": "**Unreleased**",
+          "main_use": "Router faceplate with live port status, VLAN views, routing tables, and logs",
+          "links": [],
+          "topic_id": 273087,
+          "checked": "2026-12-30",
+          "evidence": "https://forum.mikrotik.com/t/273087/1",
+          "brief": {
+            "reason": "early",
+            "note": "Unreleased; the author was gauging interest, and nothing was found on npm, GitHub, or the forum since",
+            "date": "2026-12-30"
+          },
+          "signals": {
+            "reactions": {
+              "heart": 5,
+              "+1": 1
+            }
+          }
         }
       ]
     },
@@ -655,7 +718,7 @@
           "evidence": "https://github.com/AthenaNetworks/mymate",
           "signals": {
             "stars": {
-              "AthenaNetworks/mymate": 42
+              "AthenaNetworks/mymate": 43
             }
           },
           "thread_read": "2026-12-19"
@@ -831,6 +894,11 @@
             "stars": {
               "configstash/configstash-agent": 0
             }
+          },
+          "brief": {
+            "reason": "early",
+            "note": "Beta, paid pricing unconfirmed, thread quiet since July 2026",
+            "date": "2026-12-30"
           }
         },
         {
@@ -952,7 +1020,7 @@
           "evidence": "https://github.com/Stealth-ip/statferry",
           "signals": {
             "stars": {
-              "Stealth-ip/statferry": 13
+              "Stealth-ip/statferry": 14
             }
           }
         },
@@ -1193,6 +1261,11 @@
             "stars": {
               "bitflogger/mt-trafmon": 3
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "One 74K Python script",
+            "date": "2026-12-30"
           }
         },
         {
@@ -1259,6 +1332,11 @@
             "stars": {
               "wildstray/ROS-Tesseract": 4
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "One 17K Python script, unpushed since May 2025",
+            "date": "2026-12-30"
           }
         },
         {
@@ -1380,7 +1458,7 @@
               "heart": 1
             },
             "stars": {
-              "jmrplens/cs-routeros-bouncer": 36
+              "jmrplens/cs-routeros-bouncer": 37
             }
           }
         },
@@ -1481,6 +1559,11 @@
             "stars": {
               "reptechwifx/mikrotik-blocklist": 5
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "25K of code, no license file, unpushed for a year",
+            "date": "2026-12-30"
           }
         },
         {
@@ -1535,7 +1618,7 @@
               "+1": 1
             },
             "stars": {
-              "netflector/netflector": 72
+              "netflector/netflector": 74
             }
           }
         }
@@ -1607,7 +1690,7 @@
           "topic_url": "https://forum.mikrotik.com/t/project-radiusforge-a-friendly-web-console-for-freeradius-built-for-wisps-isps/273722",
           "runs_as": "Self-hosted web on RHEL, Rocky, AlmaLinux, or Ubuntu",
           "license": "Commercial yearly license by subscriber tier: £449 (250) to £1,890 (5,000), ex VAT. 30-day trial",
-          "main_use": "FreeRADIUS console for WISPs: subscribers, Mbps plans, CoA, and vouchers, plus read-only migration from an existing server",
+          "main_use": "FreeRADIUS console for ISPs: Mbps plans, CoA, vouchers, read-only migration, and billing with Stripe or GoCardless payments",
           "links": [
             {
               "label": "Site and pricing",
@@ -1615,7 +1698,7 @@
             }
           ],
           "topic_id": 273722,
-          "checked": "2026-12-08",
+          "checked": "2026-12-30",
           "evidence": "https://radiusforge.co.uk/",
           "signals": {
             "reactions": {
@@ -1742,6 +1825,43 @@
       "note": "Browser-based generators, desktop and lab helpers, and host-side automation. Tools that predate the category can be requested with a link to their forum thread.",
       "rows": [
         {
+          "tool": "RouterDraw",
+          "topic_url": "https://forum.mikrotik.com/t/routerdraw-draw-your-network-get-routeros-7-scripts-browser-works-offline/275355",
+          "runs_as": "Hosted web, works offline after the first visit",
+          "license": "Free, not open source. No account to draw; the optional AI assistant needs a Google sign-in",
+          "main_use": "Draw devices, cables, and networks to get one RouterOS 7 script per device, with a simulated access test and a rollback script",
+          "links": [
+            {
+              "label": "Site",
+              "url": "https://routerdraw.com"
+            }
+          ],
+          "topic_id": 275355,
+          "checked": "2026-12-30",
+          "evidence": "https://routerdraw.com/guides/mikrotik-config-generators/"
+        },
+        {
+          "tool": "WG-Frog",
+          "topic_url": "https://forum.mikrotik.com/t/wg-frog-open-source-windows-wireguard-client-with-vxlan-l2-support-for-routeros-7/275357",
+          "runs_as": "Windows desktop, x64, tested on Windows 11 only",
+          "license": "Free OSS, GPL-3.0 with extra attribution terms",
+          "main_use": "Multi-tunnel WireGuard client that can bridge a PC into a remote LAN over VXLAN, with RouterOS 7 commands to paste",
+          "links": [
+            {
+              "label": "Repo",
+              "url": "https://github.com/zaba44/WG-Frog"
+            }
+          ],
+          "topic_id": 275357,
+          "checked": "2026-12-30",
+          "evidence": "https://github.com/zaba44/WG-Frog",
+          "signals": {
+            "stars": {
+              "zaba44/WG-Frog": 13
+            }
+          }
+        },
+        {
           "tool": "rsc-sanitize",
           "topic_url": "https://forum.mikrotik.com/t/client-side-routeros-config-sanitizer/274864",
           "runs_as": "Browser-only web page, or one JS file",
@@ -1767,6 +1887,11 @@
             "stars": {
               "e888ie/open-source-sensitive-info-sanitizer": 0
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "One web page, or one JS file",
+            "date": "2026-12-30"
           }
         },
         {
@@ -1792,6 +1917,11 @@
             "stars": {
               "flavioGonz/wg": 10
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "One HTML page, unpushed since April 2025",
+            "date": "2026-12-30"
           }
         },
         {
@@ -1808,7 +1938,12 @@
           ],
           "topic_id": 181846,
           "checked": "2026-12-08",
-          "evidence": "https://listapp.linuxiarz.pl/"
+          "evidence": "https://listapp.linuxiarz.pl/",
+          "brief": {
+            "reason": "small",
+            "note": "One hosted web page, source not published",
+            "date": "2026-12-30"
+          }
         },
         {
           "tool": "Mac Netinstall",
@@ -1857,6 +1992,11 @@
             "stars": {
               "ITIT-ua/WinBoxURI": 0
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "One 3K Objective-C file that registers a URL handler; LICENSE has a merge conflict",
+            "date": "2026-12-30"
           }
         },
         {
@@ -1878,6 +2018,11 @@
             "stars": {
               "dko-strd/winbox4-cdb-editor": 5
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "One 17K Python script",
+            "date": "2026-12-30"
           }
         },
         {
@@ -1898,6 +2043,11 @@
             "stars": {
               "garci66/winbox-csv-to-cdb": 0
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "One 7K Python script",
+            "date": "2026-12-30"
           }
         },
         {
@@ -1930,6 +2080,11 @@
             "stars": {
               "tikoci/netinstall": 21
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "A Makefile and a few scripts, 37K (Amm0's own project)",
+            "date": "2026-12-30"
           }
         },
         {
@@ -2003,6 +2158,11 @@
             "stars": {
               "thesysadmindev/WhizIRR": 2
             }
+          },
+          "brief": {
+            "reason": "small",
+            "note": "One 37K Python script, unpushed since August 2025",
+            "date": "2026-12-30"
           }
         },
         {
@@ -2057,7 +2217,7 @@
           "evidence": "https://github.com/tikoci/quickchr/blob/main/LICENSE",
           "signals": {
             "stars": {
-              "tikoci/quickchr": 12
+              "tikoci/quickchr": 13
             }
           }
         },
@@ -2133,7 +2293,7 @@
           "signals": {
             "stars": {
               "tikoci/app-t3code": 2,
-              "pingdotgg/t3code": 114239
+              "pingdotgg/t3code": 118044
             }
           }
         },
@@ -2216,7 +2376,7 @@
               "-1": 2
             },
             "stars": {
-              "wiresage/mikrotik-mcp": 397
+              "wiresage/mikrotik-mcp": 398
             }
           }
         },
@@ -2241,7 +2401,7 @@
           "evidence": "https://github.com/mikrotik-mcp/mikrotik-mcp",
           "signals": {
             "stars": {
-              "mikrotik-mcp/mikrotik-mcp": 52
+              "mikrotik-mcp/mikrotik-mcp": 55
             }
           }
         },
@@ -2294,6 +2454,11 @@
             "stars": {
               "KCTech-Lab/KC.Tik4Net": 1
             }
+          },
+          "brief": {
+            "reason": "early",
+            "note": "Source only, no NuGet package",
+            "date": "2026-12-30"
           }
         },
         {

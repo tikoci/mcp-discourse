@@ -41,7 +41,14 @@ export type AnnalsRow = {
   thread_read?: string;
   /** Dated popularity snapshot (as of Annals.signals_as_of) — rendered, never used for row order. */
   signals?: Signals;
+  /** Set when the row is listed by link only, in one line under its section's table, instead of a full row. */
+  brief?: Brief;
 };
+
+/** early: can't be obtained, or can't do its main job yet; small: one script or page that does one job. */
+export const BRIEF_REASONS = ["early", "small"] as const;
+
+export type Brief = { reason: (typeof BRIEF_REASONS)[number]; note: string; date: string };
 
 /** reactions: first-post Discourse reactions by id (+1, -1, heart); stars: GitHub stars by owner/repo. */
 export type Signals = { reactions?: Record<string, number>; stars?: Record<string, number> };
@@ -180,11 +187,13 @@ export function renderAnnals(a: Annals): string {
   for (const s of a.sections) {
     parts.push(`## ${s.title}`);
     if (s.note) parts.push(s.note);
-    const rows = s.rows.map((r) => {
+    const rows = s.rows.filter((r) => !r.brief).map((r) => {
       const c = cells(r);
       return `| ${c.tool} | ${c.runs_as} | ${c.license} | ${c.main_use} | ${c.links} |`;
     });
     parts.push([HEADER, ...rows].join("\n"));
+    const brief = s.rows.filter((r) => r.brief).map((r) => `[${r.tool}](${topicLink(r)})`);
+    if (brief.length) parts.push(`Smaller or early-stage: ${brief.join(" · ")}`);
   }
   return parts.join("\n\n");
 }
@@ -339,9 +348,10 @@ if (import.meta.main) {
     process.exit(0);
   }
   const violations = checkCaps(annals);
-  const rows = annals.sections.reduce((n, s) => n + s.rows.length, 0);
+  const rows = annals.sections.flatMap((s) => s.rows);
+  const brief = rows.filter((r) => r.brief).length;
   for (const v of violations) console.error(`invalid cell: ${v.tool} — ${v.column}: ${v.problem}`);
-  console.log(`${rows} rows in ${annals.sections.length} sections; ${violations.length} problem(s)`);
+  console.log(`${rows.length - brief} rows and ${brief} brief links in ${annals.sections.length} sections; ${violations.length} problem(s)`);
   if (violations.length) process.exit(1); // never overwrite the publishable file with an invalid body
 
   const body = `${renderAnnals(annals)}\n`;

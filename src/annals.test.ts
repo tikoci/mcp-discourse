@@ -8,7 +8,7 @@
 import { describe, expect, test } from "bun:test";
 import path from "node:path";
 import {
-  type Annals, type AnnalsRow, checkCaps, formatCheckedDate, githubRepo, lastUpdated, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals,
+  type Annals, type AnnalsRow, BRIEF_REASONS, checkCaps, formatCheckedDate, githubRepo, lastUpdated, linksCell, MAX_POST_LENGTH, reactionsText, renderAnnals,
   type SweepTopic, sweep, TRIAGE_DECISIONS, type TriageEntry, topicLink, UNLISTED_REASONS, type UnlistedEntry, visibleLength,
 } from "./annals.ts";
 
@@ -164,6 +164,24 @@ test("unlisted entries are never rendered", () => {
   expect(out).not.toContain("/t/7");
 });
 
+test("brief rows render as one line of links under their section's table, not as rows", () => {
+  const row = (tool: string, topic_id: number, brief?: AnnalsRow["brief"]): AnnalsRow => ({
+    tool, topic_url: "u", runs_as: "r", license: "l", main_use: "m", links: [], topic_id, checked: "2026-12-08", signals: { reactions: { heart: 2 } }, ...(brief && { brief }),
+  });
+  const a: Annals = {
+    topic_id: 1, post_number: 1, intro: "I", last_checked: "2026-12-08", checked_note: "N", unlisted: [],
+    caps: { tool: 64, runs_as: 64, license: 96, main_use: 128, links: 64 },
+    sections: [
+      { title: "A", rows: [row("Early", 7, { reason: "early", note: "n", date: "2026-12-30" }), row("Full", 8), row("Small", 9, { reason: "small", note: "n", date: "2026-12-30" })] },
+      { title: "B", rows: [row("Other", 10)] },
+    ],
+  };
+  const [first, second] = renderAnnals(a).split("## B");
+  expect(first).toContain("| [Full](/t/8) ❤️2 | r | l | m | — |\n\nSmaller or early-stage: [Early](/t/7) · [Small](/t/9)");
+  expect(first).not.toContain("| [Early]");
+  expect(second).not.toContain("Smaller or early-stage");
+});
+
 describe("annals.json", async () => {
   const dir = path.join(import.meta.dirname, "..", "forum", "annals");
   const annals = (await Bun.file(path.join(dir, "annals.json")).json()) as Annals;
@@ -185,6 +203,15 @@ describe("annals.json", async () => {
     for (const r of annals.sections.flatMap((s) => s.rows)) {
       expect(r.topic_id, r.tool).toBeGreaterThan(0);
       expect(r.checked, r.tool).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  test("every brief row has a known reason, a note, and a date", () => {
+    for (const r of annals.sections.flatMap((s) => s.rows)) {
+      if (!r.brief) continue;
+      expect(BRIEF_REASONS, r.tool).toContain(r.brief.reason);
+      expect(r.brief.note.length, r.tool).toBeGreaterThan(0);
+      expect(r.brief.date, r.tool).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
 

@@ -30,6 +30,8 @@ Amm0's approval of the exact text.
   `evidence` (URL backing the last price/license/availability/feature change),
   `thread_read` (ISO date the thread was read through with nothing to change — quiets
   the sweep without claiming a re-check). `signals` is written by `--signals`, never by hand.
+  `brief: {reason, note, date}` makes the row a bare link (see Full row or link only); keep its
+  other fields filled in, so removing `brief` restores the full row.
 - `unlisted[]` — category-24 tools deliberately left out of the table. **Not rendered**:
   the post never names them; the entry only keeps the sweep from offering the topic
   again. `tool`, `topic_id`, `topic_url`, `reason`
@@ -112,6 +114,26 @@ row at the new topic and drop `post_number`. A real following (GitHub stars, an 
 tool's favour when deciding. Announced-but-unavailable projects go in `unlisted` with
 `reason: "unavailable"`, not the tables.
 
+## Full row or link only
+
+Agreed with Amm0 on Dec 30, 2026, to stay under `max_post_length` by curation. A row gets
+`brief`, and is listed by link in one line under its section's table, when either holds:
+
+- **`early`** — it can't be obtained (no public download, no price, paid plans not open), or it can't do its main
+  job yet. "Beta" or "preview" alone is not enough: centrs, Vigila, and WISPMap are usable.
+- **`small`** — one script or one page that does one job. Judge by the code, not the
+  repo size: a repo listing with file sizes settles most cases.
+
+Not criteria, on purpose: a missing license file (it would catch the Splunk app, AirScope,
+and FastAdHunter) and low stars or reactions (that makes the list a popularity contest).
+Staleness isn't one either; every stale project so far was also `small`.
+
+Apply it evenly — `tikoci/netinstall`, Amm0's own, is `small`. Kept as full rows after a
+closer look: WinBox Terminal Client (one file, but a whole protocol), mikrotik_blocklist (the
+hourly-built lists are the product), mikrotik-certbot, MikroTik Shared API Console. New
+tools are judged the same way before they get a row. Shipping a release, publishing a
+price, or growing the tool earns the full row back; re-check `early` rows each pass.
+
 ## The rubric
 
 Amm0 set these in Dec 2026, after two authors asked to be removed (#13–#28). They live
@@ -128,7 +150,8 @@ case by case** — a reply links it if needed; it doesn't re-argue it.
 3. **Project links come from the author's thread.** The author controls them by editing
    that thread; the next sweep picks the change up.
 4. **Listed in full or not at all.** No partial opt-outs — no dropping links, signals,
-   or cells for one tool. An author who wants any of that removed is asking to be unlisted.
+   or cells for one tool at its author's request. An author who wants any of that removed
+   is asking to be unlisted. (A link-only listing is our call, by the criteria above.)
 5. **Opt-out removes the tool entirely.** On the author's request, the row comes out of
    the table and the tool goes in `unlisted` with `reason: "request"` — a JSON-only
    record that keeps it from being re-added; the post doesn't name it anywhere. It stays
@@ -216,39 +239,16 @@ signal, and Amm0Bot casts no reactions itself.
 forum.mikrotik.com's `max_post_length` is 32,000 characters; `bun run annals` prints
 the length and fails over it (a test checks too). Tool links render as
 site-relative `/t/<id>` (Discourse resolves it and redirects to the slug URL) to save
-space — `topic_url` stays in the JSON. When the table outgrows one post, split by section
-into a second Amm0Bot post rather than trimming rows.
+space — `topic_url` stays in the JSON. Room is made by curation (see Full row or link
+only), not a second post.
 
-As of Dec 27, 2026 (94 rows) the post is at about 31,600, after relative tool links saved
-26 characters a row; that saving is spent, so the curation question below is still open.
-The Dec 19 pass (89 rows, 31,994) hit the limit; Amm0 chose to move the two least-ready rows (MikroKasm: unreleased, no links;
-MikroPanel: terms unverified) to triage `watch` rather than add a JSON-only row flag
-or a second post. Signals alone can move the length by a few characters. In #38 Amm0
-asked the thread for suggestions, floating a shorter listing for "less finished"
-projects (close to the Extended List below); still undecided, so revisit the listing
-rules with Amm0 at the start of the next pass, before adding rows. Amm0's plan (Dec
-2026, loose — likely in the next round or two): keep 32,000 as the post's limit and
-make room by **curation**, not a second post. Tighter acceptance rules, applied
-fairly, leave trivial or unready projects out of the post; `annals.json` (perhaps
-rendered as a GitHub page) stays the full list and is linked from the thread. The
-rules aren't settled — the Extended List criteria below are a starting point. Bring
-a proposal to Amm0 before the next addition that would go over.
+History: relative tool links saved 26 characters a row on Dec 27, 2026. On Dec 30 the post
+reached 31,955 with 95 rows, and Amm0 chose curation over a second post or moving a
+section out: 16 rows became links (see Full row or link only), which freed about 4,200
+characters, and MikroKasm and MikroPanel, moved to triage on Dec 19 for space, came back
+as links. `annals.json` stays the full record. If the post fills up again, apply the two
+criteria more closely first, then bring Amm0 options.
 
 ## Open ideas (not built)
-
-- **Extended List** (proposed Dec 2026, not adopted; Amm0 prefers curation with the
-  JSON as the full list — see Post length, but these criteria may seed the acceptance
-  rules) — when post #1 nears `max_post_length`, rows move to a second Amm0Bot post by
-  these rules, any one of:
-  1. *Can't get it* — unreleased, no download/site/repo link, or available only on request.
-  2. *Terms unknown* — neither license nor price confirmed.
-  3. *No license* — public source with no license file or stated license (closed
-     freeware and paid products with stated terms are fine).
-  4. *Stale* — every repo archived or unpushed for 12 months; a closed product whose
-     site was unreachable at the last check.
-  Popularity (reactions, stars) is not a rule — only a tie-break if the main post is
-  still over. Rows keep their section; the Extended table is abbreviated (Tool · Why
-  here · Main use · Links), and "Why here" names the rule so a vendor knows what to
-  fix — fixing it moves the row back. A Dec 2026 dry run flagged ~12 of 83 rows.
 
 - Row order is currently by section and rough prominence; no rule yet.

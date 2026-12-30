@@ -453,20 +453,6 @@
     "date": "2026-12-19"
   },
   {
-    "topic_id": 273087,
-    "title": "MikroKasm: WebFig reimagined",
-    "decision": "watch",
-    "note": "Admin: unreleased browser prototype, no links. Was a row until Dec 19, 2026; moved out to make room under max_post_length. Re-add when released",
-    "date": "2026-12-19"
-  },
-  {
-    "topic_id": 274893,
-    "title": "MikroPanel",
-    "decision": "watch",
-    "note": "Admin: license, pricing and hosting model unverified; site returned 406 to a fetch on Dec 19, 2026. Was a row until then; re-add when terms are stated",
-    "date": "2026-12-19"
-  },
-  {
     "topic_id": 275207,
     "title": "MagdaLink – Remote MikroTik Management via WireGuard (WinBox, WebFig, Monitoring)",
     "decision": "watch",
